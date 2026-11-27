@@ -22,7 +22,10 @@ Scope {
       screen: barPanel.modelData
       visible: UiState.barVisible
       focusable: false
-      aboveWindows: true
+      // Mango's workspace overview only mirrors bottom layer surfaces into
+      // each card. On the top layer the bar stayed full screen over the grid.
+      // Floating and fullscreen windows cover it here.
+      aboveWindows: false
 
       anchors {
         top: true

@@ -232,7 +232,25 @@ Imports move files into the library (`import.move: yes`, `import.copy: no`), so 
 
 `import.incremental: yes` records each import, so running the same folder again skips albums that are already in the library. Pass `-I` to import the folder again anyway.
 
-`import.incremental_skip_later: yes` keeps skipped albums out of that record. Without it, an album declined once, or one that quiet mode (`-q`) skips for a weak match, is remembered as imported and never offered again.
+`import.incremental_skip_later: yes` keeps skipped albums out of that record. Without it, an album declined once, or one that quiet mode (`-q`) skips for a weak match, is remembered as imported and never offered again. The option name reads backwards but the value is right: `yes` means do not record skips.
+
+### Imports that get skipped anyway
+
+The import memory stores folder paths, not their contents, in `~/.config/beets/state.pickle`. Soulseek reuses one folder name per download, so a new release dropped into a path that was already imported is invisible to beets however different the files are:
+
+```text
+$ beet import -p ~/Soulseek/USB
+No files imported from /home/josh/Soulseek/USB
+Skipped 1 paths.
+```
+
+That is the same message as a genuine repeat, so check the files before assuming the folder really was imported. Import the folder again with `-I`:
+
+```bash
+beet import -I ~/Soulseek/USB
+```
+
+If the new folder replaces an album already in the library, delete the old album first. Otherwise `%aunique{}` files the new copy beside it as `USB.1`, and the library holds two copies of the same release. The same trap applies to any download tool that overwrites a fixed folder name.
 
 ### Folder layout
 

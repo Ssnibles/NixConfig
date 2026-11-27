@@ -25,6 +25,7 @@
 "$mod+m" = "setlayout,monocle"
 "$mod+p" = "setlayout,scroller"
 "$mod+Tab" = "switch_layout"
+"$mod+Shift+o" = "toggleworkspaceoverview,all"
 
 # Vim & Arrow Style Window Resizing (arrows are used for media seeking)
 "$mod+Ctrl+h" = "resizewin,-$resize_step,+0"
