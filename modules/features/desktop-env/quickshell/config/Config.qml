@@ -95,6 +95,7 @@ Singleton {
     readonly property bool barShowVolume: true
     readonly property bool barShowNetwork: true
     readonly property bool barShowBattery: true
+    readonly property bool barShowLogitech: true
 
     // Bar widgets that carry their own geometry
     readonly property int volBarHeight: 64
@@ -371,6 +372,7 @@ Singleton {
     readonly property var cmdMixer: ["pavucontrol"]
     readonly property var cmdNetworkManager: ["kitty", "--single-instance", "-e", "nmtui"]
     readonly property var cmdBluetoothManager: ["blueman-manager"]
+    readonly property var cmdOpenLogi: ["openlogi-desktop"]
     readonly property var cmdScreenshot: ["quickshell", "ipc", "call", "screenshot", "region"]
     readonly property var cmdLock: ["quickshell", "ipc", "call", "lockscreen", "lock"]
     readonly property var cmdSleep: ["systemctl", "suspend"]

@@ -22,6 +22,8 @@
       directory = "~/data/Media/Music";
       convertDest = "~/data/Media/Music-converted";
     };
+
+    openlogi.enable = true;
   };
 
   # The desktop is a fixed, single-user workstation, so CPU mitigations
@@ -52,32 +54,9 @@
   # Low latency and steady frame pacing for games.
   powerManagement.cpuFreqGovernor = lib.mkDefault "performance";
 
-  hardware.logitech.wireless.enable = true;
-
-  # The kernel matches the Logi Bolt receiver (046d:c548) against hid-multitouch,
-  # so the MX Master 4 report stream stalls for up to a second. No Logitech
-  # driver claims this receiver, so unbinding the phantom panel is all we get.
-  # The receiver re-reads its descriptor a few seconds after enumeration, so the
-  # helper polls instead of assuming the driver is already bound.
-  services.udev.extraRules = let
-    unbind = pkgs.writeShellApplication {
-      name = "unbind-bolt-multitouch";
-      runtimeInputs = [ pkgs.coreutils ];
-      text = ''
-        for _ in $(seq 40); do
-          for device in /sys/bus/hid/devices/*; do
-            [ "$(cat "$device/modalias" 2>/dev/null)" = hid:b0003g0004v0000046Dp0000C548 ] || continue
-            [ "$(basename "$(readlink -f "$device/driver" 2>/dev/null)")" = hid-multitouch ] || continue
-            basename "$device" > /sys/bus/hid/drivers/hid-multitouch/unbind
-            exit 0
-          done
-          sleep 0.1
-        done
-      '';
-    };
-  in ''
-    ACTION=="add", SUBSYSTEM=="hid", ENV{MODALIAS}=="hid:b0003g0004v0000046Dp0000C548", RUN+="${unbind}"
-  '';
+  # Disabled while OpenLogi owns the receivers and ships its own 046d hidraw
+  # rules. Re-enable if the Solaar permission rules are ever needed again.
+  # hardware.logitech.wireless.enable = true;
 
   # Spread interrupts across cores for gaming throughput.
   services.irqbalance.enable = true;

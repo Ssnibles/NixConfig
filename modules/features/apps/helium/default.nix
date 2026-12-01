@@ -1,7 +1,7 @@
 # Helium browser.
 # Helium is Chromium based. This module mirrors the Firefox setup where it can:
 # performance flags, privacy policies, force installed extensions, a generated
-# theme, and a local startpage.
+# theme, a local startpage, and Vimium key mappings (see vimiumrc).
 { inputs, ... }:
 {
   flake.nixosModules.shared =
@@ -177,11 +177,18 @@
         "--custom-ntp=${cfg.newTabPage}"
       ];
 
-      themeFlags = lib.optionals cfg.enableTheming [ "--load-extension=${themeExtension}" ];
+      # Chromium keeps only the last --load-extension, so every unpacked
+      # extension shares one comma separated value.
+      unpackedExtensions =
+        lib.optional cfg.enableTheming themeExtension ++ lib.optional cfg.vimium.enable vimiumExtension;
+
+      extensionFlags = lib.optionals (unpackedExtensions != [ ]) [
+        "--load-extension=${lib.concatStringsSep "," unpackedExtensions}"
+      ];
 
       userFlags = cfg.flags ++ cfg.extraFlags;
 
-      effectiveFlags = defaultFlags ++ startpageFlags ++ themeFlags ++ userFlags;
+      effectiveFlags = defaultFlags ++ startpageFlags ++ extensionFlags ++ userFlags;
 
       # The upstream module builds this same wrapper from cfg.package and the
       # flags above, so this is the binary already installed as helium.
@@ -280,6 +287,55 @@
       extensionPolicies = lib.optionalAttrs cfg.extensions.enable {
         ExtensionSettings = lib.recursiveUpdate autoExtensionSettings cfg.extensions.extraExtensionSettings;
       };
+
+      # Helium's build leaves prodversion out of extension update requests, so
+      # the Chrome Web Store answers "noupdate" and nothing force installed by
+      # the ExtensionSettings policy ever downloads. Vimium is therefore taken
+      # from the store at build time and loaded as an unpacked extension, which
+      # also lets the mappings below be baked in as its defaults.
+      vimiumCrx = pkgs.fetchurl {
+        url = "https://clients2.googleusercontent.com/crx/blobs/ARGaeZJJ6DTUe1QgHl6AOB0PprpqTC6ittNkddGyyOLJDYrURlN0jY0oEQHcxTZB2VkR4GT30P6qw0uirl57NO0bKPyFf2lOXjUCEIJN5LqNdUnjrCJXwRrCZ6WYTS_krUsAxlKa5RZ4uUSsuuNE-5GuWM5H4XdNpJAT/DBEPGEGEOGBAIBHGNHHNDOJPEPIIHCMEB_2_4_2_0.crx";
+        hash = "sha256-MZjCaqcZvkYt6lhQUPvtm4uAYo1X6oihE7q/UzTFUXw=";
+      };
+
+      vimiumSettings = {
+        keyMappings = builtins.readFile ./vimiumrc;
+        searchEngines = ''
+          d: https://duckduckgo.com/?q=%s DuckDuckGo
+          ddg: https://duckduckgo.com/?q=%s DuckDuckGo
+        '';
+        searchUrl = "https://duckduckgo.com/?q=";
+        # New tabs Vimium opens should land on the custom startpage.
+        newTabDestination = "browserNewTabPage";
+      };
+
+      vimiumExtension =
+        pkgs.runCommand "vimium"
+          {
+            nativeBuildInputs = [
+              pkgs.unzip
+              pkgs.jq
+            ];
+          }
+          ''
+            # A CRX3 file is the "Cr24" magic, a version, a 4 byte header length,
+            # then the zip payload.
+            header=$((12 + $(od -An -tu4 -j8 -N4 ${vimiumCrx})))
+            tail -c +$((header + 1)) ${vimiumCrx} > vimium.zip
+            unzip -q vimium.zip -d $out
+            rm -rf $out/_metadata
+
+            # An unpacked copy must not keep pointing at the store update URL.
+            jq 'del(.update_url)' $out/manifest.json > manifest.json
+            mv manifest.json $out/manifest.json
+
+            # Replace Vimium's defaults, so the mappings apply without a
+            # settings restore. Anything changed in vimium://options is stored
+            # separately and still takes precedence.
+            cat >> $out/lib/settings.js <<'EOF'
+            Object.assign(defaultOptions, ${builtins.toJSON vimiumSettings});
+            EOF
+          '';
 
       # Enterprise policies. Unknown keys are ignored by Chromium. The home
       # button uses the same page as --custom-ntp.
@@ -410,6 +466,19 @@
             URL used for the new-tab page (passed to --custom-ntp) and the home
             button. Only applied when enableCustomStartpage is true.
           '';
+        };
+
+        vimium = {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = ''
+              Load Vimium unpacked with the key mappings from vimiumrc baked in
+              as its defaults. It cannot be force installed from the Chrome Web
+              Store: Helium's update requests omit prodversion, so the store
+              reports no update and the extension never downloads.
+            '';
+          };
         };
 
         flags = lib.mkOption {

@@ -1,0 +1,109 @@
+" Vimium key mappings for Helium.
+" Mirrors modules/features/apps/firefox/tridactylrc so both browsers feel the
+" same. Every default is cleared first, so anything used here must be listed.
+"
+" Two deliberate departures from the Vimium defaults, both taken from
+" Tridactyl: d closes a tab and u restores it, so half-page scrolling moves to
+" <c-d> and <c-u>.
+
+unmapall
+
+" Link hints
+map f LinkHints.activateMode
+map F LinkHints.activateModeToOpenInNewTab
+map ;b LinkHints.activateModeToOpenInNewTab
+map ;f LinkHints.activateModeToOpenInNewForegroundTab
+map ;y LinkHints.activateModeToCopyLinkUrl
+map ;p LinkHints.activateModeToOpenIncognito
+map ;d LinkHints.activateModeToDownloadLink
+map ;q LinkHints.activateModeWithQueue
+
+" Opening URLs and searches
+map o Vomnibar.activate
+map O Vomnibar.activateInNewTab
+map t createTab
+map T Vomnibar.activateTabSelection
+map b Vomnibar.activateBookmarks
+map B Vomnibar.activateBookmarksInNewTab
+map ge Vomnibar.activateEditUrl
+map gE Vomnibar.activateEditUrlInNewTab
+
+" Scrolling
+map j scrollDown
+map k scrollUp
+map h scrollLeft
+map l scrollRight
+map <c-e> scrollDown
+map <c-y> scrollUp
+map <c-d> scrollPageDown
+map <c-u> scrollPageUp
+map <c-f> scrollFullPageDown
+map <c-b> scrollFullPageUp
+map gg scrollToTop
+map G scrollToBottom
+map zH scrollToLeft
+map zL scrollToRight
+
+" Tabs
+map d removeTab
+map x removeTab
+map u restoreTab
+map X restoreTab
+map gt nextTab
+map gT previousTab
+map ]t nextTab
+map [t previousTab
+map J previousTab
+map K nextTab
+map ^ visitPreviousTab
+map g0 firstTab
+map g$ lastTab
+map yt duplicateTab
+map << moveTabLeft
+map >> moveTabRight
+map W moveTabToNewWindow
+map <a-p> togglePinTab
+map <a-m> toggleMuteTab
+map r reload
+map R reload hard
+
+" History
+map H goBack
+map L goForward
+
+" Clipboard and yanking
+map yy copyCurrentUrl
+map p openCopiedUrlInCurrentTab
+map P openCopiedUrlInNewTab
+
+" In-page search
+map / enterFindMode
+map n performFind
+map N performBackwardsFind
+map * findSelected
+map # findSelectedBackwards
+
+" Text input and modes
+map i enterInsertMode
+map gi focusInput
+map v enterVisualMode
+map V enterVisualLineMode
+
+" Pagination and frames
+map [[ goPrevious
+map ]] goNext
+map gf nextFrame
+map gF mainFrame
+map gu goUp
+map gU goToRoot
+
+" Marks
+map m Marks.activateCreateMode
+map ` Marks.activateGotoMode
+
+" Misc
+map ? showHelp
+map gs toggleViewSource
+map zi zoomIn
+map zo zoomOut
+map z0 zoomReset

@@ -11,6 +11,7 @@ singleton BluetoothService 1.0 services/BluetoothService.qml
 singleton BrightnessService 1.0 services/BrightnessService.qml
 singleton ClockService 1.0 services/ClockService.qml
 HyprlandService 1.0 services/HyprlandService.qml
+singleton LogitechService 1.0 services/LogitechService.qml
 MangoService 1.0 services/MangoService.qml
 singleton MediaService 1.0 services/MediaService.qml
 singleton MediaColours 1.0 services/MediaColours.qml
@@ -33,6 +34,7 @@ Card 1.0 common/Card.qml
 CoverArt 1.0 common/CoverArt.qml
 Divider 1.0 common/Divider.qml
 IconButton 1.0 common/IconButton.qml
+LogitechWidget 1.0 common/LogitechWidget.qml
 MenuFooterButton 1.0 common/MenuFooterButton.qml
 MenuHeader 1.0 common/MenuHeader.qml
 MediaCard 1.0 common/MediaCard.qml

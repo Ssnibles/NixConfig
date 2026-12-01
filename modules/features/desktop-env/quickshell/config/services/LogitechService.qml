@@ -1,0 +1,156 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import Quickshell
+import Quickshell.Io
+import QtQuick
+import ".."
+
+// Logitech peripheral state from the OpenLogi agent. The agent owns HID++, so
+// battery readings come from its JSON API rather than a second hidraw client.
+// Devices that report only a coarse level, and not a percentage, are skipped.
+Singleton {
+  id: root
+
+  property var devices: []
+
+  // OpenLogi is only installed on hosts that need it, so the shell checks for
+  // the CLI once instead of polling a missing binary on every machine.
+  property bool cliAvailable: false
+
+  // Online devices with a numeric battery reading, lowest charge first.
+  readonly property var batteryDevices: {
+    var list = []
+    for (var i = 0; i < root.devices.length; i++) {
+      var device = root.devices[i]
+      if (!device || !device.online || !device.battery) continue
+      var pct = device.battery.percentage
+      if (pct === null || pct === undefined) continue
+      list.push({
+        "name": device.name || "Logitech device",
+        "percentage": pct,
+        "charging": root._charging(device.battery.status),
+        "status": device.battery.status || "unknown"
+      })
+    }
+    list.sort(function(a, b) { return a.percentage - b.percentage })
+    return list
+  }
+
+  readonly property bool present: root.cliAvailable && root.batteryDevices.length > 0
+  readonly property var lowest: root.present ? root.batteryDevices[0] : null
+  readonly property int percentage: root.lowest ? root.lowest.percentage : 0
+  readonly property bool charging: root.lowest ? root.lowest.charging : false
+
+  // MDI mouse glyph. The label and colour carry the charge.
+  readonly property string icon: root.present ? "\u{F037D}" : ""
+  readonly property string label: root.present ? root.percentage + "%" : ""
+
+  readonly property color colour: {
+    if (!root.present) return Colours.fg
+    if (root.charging) return Colours.green
+    if (root.percentage <= 15) return Colours.red
+    if (root.percentage <= 30) return Colours.yellow
+    return Colours.fg
+  }
+
+  readonly property string title: {
+    if (!root.present) return "No Logitech devices"
+    if (root.batteryDevices.length === 1) return root.batteryDevices[0].name
+    return root.batteryDevices.length + " Logitech devices"
+  }
+
+  readonly property var details: {
+    if (!root.present) return []
+    if (root.batteryDevices.length === 1) {
+      var device = root.batteryDevices[0]
+      return [device.percentage + "% · " + root._statusText(device.status), "Left click · Open OpenLogi"]
+    }
+    var lines = []
+    for (var i = 0; i < root.batteryDevices.length; i++) {
+      var entry = root.batteryDevices[i]
+      lines.push(entry.name + " · " + entry.percentage + "%" + (entry.charging ? " charging" : ""))
+    }
+    lines.push("Left click · Open OpenLogi")
+    return lines
+  }
+
+  function _charging(status) {
+    return status === "charging" || status === "charging_slow"
+  }
+
+  function _statusText(status) {
+    switch (status) {
+      case "charging":      return "Charging"
+      case "charging_slow": return "Charging slowly"
+      case "full":          return "Full"
+      case "error":         return "Charge error"
+      case "discharging":   return "Discharging"
+      default:              return "On battery"
+    }
+  }
+
+  function openApp() {
+    Quickshell.execDetached(Config.cmdOpenLogi)
+  }
+
+  function refresh() {
+    if (!root.cliAvailable || devicesProc.running) return
+    devicesProc.running = true
+  }
+
+  Process {
+    id: probeProc
+    command: [ "/bin/sh", "-c", "command -v openlogi" ]
+    running: true
+
+    onExited: function(exitCode) {
+      root.cliAvailable = exitCode === 0
+      if (root.cliAvailable) root.refresh()
+    }
+  }
+
+  // The agent starts with the session, so the first poll waits for it.
+  Timer {
+    interval: 5000
+    running: root.cliAvailable
+    onTriggered: root.refresh()
+  }
+
+  Timer {
+    interval: 60000
+    running: root.cliAvailable
+    repeat: true
+    onTriggered: root.refresh()
+  }
+
+  Process {
+    id: devicesProc
+    command: ["openlogi", "api", "devices"]
+
+    stdout: StdioCollector {
+      onStreamFinished: root._consume(this.text)
+    }
+
+    onExited: function(exitCode) {
+      // A failed call means the agent is down, so clear rather than keep a
+      // stale percentage in the bar.
+      if (exitCode !== 0) root.devices = []
+    }
+  }
+
+  function _consume(text) {
+    if (!text) {
+      root.devices = []
+      return
+    }
+    try {
+      var reply = JSON.parse(text)
+      if (reply && reply.schema_version === 1 && reply.ok === true && reply.data) {
+        root.devices = reply.data.devices || []
+        return
+      }
+    } catch (e) {}
+    root.devices = []
+  }
+}

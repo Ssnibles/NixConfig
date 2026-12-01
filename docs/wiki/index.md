@@ -10,7 +10,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 - **[Wayland Compositors Guide](compositors.md)**  
   Architecture and configuration for MangoWC (DWM-style tiling, gestures, screenshots), Niri (infinite scrollable tiling), Hyprland (Lua configuration), Shikane multi-monitor display daemon, and Vicinae application launcher.
 - **[Quickshell Desktop Shell Bar](quickshell.md)**  
-  Modular QML desktop shell architecture: singletons (`Colours.qml`, `Config.qml`, `WmService.qml`, `AudioService.qml`, `BrightnessService.qml`, `NetworkService.qml`, `BatteryService.qml`, `BluetoothService.qml`, `TrayService.qml`, `SystemService.qml`, `ClockService.qml`, `NotificationService.qml`, `MediaService.qml`), unified status bar (`bar.qml`), Command Centre dashboard, session lock screen, and notification daemon.
+  Modular QML desktop shell architecture: singletons (`Colours.qml`, `Config.qml`, `WmService.qml`, `AudioService.qml`, `BrightnessService.qml`, `NetworkService.qml`, `BatteryService.qml`, `LogitechService.qml`, `BluetoothService.qml`, `TrayService.qml`, `SystemService.qml`, `ClockService.qml`, `NotificationService.qml`, `MediaService.qml`), unified status bar (`bar.qml`), Command Centre dashboard, session lock screen, and notification daemon.
 - **[QML Component Testing](qml-testing.md)**  
   Throwaway-shell workflow for changing one Quickshell component without restarting the live shell: a copied config, a minimal `shell.qml`, `qs -p`, screenshots and pixel measurement, `qmllint` with the shell's own import paths, and the traps that make a test instance lie to you.
 - **[Terminal Workflow: Kitty, Tmux, Yazi & Navi](terminal-workflow.md)**  
@@ -72,7 +72,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **WRAMP Toolchain** | `modules/features/apps/wramp.nix` | `assets/setup_wramp.sh` | [wramp.md](wramp.md) |
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
 | **Fooyin Player** | `modules/features/apps/fooyin.nix` | `apps/fooyin/theme-writer.cpp`, `apps/fooyin/minimal.fyl`, `~/.config/fooyin`, `~/.local/state/fooyin` | [fooyin.md](fooyin.md) |
-| **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `startpage/` | [firefox.md](firefox.md) |
+| **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `startpage/`, `vimiumrc` | [firefox.md](firefox.md) |
 | **Gaming & Minecraft** | `modules/features/apps/gaming.nix`, `apps/minecraft.nix` | `dualsense-pair/`, Prism Launcher, BedrockOnLinux | [gaming.md](gaming.md) |
 | **Frame Remote Desktop** | `modules/features/apps/frame.nix` | `assets/setup_frame.sh` | [frame.md](frame.md) |
 | **Flatpak & Sandboxed Apps** | `modules/features/system/flatpak/` | `nix-flatpak`, Flathub remote | [flatpak.md](flatpak.md) |

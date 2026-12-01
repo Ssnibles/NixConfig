@@ -42,6 +42,7 @@ modules/features/desktop-env/quickshell/
     │   ├── PlaybackControls.qml
     │   ├── PowerButtons.qml
     │   ├── BatteryWidget.qml
+    │   ├── LogitechWidget.qml
     │   ├── NetworkWidget.qml
     │   ├── BluetoothWidget.qml
     │   ├── VolumePill.qml
@@ -57,6 +58,7 @@ modules/features/desktop-env/quickshell/
     │   ├── BrightnessService.qml
     │   ├── NetworkService.qml
     │   ├── BatteryService.qml
+    │   ├── LogitechService.qml     # Logitech batteries from the OpenLogi agent
     │   ├── BluetoothService.qml
     │   ├── TrayService.qml
     │   ├── SystemService.qml
@@ -133,7 +135,7 @@ Everything you might want to change: layout dimensions, fonts, timings and optio
 - **Command Centre**: `commandCentreLayout` (`"sidebar"` or `"bento"`), `commandCentreWidth` (500px), `commandCentreRadius` (26px), the `commandCentreBento*` size options, and `ccShow*` flags. The bento layout is a three-column board: the left card with the clock, status pills, sliders, media player and power; the middle column with the notification history; and the right column with the weather, calendar and system load card. The board takes `commandCentreBentoWidthRatio` (0.7) and `commandCentreBentoHeightRatio` (0.75) of the screen, clamped inwards by the screen margins, and the columns share that height so the cards stay roomy. The notification and weather/calendar columns take `commandCentreBentoNotificationRatio` (0.325) and `commandCentreBentoSideRatio` (0.27) of the board width; the left card takes the rest. Every card uses `commandCentreCardPadding` (26px) for its interior and `commandCentreCardSpacing` (26px) between its blocks, so the board keeps one rhythm. `commandCentreBentoSurface` draws one raised surface behind the cards.
 - **Weather**: `weatherCacheMinutes` (10) and `weatherShowForecast` (true). The weather card fetches from `wttr.in` when it opens or when refreshed manually, then caches for that many minutes; there is no background poll.
 - **Audio and OSD**: step sizes, `osdPosition`, sizes and timeouts.
-- **External commands**: `cmdMixer`, `cmdTerminal`, `cmdClipboard`, power actions.
+- **External commands**: `cmdMixer`, `cmdTerminal`, `cmdClipboard`, `cmdOpenLogi` (opened by the Logitech battery pill), power actions.
 
 ### `Session.qml` (Environment)
 Facts about the running session and everything derived from them, so no expressions live in `Config`:

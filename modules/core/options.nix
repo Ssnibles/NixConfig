@@ -105,6 +105,7 @@ _: {
           podman-vm.enable = true;
           bluetooth.enable = true;
           flatpak.enable = true;
+          openlogi.enable = false;
         };
       };
     };

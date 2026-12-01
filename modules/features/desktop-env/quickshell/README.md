@@ -168,6 +168,7 @@ These three are fallbacks: Nix writes the real families into `Colours.qml`, and 
 | `barShowVolume` | `true` | Show the volume pill |
 | `barShowNetwork` | `true` | Show the network pill |
 | `barShowBattery` | `true` | Show the battery pill |
+| `barShowLogitech` | `true` | Show the Logitech peripheral battery pill |
 
 The compositor (`Session.wm`) and everything derived from it (`barType`, `hasTopBar`, `hasLeftBar`, `hasRightBar`) live in `Session`. The `barShow*` flags reach the widgets through their `shown` property, so hiding a widget in the bar leaves the same widget working in the Command Centre and lock screen.
 
@@ -312,6 +313,7 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | `cmdMixer` | `["pavucontrol"]` | Audio mixer |
 | `cmdNetworkManager` | `["kitty", "--single-instance", "-e", "nmtui"]` | Network tool |
 | `cmdBluetoothManager` | `["blueman-manager"]` | Bluetooth manager |
+| `cmdOpenLogi` | `["openlogi-desktop"]` | OpenLogi app opened by the Logitech battery pill |
 | `cmdScreenshot` | `["quickshell", "ipc", "call", "screenshot", "region"]` | Screenshot tool used by the Command Centre header button |
 | `cmdLock` | `["quickshell", "ipc", "call", "lockscreen", "lock"]` | Lock action |
 | `cmdSleep` / `cmdReboot` / `cmdPoweroff` | `["systemctl", ...]` | Power actions |
@@ -356,7 +358,7 @@ Nothing here is configuration; it all resets when the shell restarts.
 
 #### `bar.qml`
 - **Role**: Unified horizontal top bar (MangoWC, Hyprland) and vertical side bar (Niri).
-- **Features**: Powered by singletons (`WmService`, `ClockService`, `AudioService`, `NetworkService`, `BatteryService`, `MediaService`) to render workspace dots, layout switcher, active window titles, system status indicators, clock, and `SharedTooltipWindow`.
+- **Features**: Powered by singletons (`WmService`, `ClockService`, `AudioService`, `NetworkService`, `BatteryService`, `LogitechService`, `MediaService`) to render workspace dots, layout switcher, active window titles, system status indicators, clock, and `SharedTooltipWindow`.
 
 ---
 
@@ -400,6 +402,10 @@ Nothing here is configuration; it all resets when the shell restarts.
 #### `BatteryService.qml`
 - **Role**: Battery telemetry from UPower.
 - **Exposes**: `batPresent`, `batPct`, `batCharging`, `batPlugged`, `batIcon`, `batColour`, `batTitle`, `batDetails`.
+
+#### `LogitechService.qml`
+- **Role**: Logitech peripheral battery readings from the OpenLogi agent. Checks for the `openlogi` CLI once at startup and stays idle on hosts without it. Otherwise polls `openlogi api devices` every minute, plus once shortly after startup to let the agent come up, and keeps the lowest-charge online device at the front. Devices that report only a coarse level are skipped.
+- **Exposes**: `devices`, `cliAvailable`, `batteryDevices`, `present`, `lowest`, `percentage`, `charging`, `icon`, `label`, `colour`, `title`, `details`, `refresh()`, `openApp()`.
 
 #### `BluetoothService.qml`
 - **Role**: Adapter and connected-device state from `Quickshell.Bluetooth`.
@@ -623,6 +629,7 @@ Nothing here is configuration; it all resets when the shell restarts.
 - **`NetworkMenu.qml`**: Wi-Fi list showing signal strength, security and connected state. Known or open networks connect on click; a new secured network reveals a password field. The footer opens `nmtui` for anything else.
 - **`BluetoothMenu.qml`**: Paired device list with connect/disconnect, battery level and an adapter power toggle. The footer opens `blueman-manager` for pairing new devices.
 - **`BatteryWidget.qml`**: Laptop battery charge state and status indicator powered by UPower. Auto-hides on desktop systems without batteries. Set `interactive: false` to render it as a read-only `StatusPill` (used on the lock screen).
+- **`LogitechWidget.qml`**: Battery indicator for the Logitech peripheral with the lowest charge, read from `LogitechService`. The tooltip lists every connected device; a click opens OpenLogi. Auto-hides when no device reports a percentage.
 
 ---
 

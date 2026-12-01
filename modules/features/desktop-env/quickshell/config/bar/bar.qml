@@ -163,6 +163,13 @@ Scope {
             sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
+
+          LogitechWidget {
+            shown: Config.barShowLogitech
+            horizontal: root.isHorizontal
+            sharedWindow: sharedTipWindow
+            Layout.alignment: Qt.AlignCenter
+          }
         }
       }
 
