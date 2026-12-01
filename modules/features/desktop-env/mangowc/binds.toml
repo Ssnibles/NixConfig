@@ -41,15 +41,16 @@
 "$mod+k" = "focusdir,up"
 "$mod+j" = "focusdir,down"
 
-# Move Windows (Vim & Arrow keys)
-"$mod+Shift+h" = "exchange_client,left"
-"$mod+Shift+l" = "exchange_client,right"
-"$mod+Shift+k" = "exchange_client,up"
-"$mod+Shift+j" = "exchange_client,down"
-"$mod+Shift+Left" = "exchange_client,left"
-"$mod+Shift+Right" = "exchange_client,right"
-"$mod+Shift+Up" = "exchange_client,up"
-"$mod+Shift+Down" = "exchange_client,down"
+# Move Windows (Vim & Arrow keys). move_client re-inserts the window next to
+# its neighbour in dwindle instead of swapping the two.
+"$mod+Shift+h" = "move_client,left"
+"$mod+Shift+l" = "move_client,right"
+"$mod+Shift+k" = "move_client,up"
+"$mod+Shift+j" = "move_client,down"
+"$mod+Shift+Left" = "move_client,left"
+"$mod+Shift+Right" = "move_client,right"
+"$mod+Shift+Up" = "move_client,up"
+"$mod+Shift+Down" = "move_client,down"
 
 # Monitor Focus (Vim & Arrow keys)
 "$mod+Alt+h" = "focusmon,left"
