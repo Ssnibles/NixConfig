@@ -13,7 +13,7 @@ The terminal environment is engineered for low latency, memory efficiency, and f
 | **Terminal** | **Kitty** | Single-instance server mode, shared GPU sprite cache, Maple Mono font | `modules/features/apps/kitty.nix` |
 | **Alternative** | **Foot** | Lightweight Wayland native terminal | `modules/features/apps/foot.nix` |
 | **Multiplexer** | **Tmux** | Backtick prefix, Sesh session picker, resurrect path sanitiser, floating popups | `modules/features/shell/tmux.nix` |
-| **Multiplexer (Alt)** | **Zellij** | Custom Rust WASI status bar (`zjbar`) & command palette (`zjcmd`), stable permissions cache | `modules/features/shell/zellij.nix` |
+| **Multiplexer (Alt)** | **Zellij** | Locked mode with a backtick leader, custom Rust WASI status bar (`zjbar`) and command palette (`zjcmd`), seeded plugin permissions | `modules/features/shell/zellij.nix` |
 | **File Manager** | **Yazi** | Async Rust file manager, palette-themed, image previews, Neovim bulk rename | `modules/features/apps/yazi.nix` |
 | **Cheatsheets** | **Navi** | Fuzzy command cheatsheet insertion bound to `Ctrl+P` | `modules/features/shell/navi/default.nix` |
 | **Coreutils** | **eza, bat, ripgrep, fd** | `ls`, `cat`, `grep`, and `find` mapped to Rust tools; GNU originals stay reachable | `modules/features/shell/shell.nix` |
@@ -138,20 +138,28 @@ NixConfig includes a custom wrapper script `tmux-resurrect-save`:
 
 ## Zellij Workspace Multiplexer & Custom WASI Plugins
 
-Zellij is configured in `modules/features/shell/zellij.nix` as an alternative workspace multiplexer, enhanced with custom Rust/WASI plugins located in `modules/features/shell/zellij-plugin/`:
+Zellij is the alternative workspace multiplexer: locked by default, with a backtick leader and one bar row above every tab. The full reference, including the keymap and the palette mapping, is in the [Zellij guide](zellij.md). The configuration itself is split into files:
+
+| File | Purpose |
+| :--- | :--- |
+| `modules/features/shell/zellij.nix` | Builds the wasm plugins and writes the config, keymap, theme, layout and `za` helper. |
+| `modules/features/shell/zellij/config.kdl` | Options, plugin configuration and the preset, theme and layout names. |
+| `modules/features/shell/zellij/keybinds.kdl` | The whole keymap as a Zellij keybind preset named `nixos`. |
+| `modules/features/shell/zellij/theme.kdl` | The `nixos` theme, built from `config.theme.colours`. |
+| `modules/features/shell/zellij/layout.kdl` | The tab template (bar row plus panes) and the swap layouts. |
+
+The KDL files are templates with `@token@` placeholders, filled in by `zellij/_render.nix`. They stay readable as KDL and can be checked with `zellij setup --check`.
 
 ### Custom WASI Plugins
-- **`zjbar` (`src/main.rs`)**: High-performance, low-latency status bar plugin:
-  - Displays session name, current mode badge (`NORMAL`, `LOCKED`, `PANE`, `TAB`, `RESIZE`, `SCROLL`), tab list with sync badges, and Git branch status.
-  - Dynamically truncates paths with `~`: receives the user's home directory path (`home "/home/${config.username}"`) via Zellij configuration and uses `path.strip_prefix(h)` to replace leading home directory components cleanly.
-- **`zjcmd` (`src/bin/zjcmd.rs`)**: Interactive floating command palette for quick action execution and fuzzy switching, with explicit ANSI SGR reset sequences ensuring bold highlighting does not bleed across rows.
 
-### NixOS Integration & Stable Permissions Cache
-On NixOS, Zellij caches plugin permission grants by the exact file path of the compiled `.wasm` file. If plugins point directly to Nix store paths, every rebuild invalidates cached permissions and prompts the user repeatedly.
+Both plugins now build against `zellij-tile` 0.46 and share `src/lib.rs` for palette parsing, ANSI styling, grapheme-aware fitting and fuzzy matching.
 
-NixConfig solves this:
-1. Compiled `.wasm` binaries are symlinked to stable user paths at `~/.local/share/zellij/plugins/{zjbar,zjcmd}.wasm`.
-2. Hjem seeds initial permissions to `~/.cache/zellij/permissions.kdl` using `type = "copy"` (writable mode), allowing Zellij to update its own cache while preserving permissions across builds.
+- **`zjbar` (`src/main.rs`)**: single-row status bar showing the leader pill, the session name, the tab list and the focused pane's live working directory on the right. The cwd comes through the plugin API, so it follows pane focus. Each segment carries its own foreground and background, and segments are measured in display columns, not chars, so wide characters no longer shift the right-hand side. Long paths collapse to `~` and keep their tail.
+- **`zjcmd` (`src/bin/zjcmd.rs`)**: floating command palette for `leader :`, with a fuzzy filter and argument prompts, plus a session picker for `leader S` that lists live and resurrectable sessions.
+
+### Plugin permissions
+
+Zellij caches plugin permission grants against the absolute `.wasm` path, so a rebuilt plugin would normally prompt again. The module writes `~/.cache/zellij/permissions.kdl` with the same store paths it puts in `config.kdl`, and copies it rather than symlinking it, because Zellij rewrites the file when permissions change.
 
 ## Yazi Terminal File Manager
 

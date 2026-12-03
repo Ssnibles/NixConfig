@@ -15,6 +15,8 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
   Throwaway-shell workflow for changing one Quickshell component without restarting the live shell: a copied config, a minimal `shell.qml`, `qs -p`, screenshots and pixel measurement, `qmllint` with the shell's own import paths, and the traps that make a test instance lie to you.
 - **[Terminal Workflow: Kitty, Tmux, Yazi & Navi](terminal-workflow.md)**  
   Terminal stack optimisations: Kitty in single-instance shared GPU memory mode, Tmux multiplexer with Sesh and floating popups, Yazi file manager, Navi fuzzy cheatsheet picker (`Ctrl+P`), Fish shell with cached FZF directory indexing, and synced Atuin history.
+- **[Zellij Workspace Multiplexer](zellij.md)**  
+  Locked-mode Zellij with a backtick leader: KDL template files, keymap preset, palette theme, tab template and swap layouts, the `zjbar` status bar and `zjcmd` command and session palette, and the plugin permission seeding that keeps rebuilds prompt-free.
 
 ### Developer Toolchains & Editors
 - **[Developer Environments](devenv.md)**
@@ -72,7 +74,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **WRAMP Toolchain** | `modules/features/apps/wramp.nix` | `assets/setup_wramp.sh` | [wramp.md](wramp.md) |
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
 | **Fooyin Player** | `modules/features/apps/fooyin.nix` | `apps/fooyin/theme-writer.cpp`, `apps/fooyin/minimal.fyl`, `~/.config/fooyin`, `~/.local/state/fooyin` | [fooyin.md](fooyin.md) |
-| **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `startpage/`, `vimiumrc` | [firefox.md](firefox.md) |
+| **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `apps/startpage/`, `vimiumrc` | [firefox.md](firefox.md) |
 | **Gaming & Minecraft** | `modules/features/apps/gaming.nix`, `apps/minecraft.nix` | `dualsense-pair/`, Prism Launcher, BedrockOnLinux | [gaming.md](gaming.md) |
 | **Frame Remote Desktop** | `modules/features/apps/frame.nix` | `assets/setup_frame.sh` | [frame.md](frame.md) |
 | **Flatpak & Sandboxed Apps** | `modules/features/system/flatpak/` | `nix-flatpak`, Flathub remote | [flatpak.md](flatpak.md) |
