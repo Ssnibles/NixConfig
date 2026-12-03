@@ -1,11 +1,13 @@
 -- Custom notifications. vim.notify is replaced, so every entry renders as its
 -- own framed float in the statusline palette: a coloured icon, the level, the
--- module or client that raised it, and the wrapped message. LSP progress uses
--- the same floats with a spinner and a done mark, which replaces fidget. The
--- history lives in :Notifications because the provider no longer writes to
--- :messages.
+-- module or client that raised it, and the wrapped message. A message that
+-- arrives while its card is still up is counted on that card, not stacked. LSP
+-- progress uses the same floats with a spinner and a done mark, which replaces
+-- fidget. The history lives in :Notifications because the provider no longer
+-- writes to :messages.
 
 local levels = vim.log.levels
+local truncate = require("util").truncate
 
 local M = {}
 
@@ -32,6 +34,8 @@ local MAX_VISIBLE = 4
 local MAX_LINES = 6
 local MAX_TASKS = 5
 local MAX_HISTORY = 200
+-- Width of the time column in :Notifications, so the body lines up under it.
+local HISTORY_INDENT = 10
 local NS = vim.api.nvim_create_namespace("user_notify")
 
 local active = {}
@@ -44,19 +48,12 @@ local function strwidth(text)
 	return vim.fn.strdisplaywidth(text)
 end
 
---- Keep the start of `text` within `width` display cells.
---- @param text string
---- @param width integer
---- @return string
-local function truncate(text, width)
-	if strwidth(text) <= width then
-		return text
+--- @param timer uv.uv_timer_t?
+local function stop_timer(timer)
+	if timer then
+		pcall(timer.stop, timer)
+		pcall(timer.close, timer)
 	end
-	local chars = vim.fn.strchars(text)
-	while chars > 0 and strwidth(vim.fn.strcharpart(text, 0, chars)) > math.max(width - 1, 0) do
-		chars = chars - 1
-	end
-	return vim.fn.strcharpart(text, 0, chars) .. "…"
 end
 
 --- Wrap to `width` cells at spaces; break words that are wider than a line.
@@ -140,7 +137,34 @@ local function apply_marks(buf, marks)
 	end
 end
 
---- Render one notification block.
+--- Marks that colour the level icon and its label in a header line. `limit` is
+--- the byte end of the header, since an extmark past the line is an error.
+--- @param line integer
+--- @param start integer Byte offset of the icon
+--- @param icon string
+--- @param label string
+--- @param group string
+--- @param limit integer
+--- @return table[]
+local function level_marks(line, start, icon, label, group, limit)
+	local marks = {}
+	if start < limit then
+		marks[1] = { line = line, start = start, stop = math.min(start + #icon, limit), group = group }
+	end
+	local label_start = start + #icon + 1
+	if label_start < limit then
+		marks[2] = {
+			line = line,
+			start = label_start,
+			stop = math.min(label_start + #label, limit),
+			group = group,
+		}
+	end
+	return marks
+end
+
+--- Render one notification block. The icon and label are coloured whether or
+--- not there is a source, since core messages carry no module name.
 --- @param source string
 --- @param level integer
 --- @param message string
@@ -149,44 +173,35 @@ end
 --- @return string[] lines
 --- @return table[] marks
 local function render(source, level, message, width, style)
+	style = style or {}
 	local info = level_info(level)
-	local icon = style and style.icon or info.icon
-	local label = style and style.label or info.label
-	local group = style and style.group or info.group
-	local prefix = (" %s %s  "):format(icon, label)
-	local room = width - strwidth(prefix)
-	local text
-	if room > 1 then
-		text = prefix .. truncate(source, room - 1)
-	else
-		text = truncate(prefix .. source, width)
+	local icon = style.icon or info.icon
+	local group = style.group or info.group
+	local label = style.label or info.label
+	if style.count and style.count > 1 then
+		label = ("%s ×%d"):format(label, style.count)
 	end
-	local header = text .. string.rep(" ", math.max(width - strwidth(text), 0))
 
-	local separator = " " .. string.rep("─", math.max(width - 1, 1))
-	local lines = { header, separator }
+	local prefix = (" %s %s  "):format(icon, label)
+	-- One cell of padding on the right, like the body and the rule.
+	local header = truncate(prefix .. source, width - 1)
+	local lines = { header, " " .. string.rep("─", math.max(width - 1, 1)) }
 	local body = wrap(message, width - 2)
 	if #body > MAX_LINES then
-		body = vim.list_slice(body, 1, MAX_LINES)
-		body[#body + 1] = "…"
+		local hidden = #body - (MAX_LINES - 1)
+		body = vim.list_slice(body, 1, MAX_LINES - 1)
+		body[#body + 1] = ("… %d more lines"):format(hidden)
 	end
 	for _, line in ipairs(body) do
 		lines[#lines + 1] = " " .. line
 	end
 
-	local marks = {
-		{ line = 0, group = "NotifyHeader", line_hl = true },
-		{ line = 1, group = "NotifySeparator", line_hl = true },
-	}
-	if #text > #prefix then
-		marks[#marks + 1] = { line = 0, start = 1, stop = 1 + #icon, group = group }
-		marks[#marks + 1] = {
-			line = 0,
-			start = 1 + #icon + 1,
-			stop = 1 + #icon + 1 + #label,
-			group = group,
-		}
-		marks[#marks + 1] = { line = 0, start = #prefix, stop = #text, group = "NotifySource" }
+	local marks = vim.list_extend(
+		{ { line = 1, group = "NotifySeparator", line_hl = true } },
+		level_marks(0, 1, icon, label, group, #header)
+	)
+	if #header > #prefix then
+		marks[#marks + 1] = { line = 0, start = #prefix, stop = #header, group = "NotifySource" }
 	end
 	return lines, marks
 end
@@ -222,6 +237,12 @@ local function position()
 	end
 end
 
+--- Card width for the current editor size.
+--- @return integer
+local function card_width()
+	return math.max(10, math.min(WIDTH, vim.o.columns - 2 * MARGIN - 2))
+end
+
 --- @param item table
 --- @param max_lines integer
 local function trim(item, max_lines)
@@ -234,6 +255,18 @@ local function trim(item, max_lines)
 	item.height = #lines
 end
 
+--- Point the frame at the level colour, so the border matches the icon and the
+--- label. Runs on every refresh, because a progress card changes style when it
+--- finishes.
+--- @param item table
+local function apply_border(item)
+	if not (item.win and vim.api.nvim_win_is_valid(item.win)) then
+		return
+	end
+	local group = item.style and item.style.group or level_info(item.level).group
+	vim.wo[item.win].winhighlight = ("Normal:NormalFloat,FloatBorder:%s"):format(group)
+end
+
 --- @param item table
 local function refresh_item(item)
 	item.lines, item.marks = render(item.source, item.level, item.message, item.width, item.style)
@@ -243,24 +276,42 @@ local function refresh_item(item)
 		vim.api.nvim_buf_clear_namespace(item.buf, NS, 0, -1)
 		apply_marks(item.buf, item.marks)
 	end
+	apply_border(item)
 	if item.win and vim.api.nvim_win_is_valid(item.win) and vim.api.nvim_win_get_height(item.win) ~= item.height then
 		vim.api.nvim_win_set_config(item.win, { height = item.height })
 	end
 end
 
+--- True while the client has tasks in flight. Finished tasks are removed from
+--- the group, so an empty table means idle.
 --- @param group table
 --- @return boolean
 local function group_running(group)
-	for _, task in pairs(group.tasks) do
-		if not task.done then
-			return true
-		end
-	end
-	return false
+	return next(group.tasks) ~= nil
 end
 
-local function spinner_style()
-	return { icon = SPINNER[(spinner.frame % #SPINNER) + 1], label = "LSP", group = "NotifyInfo" }
+--- Mean percentage of the running tasks that report one.
+--- @param group table
+--- @return integer|nil
+local function group_percentage(group)
+	local sum, count = 0, 0
+	for _, task in pairs(group.tasks) do
+		if task.percentage then
+			sum = sum + task.percentage
+			count = count + 1
+		end
+	end
+	return count > 0 and math.floor(sum / count) or nil
+end
+
+--- @param group table
+local function spinner_style(group)
+	local percentage = group_percentage(group)
+	return {
+		icon = SPINNER[(spinner.frame % #SPINNER) + 1],
+		label = percentage and ("LSP %d%%"):format(percentage) or "LSP",
+		group = "NotifyInfo",
+	}
 end
 
 local function done_style()
@@ -282,7 +333,7 @@ local function group_text(group)
 			if task.message and task.message ~= "" and task.message ~= task.title then
 				text = text ~= "" and (text .. ": " .. task.message) or task.message
 			end
-			if task.percentage and not task.done then
+			if task.percentage then
 				text = ("%s (%d%%)"):format(text, math.floor(task.percentage))
 			end
 			lines[#lines + 1] = text ~= "" and text or "working..."
@@ -298,7 +349,7 @@ local function refresh_group(group)
 		return
 	end
 	item.message = group_text(group)
-	item.style = group_running(group) and spinner_style() or done_style()
+	item.style = group_running(group) and spinner_style(group) or done_style()
 	refresh_item(item)
 	position()
 end
@@ -313,11 +364,8 @@ local function running_progress()
 end
 
 local function stop_spinner()
-	if spinner.timer then
-		pcall(spinner.timer.stop, spinner.timer)
-		pcall(spinner.timer.close, spinner.timer)
-		spinner.timer = nil
-	end
+	stop_timer(spinner.timer)
+	spinner.timer = nil
 end
 
 local function start_spinner()
@@ -334,7 +382,7 @@ local function start_spinner()
 			for _, group in pairs(groups) do
 				if group.item and group_running(group) then
 					any = true
-					group.item.style = spinner_style()
+					group.item.style = spinner_style(group)
 					refresh_item(group.item)
 				end
 			end
@@ -351,10 +399,7 @@ local function close_item(id, redraw)
 	for index, item in ipairs(active) do
 		if item.id == id then
 			table.remove(active, index)
-			if item.timer then
-				pcall(item.timer.stop, item.timer)
-				pcall(item.timer.close, item.timer)
-			end
+			stop_timer(item.timer)
 			if item.win and vim.api.nvim_win_is_valid(item.win) then
 				vim.api.nvim_win_close(item.win, true)
 			end
@@ -366,11 +411,8 @@ local function close_item(id, redraw)
 				if groups[group.client_id] == group then
 					groups[group.client_id] = nil
 				end
-				if group.timer then
-					pcall(group.timer.stop, group.timer)
-					pcall(group.timer.close, group.timer)
-					group.timer = nil
-				end
+				stop_timer(group.timer)
+				group.timer = nil
 				if not running_progress() then
 					stop_spinner()
 				end
@@ -381,6 +423,20 @@ local function close_item(id, redraw)
 			return
 		end
 	end
+end
+
+--- (Re)start the timeout that closes an item. A false or zero timeout leaves
+--- the card up until it is pushed out.
+--- @param item table
+local function arm_timer(item)
+	stop_timer(item.timer)
+	item.timer = nil
+	if not item.timeout then
+		return
+	end
+	item.timer = vim.defer_fn(function()
+		close_item(item.id)
+	end, item.timeout)
 end
 
 --- Drop the oldest notification first, so progress cards are not pushed out by
@@ -423,10 +479,10 @@ local function open_item(item)
 		focusable = false,
 		noautocmd = true,
 	})
-	vim.wo[item.win].winhighlight = "Normal:NormalFloat,FloatBorder:GlobalBorder"
 	vim.wo[item.win].winblend = 0
 	vim.wo[item.win].wrap = false
 	vim.wo[item.win].cursorline = false
+	apply_border(item)
 end
 
 --- @param source string
@@ -437,7 +493,7 @@ end
 --- @return table
 local function add_item(source, level, message, style, opts)
 	opts = opts or {}
-	local width = math.max(10, math.min(WIDTH, vim.o.columns - 2 * MARGIN - 2))
+	local width = card_width()
 	local lines, marks = render(source, level, message, width, style)
 
 	next_id = next_id + 1
@@ -451,16 +507,21 @@ local function add_item(source, level, message, style, opts)
 		lines = lines,
 		marks = marks,
 		height = #lines,
+		count = 1,
 		group = opts.group,
 	}
 	open_item(item)
 	table.insert(active, item)
 
 	if not opts.group then
-		local timeout = math.min(level_info(level).timeout + math.max(0, #lines - 3) * 250, 15000)
-		item.timer = vim.defer_fn(function()
-			close_item(item.id)
-		end, timeout)
+		-- Longer messages need longer on screen, so the extra lines add to the
+		-- level's base time. opts.timeout overrides it, and false keeps the card.
+		local timeout = opts.timeout
+		if timeout == nil then
+			timeout = math.min(level_info(level).timeout + math.max(0, #lines - 3) * 250, 15000)
+		end
+		item.timeout = timeout and timeout > 0 and timeout or nil
+		arm_timer(item)
 	end
 
 	fit()
@@ -469,7 +530,7 @@ local function add_item(source, level, message, style, opts)
 end
 
 local function reflow()
-	local width = math.max(10, math.min(WIDTH, vim.o.columns - 2 * MARGIN - 2))
+	local width = card_width()
 	for _, item in ipairs(active) do
 		if item.width ~= width then
 			item.width = width
@@ -488,12 +549,13 @@ end
 --- @param level integer
 --- @param message string
 --- @param style table?
-local function show(source, level, message, style)
+--- @param opts table?
+local function show(source, level, message, style, opts)
 	if vim.o.columns < 20 or vim.o.lines < 8 then
 		return
 	end
 
-	add_item(source, level, message, style)
+	add_item(source, level, message, style, opts)
 end
 
 --- @param client_id integer
@@ -503,11 +565,8 @@ local function close_group(client_id)
 		return
 	end
 	groups[client_id] = nil
-	if group.timer then
-		pcall(group.timer.stop, group.timer)
-		pcall(group.timer.close, group.timer)
-		group.timer = nil
-	end
+	stop_timer(group.timer)
+	group.timer = nil
 	if group.item then
 		close_item(group.item.id)
 	end
@@ -532,8 +591,7 @@ local function on_progress(args)
 			groups[client_id] = group
 		end
 		if group.timer then
-			pcall(group.timer.stop, group.timer)
-			pcall(group.timer.close, group.timer)
+			stop_timer(group.timer)
 			group.timer = nil
 		end
 		if not group.tasks[key] then
@@ -543,10 +601,9 @@ local function on_progress(args)
 			title = value.title,
 			message = value.message,
 			percentage = value.percentage,
-			done = false,
 		}
 		if not group.item or not vim.api.nvim_win_is_valid(group.item.win) then
-			group.item = add_item(source, levels.INFO, group_text(group), spinner_style(), { group = group })
+			group.item = add_item(source, levels.INFO, group_text(group), spinner_style(group), { group = group })
 		else
 			group.item.source = source
 			refresh_group(group)
@@ -610,10 +667,34 @@ local function record(source, level, message, style)
 	end
 end
 
---- Replace the default provider.
+--- Fold a repeated message into the newest card: count the repeats and restart
+--- its timer, so a burst of the same message does not push the stack around.
+--- @param source string
+--- @param level integer
 --- @param message string
+--- @param style table?
+--- @return boolean
+local function repeat_newest(source, level, message, style)
+	local item = active[#active]
+	if not item or item.group or item.source ~= source or item.level ~= level or item.message ~= message then
+		return false
+	end
+	local mine, theirs = item.style or {}, style or {}
+	if mine.icon ~= theirs.icon or mine.label ~= theirs.label or mine.group ~= theirs.group then
+		return false
+	end
+	item.count = item.count + 1
+	mine.count = item.count
+	item.style = mine
+	refresh_item(item)
+	arm_timer(item)
+	return true
+end
+
+--- Replace the default provider.
+--- @param message string|string[]
 --- @param level integer?
---- @param opts table?
+--- @param opts table? title, icon, label, group, timeout, hide_from_history
 function M.notify(message, level, opts)
 	if level == levels.OFF then
 		return
@@ -629,23 +710,35 @@ function M.notify(message, level, opts)
 	elseif type(source) ~= "string" or source == "" then
 		source = infer_source()
 	end
-	source = source:gsub("[\r\n\t]+", " ")
-	message = tostring(message)
+	source = vim.trim((source:gsub("%s+", " ")))
+
+	if type(message) == "table" then
+		message = table.concat(message, "\n")
+	end
+	-- Trailing whitespace would otherwise add blank lines to the card.
+	message = tostring(message):gsub("^%s+", ""):gsub("%s+$", "")
 
 	local style
 	if opts.icon or opts.label or opts.group then
 		style = { icon = opts.icon, label = opts.label, group = opts.group }
 	end
-	record(source, level, message, style)
+
+	local function place()
+		if repeat_newest(source, level, message, style) then
+			return
+		end
+		if not opts.hide_from_history then
+			record(source, level, message, style)
+		end
+		show(source, level, message, style, { timeout = opts.timeout })
+	end
 
 	-- Window APIs are not allowed in fast events, and LSP handlers notify from
 	-- them.
 	if vim.in_fast_event() then
-		vim.schedule(function()
-			show(source, level, message, style)
-		end)
+		vim.schedule(place)
 	else
-		show(source, level, message, style)
+		place()
 	end
 end
 
@@ -689,6 +782,8 @@ function M.open_history()
 	vim.wo.wrap = true
 	vim.wo.linebreak = true
 	vim.wo.breakindent = true
+	-- Wrapped body lines then line up with the indented body below the header.
+	vim.wo.breakindentopt = ("shift:%d"):format(HISTORY_INDENT)
 
 	local lines = {}
 	local marks = {}
@@ -700,31 +795,18 @@ function M.open_history()
 		local group = item.group or info.group
 		local time = os.date("%H:%M:%S", item.time)
 		local prefix = ("%s  %s %s  "):format(time, icon, label)
-		local header = prefix .. item.source
+		local header = vim.trim(prefix .. item.source)
 		local lnum = #lines
 		lines[#lines + 1] = header
 
-		marks[#marks + 1] = { line = lnum, group = "NotifyHeader", line_hl = true }
-		local icon_start = #time + 2
-		marks[#marks + 1] = {
-			line = lnum,
-			start = icon_start,
-			stop = icon_start + #icon,
-			group = group,
-		}
-		local label_start = icon_start + #icon + 1
-		marks[#marks + 1] = {
-			line = lnum,
-			start = label_start,
-			stop = label_start + #label,
-			group = group,
-		}
+		vim.list_extend(marks, level_marks(lnum, #time + 2, icon, label, group, #header))
 		if #header > #prefix then
 			marks[#marks + 1] = { line = lnum, start = #prefix, stop = #header, group = "NotifySource" }
 		end
 
+		local indent = string.rep(" ", HISTORY_INDENT)
 		for _, line in ipairs(vim.split(item.message, "\n", { plain = true })) do
-			lines[#lines + 1] = "        " .. line
+			lines[#lines + 1] = indent .. line
 		end
 		lines[#lines + 1] = ""
 	end

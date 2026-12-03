@@ -80,7 +80,6 @@ function M.set(c, blend)
 		hl(g, { link = "GlobalBorder" })
 	end
 	hl("FloatTitle", { fg = c.blue, bold = true })
-	hl("NotifyHeader", { bg = c.bgSubtle })
 	hl("NotifySource", { fg = c.comment })
 	hl("NotifySeparator", { fg = separator })
 	hl("NotifyError", { fg = c.red, bold = true })

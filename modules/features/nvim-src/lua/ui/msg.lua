@@ -35,27 +35,47 @@ for _, win in ipairs(vim.api.nvim_list_wins()) do
 	end
 end
 
--- ui2 has no hook for routing a message, so intercept msg_show. The kinds that
--- read as notifications go to the toast stack, which keeps every notification
--- in the top-right corner. Command output, prompts, the pager and dialogs stay
--- in the ui2 windows, and the :messages history is untouched. Re-check on
--- Neovim upgrades.
-local routes = {
-	bufwrite = { level = vim.log.levels.INFO, label = "SAVE", icon = "󰆓", group = "MsgSave" },
-	emsg = { level = vim.log.levels.ERROR },
-	echoerr = { level = vim.log.levels.ERROR },
-	lua_error = { level = vim.log.levels.ERROR },
-	rpc_error = { level = vim.log.levels.ERROR },
-	wmsg = { level = vim.log.levels.WARN },
-	echo = { level = vim.log.levels.INFO },
-	echomsg = { level = vim.log.levels.INFO },
-	lua_print = { level = vim.log.levels.INFO },
+-- ui2 has no hook for routing a message, so intercept msg_show and classify
+-- every kind it can emit (:h ui-messages). Kinds that read as a notification
+-- go to the toast stack; the rest keep their ui2 window, because they are
+-- interactive or need more room than a toast. A kind that is not listed here is
+-- unknown, so it falls through like the empty kind, which is what the API asks
+-- clients to do. The :messages history is untouched either way. Re-check the
+-- list on Neovim upgrades.
+local levels = vim.log.levels
+local notifications = {
+	-- Errors and warnings: the ones worth keeping on screen.
+	emsg = { level = levels.ERROR },
+	echoerr = { level = levels.ERROR },
+	lua_error = { level = levels.ERROR },
+	rpc_error = { level = levels.ERROR },
+	wmsg = { level = levels.WARN },
+	shell_err = { level = levels.WARN },
+	-- Ordinary output and status.
+	echo = { level = levels.INFO },
+	echomsg = { level = levels.INFO },
+	lua_print = { level = levels.INFO },
+	verbose = { level = levels.INFO },
+	undo = { level = levels.INFO },
+	quickfix = { level = levels.INFO },
+	shell_ret = { level = levels.INFO },
+	bufwrite = { level = levels.INFO, label = "SAVE", icon = "󰆓", group = "MsgSave" },
 }
+-- Kept in the ui2 windows: ""/empty clears the cmdline, confirm precedes a
+-- prompt, wildlist and completion are menu state, list_cmd is paged :ls/:set
+-- output, search_cmd is the pattern being typed and search_count is drawn in
+-- the cmdline, shell_cmd/shell_out are the paged :!cmd block, and progress is
+-- replaced in place while a buffer is read or written.
 
 local messages = require("vim._core.ui2.messages")
 local msg_show = messages.msg_show
+-- Without the original function the wrapper would drop everything it does not
+-- handle, so leave the provider alone instead.
+if type(msg_show) ~= "function" then
+	return
+end
 messages.msg_show = function(kind, content, replace_last, history, append, id, trigger)
-	local route = routes[kind]
+	local route = notifications[kind]
 	if not route or append or not content or not content[1] then
 		return msg_show(kind, content, replace_last, history, append, id, trigger)
 	end
