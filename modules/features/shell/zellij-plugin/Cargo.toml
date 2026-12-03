@@ -11,8 +11,12 @@ path = "src/main.rs"
 name = "zjcmd"
 path = "src/bin/zjcmd.rs"
 
+[lib]
+name = "zellij_plugins"
+path = "src/lib.rs"
+
 [dependencies]
-zellij-tile = "0.45.1"
+zellij-tile = "0.46.0"
 
 [profile.release]
 lto = true

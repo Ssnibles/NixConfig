@@ -14,12 +14,11 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use zellij_plugins::{background, display_width, style, Palette, RESET};
+use zellij_tile::graphemes;
 use zellij_tile::prelude::*;
 
 const MAX_PATH: usize = 35;
-const PATH_TAIL: usize = 32;
-
-type Rgb = (u8, u8, u8);
 
 /// A tab's two names: the `display` name carried by the latest `TabUpdate`,
 /// and the `stored` (user-set) name from `get_tab_info`. Caching the display
@@ -47,6 +46,7 @@ struct State {
     cwd_path: Option<PathBuf>,
     home: Option<PathBuf>,
     config: BTreeMap<String, String>,
+    palette: Palette,
     zellij_bin: String,
     yazi_bin: String,
     // This bar instance's own plugin id, used to tell which tab it lives in.
@@ -74,6 +74,7 @@ impl ZellijPlugin for State {
             .map(PathBuf::from)
             .or_else(|| std::env::var("HOME").ok().map(PathBuf::from));
         self.config = configuration;
+        self.palette = Palette::from_configuration(&self.config);
         self.plugin_id = get_plugin_ids().plugin_id;
         // RunCommands lets the bar answer keybind `MessagePlugin` actions by
         // running `zellij action ...` (new tab with cwd / yazi popup toggle).
@@ -156,12 +157,12 @@ impl ZellijPlugin for State {
     }
 
     fn render(&mut self, _rows: usize, cols: usize) {
-        let bg = self.colour("bg");
-        let fg_mid = self.colour("fg_mid");
-        let accent = self.colour("accent");
-        let bg_subtle = self.colour("bg_subtle");
-        let yellow = self.colour("yellow");
-        let teal = self.colour("teal");
+        let bg = self.palette.bg;
+        let fg_mid = self.palette.fg_mid;
+        let accent = self.palette.accent;
+        let bg_subtle = self.palette.bg_subtle;
+        let yellow = self.palette.yellow;
+        let teal = self.palette.teal;
 
         // The cwd is right-aligned. Compute it first so the left side can be
         // truncated to fit instead of pushing it off the (single-row) bar.
@@ -169,10 +170,10 @@ impl ZellijPlugin for State {
         let mut right_w = 0usize;
         if let Some(cwd) = &self.cwd {
             let label = format!(" {cwd} ");
-            let width = label.chars().count();
+            let width = display_width(&label);
             // Drop the cwd entirely rather than overflow a very narrow bar.
             if width < cols {
-                right = seg(&label, teal, bg, true);
+                right = style(&label, teal, bg, true);
                 right_w = width;
             }
         }
@@ -184,11 +185,11 @@ impl ZellijPlugin for State {
         let mut segments: Vec<(String, usize)> = Vec::new();
         if self.mode == InputMode::Tmux {
             let label = " leader ";
-            segments.push((seg(label, bg, yellow, true), label.chars().count()));
+            segments.push((style(label, bg, yellow, true), display_width(label)));
         }
         if let Some(session) = &self.session_name {
             let label = format!(" {} ", session.to_lowercase());
-            segments.push((seg(&label, bg, accent, true), label.chars().count()));
+            segments.push((style(&label, bg, accent, true), display_width(&label)));
         }
         for tab in &self.tabs {
             let index = tab.position + 1;
@@ -211,12 +212,12 @@ impl ZellijPlugin for State {
             } else {
                 (format!(" {index}{name} "), fg_mid, bg, false)
             };
-            let width = label.chars().count();
-            segments.push((seg(&label, fg, tab_bg, bold), width));
+            let width = display_width(&label);
+            segments.push((style(&label, fg, tab_bg, bold), width));
         }
 
         // A neutral gap between elements so coloured pills don't touch.
-        let gap = seg(" ", bg, bg, false);
+        let gap = style(" ", bg, bg, false);
         let mut left = String::new();
         let mut left_w = 0usize;
         let mut truncated = false;
@@ -234,36 +235,29 @@ impl ZellijPlugin for State {
             left_w += width;
         }
         if truncated && left_w + 1 <= budget {
-            left.push_str(&seg("…", fg_mid, bg, false));
+            left.push_str(&style("…", fg_mid, bg, false));
             left_w += 1;
         }
 
         let pad = cols.saturating_sub(left_w + right_w);
         let mut out = String::new();
-        out.push_str(reset_code());
-        out.push_str(&bg_code(bg));
+        out.push_str(RESET);
+        out.push_str(&background(bg));
         out.push_str(&left);
         if pad > 0 {
             // Re-assert the bar background: the padding must not inherit the
             // last segment's colours (e.g. a focused rightmost tab).
-            out.push_str(&bg_code(bg));
+            out.push_str(&background(bg));
             out.push_str(&" ".repeat(pad));
         }
         out.push_str(&right);
         // Clear the remainder of the row with the bar background, then reset.
-        out.push_str(&format!("{}\x1b[0K\x1b[0m", bg_code(bg)));
+        out.push_str(&format!("{}\x1b[0K\x1b[0m", background(bg)));
         print!("{out}");
     }
 }
 
 impl State {
-    fn colour(&self, key: &str) -> Rgb {
-        self.config
-            .get(key)
-            .and_then(|value| parse_hex(value))
-            .unwrap_or((0, 0, 0))
-    }
-
     /// Cache the stored (user-set) tab names, which the `TabUpdate` event does
     /// not reliably carry (it sends the pane title instead once frames render
     /// titles). `get_tab_info` is a blocking host round-trip, so only make it
@@ -324,7 +318,10 @@ impl State {
 
     /// Open a new tab, carrying over the focused pane's working directory.
     fn open_new_tab(&self, name: Option<&str>) {
-        let cwd = self.cwd_path.as_ref().map(|path| path.display().to_string());
+        let cwd = self
+            .cwd_path
+            .as_ref()
+            .map(|path| path.display().to_string());
         let mut argv = self.zellij_argv();
         argv.push("action".to_owned());
         argv.push("new-tab".to_owned());
@@ -355,7 +352,10 @@ impl State {
             return;
         }
 
-        let cwd = self.cwd_path.as_ref().map(|path| path.display().to_string());
+        let cwd = self
+            .cwd_path
+            .as_ref()
+            .map(|path| path.display().to_string());
         let coord = |key: &str, default: &str| {
             self.config
                 .get(key)
@@ -444,7 +444,10 @@ impl State {
     /// Floating pane running yazi in the focused tab, if any. Looking only at
     /// this tab keeps the popup local instead of jumping to another tab's yazi.
     fn find_yazi_pane(&self) -> Option<PaneId> {
-        let panes = self.pane_manifest.panes.get(&self.focused_tab_position()?)?;
+        let panes = self
+            .pane_manifest
+            .panes
+            .get(&self.focused_tab_position()?)?;
         panes.iter().find_map(|pane| {
             if pane.is_plugin || !pane.is_floating {
                 return None;
@@ -453,26 +456,6 @@ impl State {
             is_yazi(pane_id).then_some(pane_id)
         })
     }
-}
-
-/// Builds an ANSI-styled run. Every segment resets attributes first and then
-/// sets both fg and bg, so neither colours nor bold can bleed into the next
-/// segment (and `bold: false` truly means regular weight).
-fn seg(text: &str, fg: Rgb, bg: Rgb, bold: bool) -> String {
-    let bold = if bold { "\x1b[1m" } else { "" };
-    format!(
-        "{}{bold}\x1b[38;2;{};{};{}m\x1b[48;2;{};{};{}m{text}",
-        reset_code(),
-        fg.0, fg.1, fg.2, bg.0, bg.1, bg.2
-    )
-}
-
-fn reset_code() -> &'static str {
-    "\x1b[0m"
-}
-
-fn bg_code((r, g, b): Rgb) -> String {
-    format!("\x1b[48;2;{r};{g};{b}m")
 }
 
 /// zellij's auto-generated tab names look like `Tab #3`.
@@ -518,23 +501,8 @@ fn pane_is_floating(pane_id: PaneId) -> bool {
         .unwrap_or(false)
 }
 
-fn parse_hex(value: &str) -> Option<Rgb> {
-    let value = value.trim().trim_start_matches('#');
-    let bytes = value.as_bytes();
-    // Require exactly 6 ASCII hex digits so the byte-slicing below cannot hit a
-    // UTF-8 char boundary (and so odd input is rejected up front).
-    if bytes.len() != 6 || !bytes.iter().all(u8::is_ascii_hexdigit) {
-        return None;
-    }
-    Some((
-        u8::from_str_radix(&value[0..2], 16).ok()?,
-        u8::from_str_radix(&value[2..4], 16).ok()?,
-        u8::from_str_radix(&value[4..6], 16).ok()?,
-    ))
-}
-
-/// Show `~` for the home directory and middle-truncate long paths, matching the
-/// tmux status bar's formatter.
+/// Show `~` for the home directory and keep the tail of long paths, matching
+/// the tmux status bar's formatter.
 fn display_path(path: &Path, home: Option<&Path>) -> String {
     let display = match home.and_then(|h| path.strip_prefix(h).ok()) {
         Some(rel) => {
@@ -544,15 +512,9 @@ fn display_path(path: &Path, home: Option<&Path>) -> String {
             } else {
                 format!("~/{rel_str}")
             }
-        }
+        },
         None => path.display().to_string(),
     };
 
-    let len = display.chars().count();
-    if len > MAX_PATH {
-        let tail: String = display.chars().skip(len - PATH_TAIL).collect();
-        format!("...{tail}")
-    } else {
-        display
-    }
+    graphemes::truncate_start(&display, MAX_PATH, "...").into_owned()
 }

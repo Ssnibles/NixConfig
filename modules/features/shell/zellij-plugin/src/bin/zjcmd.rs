@@ -22,9 +22,8 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::time::Duration;
+use zellij_plugins::{fuzzy_score, input_row, row, truncate, Palette, Rgb};
 use zellij_tile::prelude::*;
-
-type Rgb = (u8, u8, u8);
 
 /// How a command is executed once its (optional) argument is known.
 enum Exec {
@@ -58,6 +57,7 @@ struct Command {
     prompt: Option<&'static str>,
 }
 
+#[rustfmt::skip]
 const COMMANDS: &[Command] = &[
     Command { name: "Split right", desc: "New pane to the right", exec: Exec::Action(&["new-pane", "--direction", "right"]), prompt: None },
     Command { name: "Split down", desc: "New pane below", exec: Exec::Action(&["new-pane", "--direction", "down"]), prompt: None },
@@ -114,7 +114,8 @@ const COMMANDS: &[Command] = &[
 
 const HELP: &str = " type to filter   ↑/↓ or ctrl-j/k move   ⏎ run (… prompts)   esc close";
 const HELP_INPUT: &str = " type the value   ⏎ run   ctrl-u clear   esc back";
-const HELP_SESSIONS: &str = " type to filter   ↑/↓ or ctrl-j/k move   ⏎ switch   ctrl-r refresh   esc back";
+const HELP_SESSIONS: &str =
+    " type to filter   ↑/↓ or ctrl-j/k move   ⏎ switch   ctrl-r refresh   esc back";
 
 #[derive(Default)]
 enum Mode {
@@ -134,6 +135,7 @@ struct SessionEntry {
 #[derive(Default)]
 struct State {
     config: BTreeMap<String, String>,
+    palette: Palette,
     query: String,
     selected: usize,
     mode: Mode,
@@ -165,6 +167,7 @@ register_plugin!(State);
 impl ZellijPlugin for State {
     fn load(&mut self, configuration: BTreeMap<String, String>) {
         self.config = configuration;
+        self.palette = Palette::from_configuration(&self.config);
         self.zellij_bin = self
             .config
             .get("zellij_bin")
@@ -455,13 +458,16 @@ impl State {
                         }
                     })
                     .collect();
-                sessions.extend(snapshot.resurrectable_sessions.into_iter().map(
-                    |(name, age)| SessionEntry {
-                        name,
-                        detail: format!("exited · {}", humanise_age(age)),
-                        current: false,
-                    },
-                ));
+                sessions.extend(
+                    snapshot
+                        .resurrectable_sessions
+                        .into_iter()
+                        .map(|(name, age)| SessionEntry {
+                            name,
+                            detail: format!("exited · {}", humanise_age(age)),
+                            current: false,
+                        }),
+                );
                 self.session_error = None;
                 self.sessions = sessions;
             },
@@ -690,22 +696,15 @@ impl State {
         run_command_with_env_variables_and_cwd(&argv, env, PathBuf::from("."), BTreeMap::new());
     }
 
-    fn colour(&self, key: &str, fallback: Rgb) -> Rgb {
-        self.config
-            .get(key)
-            .and_then(|value| parse_hex(value))
-            .unwrap_or(fallback)
-    }
-
     fn draw(&mut self, rows: usize, cols: usize) {
         if rows == 0 || cols == 0 {
             return;
         }
 
-        let bg = self.colour("bg", (0, 0, 0));
-        let fg_mid = self.colour("fg_mid", (128, 128, 128));
-        let accent = self.colour("accent", (255, 255, 255));
-        let bg_subtle = self.colour("bg_subtle", (40, 40, 40));
+        let bg = self.palette.bg;
+        let fg_mid = self.palette.fg_mid;
+        let accent = self.palette.accent;
+        let bg_subtle = self.palette.bg_subtle;
 
         let mut lines: Vec<String> = Vec::with_capacity(rows);
         match self.mode {
@@ -741,7 +740,13 @@ impl State {
             self.selected.saturating_sub(list_rows - 1)
         };
 
-        lines.push(input_row(&format!(" > {}", self.query), cols, accent, bg, true));
+        lines.push(input_row(
+            &format!(" > {}", self.query),
+            cols,
+            accent,
+            bg,
+            true,
+        ));
         lines.push(row("", cols, fg_mid, bg, false));
         for slot in 0..list_rows {
             let index = start + slot;
@@ -857,53 +862,12 @@ impl State {
     }
 }
 
-/// A full-width, padded row. zellij draws the pane frame, so each row spans the
-/// whole width and carries its own background.
-fn row(text: &str, cols: usize, fg: Rgb, bg: Rgb, bold: bool) -> String {
-    let padded = pad_to(text, cols);
-    let bold_code = if bold { "\u{1b}[1m" } else { "\u{1b}[22m" };
-    format!(
-        "\u{1b}[0m{bold_code}\u{1b}[38;2;{};{};{}m\u{1b}[48;2;{};{};{}m{padded}",
-        fg.0, fg.1, fg.2, bg.0, bg.1, bg.2
-    )
-}
-
-/// A row with a block caret (an inverse-video space) appended. Used for the
-/// lines the user types into: zellij does not draw a terminal cursor for plugin
-/// panes, so the caret is rendered as text instead.
-fn input_row(text: &str, cols: usize, fg: Rgb, bg: Rgb, bold: bool) -> String {
-    let text = truncate(text, cols.saturating_sub(1));
-    let len = text.chars().count();
-    let pad = cols.saturating_sub(len + 1);
-    let bold_code = if bold { "\u{1b}[1m" } else { "\u{1b}[22m" };
-    format!(
-        "\u{1b}[0m{bold_code}\u{1b}[38;2;{};{};{}m\u{1b}[48;2;{};{};{}m{text}\u{1b}[7m \u{1b}[27m{}",
-        fg.0,
-        fg.1,
-        fg.2,
-        bg.0,
-        bg.1,
-        bg.2,
-        " ".repeat(pad)
-    )
-}
-
-fn pad_to(text: &str, width: usize) -> String {
-    let truncated = truncate(text, width);
-    let len = truncated.chars().count();
-    if len < width {
-        format!("{truncated}{}", " ".repeat(width - len))
-    } else {
-        truncated
-    }
-}
-
-fn truncate(text: &str, width: usize) -> String {
-    text.chars().take(width).collect()
-}
-
 fn plural(count: usize) -> &'static str {
-    if count == 1 { "" } else { "s" }
+    if count == 1 {
+        ""
+    } else {
+        "s"
+    }
 }
 
 fn humanise_age(age: Duration) -> String {
@@ -917,50 +881,4 @@ fn humanise_age(age: Duration) -> String {
     } else {
         format!("{}d", secs / 86400)
     }
-}
-
-fn parse_hex(value: &str) -> Option<Rgb> {
-    let value = value.trim().trim_start_matches('#');
-    let bytes = value.as_bytes();
-    // Require exactly 6 ASCII hex digits so the byte-slicing below cannot hit a
-    // UTF-8 char boundary (and so odd input is rejected up front).
-    if bytes.len() != 6 || !bytes.iter().all(u8::is_ascii_hexdigit) {
-        return None;
-    }
-    Some((
-        u8::from_str_radix(&value[0..2], 16).ok()?,
-        u8::from_str_radix(&value[2..4], 16).ok()?,
-        u8::from_str_radix(&value[4..6], 16).ok()?,
-    ))
-}
-
-/// Case-insensitive subsequence match. Higher scores are better; consecutive
-/// matches and matches near the start score higher.
-fn fuzzy_score(needle: &str, haystack: &str) -> Option<i32> {
-    let needle: Vec<char> = needle
-        .to_lowercase()
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .collect();
-    if needle.is_empty() {
-        return Some(0);
-    }
-    let haystack: Vec<char> = haystack.to_lowercase().chars().collect();
-    let mut score = 0i32;
-    let mut needle_index = 0usize;
-    let mut previous_match: Option<usize> = None;
-    for (index, character) in haystack.iter().enumerate() {
-        if needle_index < needle.len() && *character == needle[needle_index] {
-            score += 1;
-            if previous_match == Some(index.wrapping_sub(1)) {
-                score += 5;
-            }
-            if index == 0 {
-                score += 3;
-            }
-            previous_match = Some(index);
-            needle_index += 1;
-        }
-    }
-    (needle_index == needle.len()).then_some(score)
 }
