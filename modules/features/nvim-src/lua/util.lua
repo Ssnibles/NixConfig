@@ -7,20 +7,21 @@ local M = {}
 function M.notify_toggle(name, enabled)
 	vim.notify(("%s %s"):format(name, enabled and "enabled" or "disabled"))
 end
--- Helper buffers: pickers, tool panes and plugin UIs. They are never editor
--- buffers, so buffer pickers and jump targets skip them.
-local helper_filetypes = {
-	fzf = true,
-	oil = true,
-	qf = true,
-	help = true,
-	jj = true,
-	["grug-far"] = true,
-}
---- @param filetype string
---- @return boolean
-function M.is_helper_ft(filetype)
-	return helper_filetypes[filetype] == true or filetype:find("^grug%-far") ~= nil
+--- Keep the start of `text` within `width` display cells, marking the cut.
+--- Counts cells and characters separately, so wide glyphs and multibyte text
+--- are never split.
+--- @param text string
+--- @param width integer
+--- @return string
+function M.truncate(text, width)
+	if vim.api.nvim_strwidth(text) <= width then
+		return text
+	end
+	local chars = vim.fn.strchars(text)
+	while chars > 0 and vim.api.nvim_strwidth(vim.fn.strcharpart(text, 0, chars)) > math.max(width - 1, 0) do
+		chars = chars - 1
+	end
+	return vim.fn.strcharpart(text, 0, chars) .. "…"
 end
 local lsp_capabilities
 --- LSP client capabilities shared by `vim.lsp.config`, nvim-jdtls and

@@ -1,5 +1,6 @@
 -- Version control: gitsigns, grug-far and the jjui TUI.
 local external = require("external")
+local float = require("ui.float")
 local gitsigns = require("gitsigns")
 local M = {}
 
@@ -41,10 +42,10 @@ gitsigns.setup({
 	end,
 	on_attach = function(bufnr)
 		local function map(keys, rhs, desc)
-			vim.keymap.set("n", keys, rhs, { buffer = bufnr, desc = desc })
+			vim.keymap.set("n", keys, rhs, { buf = bufnr, desc = desc })
 		end
 		map("]g", gitsigns.next_hunk, "Next hunk")
-		map("[g", gitsigns.prev_hunk, "Prev hunk")
+		map("[g", gitsigns.prev_hunk, "Previous hunk")
 		map("<leader>gp", gitsigns.preview_hunk, "Preview hunk")
 		map("<leader>gs", gitsigns.stage_hunk, "Stage hunk")
 		map("<leader>gu", gitsigns.reset_hunk, "Reset hunk")
@@ -80,19 +81,7 @@ function M.jjui()
 		vim.notify("jjui is not installed.", vim.log.levels.WARN)
 		return
 	end
-	local width = math.floor(vim.o.columns * 0.85)
-	local height = math.floor(vim.o.lines * 0.85)
-	local buf = vim.api.nvim_create_buf(false, true)
-	local win = vim.api.nvim_open_win(buf, true, {
-		relative = "editor",
-		width = width,
-		height = height,
-		row = math.floor((vim.o.lines - height) / 2),
-		col = math.floor((vim.o.columns - width) / 2),
-		style = "minimal",
-		title = " jjui ",
-		title_pos = "center",
-	})
+	local buf, win = float.centred("jjui", 0.85, 0.85)
 	vim.fn.termopen(jjui, {
 		on_exit = function()
 			if vim.api.nvim_win_is_valid(win) then

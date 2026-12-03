@@ -2,38 +2,26 @@
 -- handler instead of stacking another one.
 
 local autocmd = vim.api.nvim_create_autocmd
+local filetypes = require("filetypes")
 local function group(name)
 	return vim.api.nvim_create_augroup(name, { clear = true })
 end
 
--- Filetype policy
--- Filetypes closed with 'q' or <Esc>.
-local close_with_q = {
-	help = true,
-	man = true,
-	qf = true,
-	checkhealth = true,
-	oil = true,
-	["grug-far"] = true,
-	notifications = true,
+-- Per-filetype editor policy. Anything not listed keeps the treesitter fold
+-- expression, starts folded and has trailing whitespace trimmed. Prose shares
+-- one row: spell and wrapping on, indent folds left open.
+local prose = { prose = true, indent_folds = true, open_folds = true, keep_whitespace = true }
+local policy = {
+	diff = { keep_whitespace = true },
+	["gitcommit"] = prose,
+	json = { indent_folds = true },
+	["markdown"] = prose,
+	["markdown.mdx"] = prose,
+	text = prose,
+	toml = { indent_folds = true },
+	typst = { indent_folds = true, open_folds = true },
+	yaml = { indent_folds = true },
 }
--- Filetypes that skip trailing whitespace trimming.
-local trim_skip = { markdown = true, ["markdown.mdx"] = true, text = true, gitcommit = true, diff = true }
--- Prose: spell checking and wrapping on.
-local prose = { markdown = true, ["markdown.mdx"] = true, text = true, gitcommit = true }
--- Filetypes folded by indent instead of the treesitter foldexpr.
-local fold_indent = {
-	markdown = true,
-	["markdown.mdx"] = true,
-	text = true,
-	gitcommit = true,
-	typst = true,
-	yaml = true,
-	json = true,
-	toml = true,
-}
--- Indent folders that start unfolded: prose plus Typst.
-local fold_off = vim.tbl_extend("force", {}, prose, { typst = true })
 
 autocmd("FileType", {
 	group = group("UserFileType"),
@@ -43,6 +31,7 @@ autocmd("FileType", {
 		-- Editor settings only make sense for file buffers. Plugin panes (help,
 		-- quickfix, oil, cmd, msg) keep their own options.
 		if vim.bo[buf].buftype == "" then
+			local rules = policy[ft] or {}
 			-- Not every filetype has a parser installed.
 			if not vim.b[buf].large_file then
 				pcall(vim.treesitter.start, buf)
@@ -56,13 +45,13 @@ autocmd("FileType", {
 				fo = fo .. "r"
 			end
 			vim.bo[buf].formatoptions = fo
-			if fold_indent[ft] then
+			if rules.indent_folds then
 				vim.wo.foldmethod = "indent"
 			end
-			if fold_off[ft] then
+			if rules.open_folds then
 				vim.wo.foldenable = false
 			end
-			if prose[ft] then
+			if rules.prose then
 				vim.wo.spell = true
 				vim.wo.wrap = true
 			end
@@ -70,9 +59,9 @@ autocmd("FileType", {
 				vim.bo[buf].keywordprg = ":help"
 			end
 		end
-		if close_with_q[ft] then
-			vim.keymap.set("n", "q", "<cmd>silent! close<CR>", { buffer = buf, desc = "Close window" })
-			vim.keymap.set("n", "<Esc>", "<cmd>silent! close<CR>", { buffer = buf, desc = "Close window" })
+		if filetypes.closes_with_q(ft) then
+			vim.keymap.set("n", "q", "<cmd>silent! close<CR>", { buf = buf, desc = "Close window" })
+			vim.keymap.set("n", "<Esc>", "<cmd>silent! close<CR>", { buf = buf, desc = "Close window" })
 		end
 	end,
 })
@@ -81,7 +70,8 @@ autocmd("FileType", {
 autocmd("BufWritePre", {
 	group = group("UserWhitespace"),
 	callback = function()
-		if vim.bo.buftype ~= "" or trim_skip[vim.bo.filetype] then
+		local rules = policy[vim.bo.filetype]
+		if vim.bo.buftype ~= "" or (rules and rules.keep_whitespace) then
 			return
 		end
 		local trailspace = require("mini.trailspace")

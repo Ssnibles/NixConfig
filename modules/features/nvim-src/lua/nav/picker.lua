@@ -1,7 +1,7 @@
 -- fzf-lua: the picker UI, and vim.ui.select routed through it.
 
 local fzf = require("fzf-lua")
-local util = require("util")
+local filetypes = require("filetypes")
 
 fzf.setup({
 	winopts = {
@@ -54,7 +54,7 @@ fzf.setup({
 			local buftype, filetype = vim.bo[bufnr].buftype, vim.bo[bufnr].filetype
 			-- The picker is itself a terminal buffer of filetype "fzf" and can
 			-- outlive a hidden picker, so never offer it as a buffer.
-			if util.is_helper_ft(filetype) then
+			if filetypes.is_helper(filetype) then
 				return false
 			end
 			if buftype == "terminal" then

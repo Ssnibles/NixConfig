@@ -1,6 +1,6 @@
 -- Flash search jumps, with a guard that keeps it out of plugin panes.
 
-local util = require("util")
+local filetypes = require("filetypes")
 local flash = require("flash")
 
 local M = {}
@@ -12,7 +12,7 @@ local M = {}
 function M.is_main_editor(win)
 	local w = win or vim.api.nvim_get_current_win()
 	local buf = vim.api.nvim_win_get_buf(w)
-	if vim.bo[buf].buftype ~= "" or util.is_helper_ft(vim.bo[buf].filetype) then
+	if vim.bo[buf].buftype ~= "" or filetypes.is_helper(vim.bo[buf].filetype) then
 		return false
 	end
 	return vim.api.nvim_win_get_config(w).relative == ""
@@ -21,12 +21,10 @@ end
 flash.setup({
 	search = {
 		multi_window = true,
-		-- Spell out flash's own list. tbl_deep_extend merges lists by index,
-		-- so a lone function would replace "notify" and inherit the rest.
+		-- Replaces flash's own list rather than extending it: tbl_deep_extend
+		-- merges lists by index, so the guard would land on top of a filetype
+		-- name and keep the ones after it.
 		exclude = {
-			"notify",
-			"cmp_menu",
-			"noice",
 			"flash_prompt",
 			-- fzf-lua runs fzf in a terminal buffer of filetype "fzf". Its
 			-- preview panes are scratch buffers, so the window guard covers
