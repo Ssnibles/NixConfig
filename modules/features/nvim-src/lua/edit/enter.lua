@@ -11,10 +11,11 @@ local list_filetypes = {
 	quarto = true,
 	typst = true,
 	text = true,
-	txt = true,
 	gitcommit = true,
 }
-local comment_prefixes = { "//", "/*", "*", "#", ";", "!", "%%", "--" }
+-- `%` is LaTeX and ConTeXt. It is one character here; is_comment() escapes it
+-- for the pattern.
+local comment_prefixes = { "//", "/*", "*", "#", ";", "!", "%", "--" }
 
 --- @param line string
 --- @param ft string
