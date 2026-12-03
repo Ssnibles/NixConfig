@@ -163,6 +163,7 @@
         oil-nvim
         flash-nvim
         smart-splits-nvim
+        no-neck-pain-nvim
 
         gitsigns-nvim
         grug-far-nvim
