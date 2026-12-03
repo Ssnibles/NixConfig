@@ -164,18 +164,27 @@ Card {
             width: root.cellSize
             height: root.cellSize
 
-            // Today is marked by its text alone, so it reads as part of the
-            // grid rather than as a filled box.
-            Text {
+            // Today gets a filled accent tile, so its text stays the same
+            // weight and colour as the rest of the grid. The tile follows the
+            // text rather than filling the cell, which keeps it compact.
+            readonly property int markerSize: Math.min(dayCell.width, Math.round(root.cellFontSize * 1.9))
+
+            Rectangle {
               anchors.centerIn: parent
-              text: dayCell.modelData.day.toString()
-              font.family: root.uiFont
-              font.pixelSize: root.cellFontSize
-              font.bold: dayCell.modelData.isCurrent
-              font.italic: dayCell.modelData.isCurrent
-              color: dayCell.modelData.isCurrent
-                ? Colours.accent
-                : (dayCell.modelData.inMonth ? Colours.fg : Colours.fgDim)
+              width: dayCell.markerSize
+              height: dayCell.markerSize
+              radius: Math.round(dayCell.markerSize * 0.3)
+              color: dayCell.modelData.isCurrent ? Colours.accent : "transparent"
+
+              Text {
+                anchors.centerIn: parent
+                text: dayCell.modelData.day.toString()
+                font.family: root.uiFont
+                font.pixelSize: root.cellFontSize
+                color: dayCell.modelData.isCurrent
+                  ? Colours.bg
+                  : (dayCell.modelData.inMonth ? Colours.fg : Colours.fgDim)
+              }
             }
           }
         }
