@@ -362,6 +362,22 @@
         "files"
         "yazi"
       ])
+      (mk "Copy music to exFAT drive (rsync, merge)"
+        "rsync -av --no-perms --no-owner --no-group --modify-window=2 --info=progress2 <source=/data/Media/Music-converted/> <destination=/run/media/josh/Music/>"
+        [
+          "files"
+          "copy"
+          "rsync"
+        ]
+      )
+      (mk "Copy music to exFAT drive (rclone, no overwrite)"
+        "rclone copy --ignore-existing --modify-window=2s -P <source=/data/Media/Music-converted> <destination=/run/media/josh/Music>"
+        [
+          "files"
+          "copy"
+          "rclone"
+        ]
+      )
     ];
 
     system = [
