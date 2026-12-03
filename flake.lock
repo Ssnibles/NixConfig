@@ -1007,15 +1007,16 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796158079,
-        "narHash": "sha256-sTuA5zNHOrDAMxaXijbvGukJzx/oRY5zPzyEbrORkfI=",
+        "lastModified": 1796263218,
+        "narHash": "sha256-DRazNHDakHl+NYxFaPSZ7f+L5ZXNAnUfkibOtVghJ40=",
         "owner": "sonorahq",
         "repo": "sonora",
-        "rev": "4159e754eab99d7ac3344097e8d7659c0b3f7310",
+        "rev": "0f611e6a61970549391cb7e35ff49f6bf3dfd3e0",
         "type": "github"
       },
       "original": {
         "owner": "sonorahq",
+        "ref": "nightly",
         "repo": "sonora",
         "type": "github"
       }

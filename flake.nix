@@ -98,7 +98,12 @@
     # changes the derivation and misses the upstream binary cache, so a rebuild
     # would compile the whole Rust tree. The cache is added in
     # modules/features/system/base.nix.
-    sonora.url = "github:sonorahq/sonora";
+    #
+    # Track `nightly`, not `main`. Upstream caches every push to main, but only
+    # pins the stable and nightly channels, so main's builds are evicted and a
+    # failed CI run leaves nothing to substitute. Either way means compiling
+    # the whole Rust tree locally.
+    sonora.url = "github:sonorahq/sonora/nightly";
 
     # Declarative Flatpak manager. Adds services.flatpak.remotes/.packages on
     # top of NixOS' built-in module (which only provides `enable`).
