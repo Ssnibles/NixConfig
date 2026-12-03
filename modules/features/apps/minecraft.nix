@@ -26,7 +26,7 @@
       #   IllegalStateException: Unable to initialize SDL: wayland not available
       # PrismLauncher's wrapper already includes these, which is why the same
       # instance launches fine from Prism.
-      modrinth-app = pkgs.stable.modrinth-app.overrideAttrs (old: {
+      modrinth-app-base = pkgs.stable.modrinth-app.overrideAttrs (old: {
         runtimeDependencies = "${old.runtimeDependencies}:${
           pkgs.stable.lib.makeLibraryPath [
             pkgs.stable.wayland
@@ -43,6 +43,22 @@
           ]
         }";
       });
+
+      # The app is Tauri, so it draws through WebKitGTK, which crashes on
+      # NVIDIA's explicit sync. Scope the workaround to this binary instead of
+      # the session, where it would reach the compositor as well.
+      modrinth-app =
+        if config.features.nvidia.enable then
+          pkgs.symlinkJoin {
+            name = "modrinth-app-webkit";
+            paths = [ modrinth-app-base ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              wrapProgram $out/bin/ModrinthApp --set __NV_DISABLE_EXPLICIT_SYNC 1
+            '';
+          }
+        else
+          modrinth-app-base;
     in
     {
       options.features.minecraft.enable = lib.mkEnableOption "Minecraft Java (PrismLauncher) and Bedrock (BedrockOnLinux)";
