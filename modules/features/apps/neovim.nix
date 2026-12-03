@@ -183,7 +183,6 @@
         aerial-nvim
         tiny-inline-diagnostic-nvim
         conform-nvim
-        fidget-nvim
       ];
 
       # wrapRc = false keeps VIMINIT unset, so Neovim loads ~/.config/nvim like

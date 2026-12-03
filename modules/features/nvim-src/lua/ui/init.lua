@@ -1,4 +1,6 @@
--- UI base: icons, statusline and rendering plugins.
+-- UI base: notification provider, icons, statusline and rendering plugins.
+
+require("ui.notify")
 
 local icons = require("mini.icons")
 icons.setup()

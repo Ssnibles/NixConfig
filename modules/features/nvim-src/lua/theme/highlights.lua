@@ -80,6 +80,16 @@ function M.set(c, blend)
 		hl(g, { link = "GlobalBorder" })
 	end
 	hl("FloatTitle", { fg = c.blue, bold = true })
+	hl("NotifyHeader", { bg = c.bgSubtle })
+	hl("NotifySource", { fg = c.comment })
+	hl("NotifySeparator", { fg = separator })
+	hl("NotifyError", { fg = c.red, bold = true })
+	hl("NotifyWarn", { fg = c.yellow, bold = true })
+	hl("NotifyInfo", { fg = c.blue, bold = true })
+	hl("NotifyDebug", { fg = c.comment, bold = true })
+	hl("NotifyTrace", { fg = c.comment })
+	hl("NotifyOk", { fg = c.green, bold = true })
+	hl("MsgSave", { fg = c.green, bold = true })
 	for _, g in ipairs({ "LspInfoTitle", "FzfLuaTitle", "MiniClueTitle" }) do
 		hl(g, { link = "FloatTitle" })
 	end

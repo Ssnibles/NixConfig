@@ -12,6 +12,7 @@ local special = {
 	checkhealth = "HEALTH",
 	oil = "OIL",
 	man = "MAN",
+	notifications = "NOTIFICATIONS",
 }
 
 --- Keep the tail of a path within `budget` cells.

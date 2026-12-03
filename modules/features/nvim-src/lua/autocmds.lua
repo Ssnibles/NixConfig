@@ -8,7 +8,15 @@ end
 
 -- Filetype policy
 -- Filetypes closed with 'q' or <Esc>.
-local close_with_q = { help = true, man = true, qf = true, checkhealth = true, oil = true, ["grug-far"] = true }
+local close_with_q = {
+	help = true,
+	man = true,
+	qf = true,
+	checkhealth = true,
+	oil = true,
+	["grug-far"] = true,
+	notifications = true,
+}
 -- Filetypes that skip trailing whitespace trimming.
 local trim_skip = { markdown = true, ["markdown.mdx"] = true, text = true, gitcommit = true, diff = true }
 -- Prose: spell checking and wrapping on.
