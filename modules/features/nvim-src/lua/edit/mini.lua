@@ -12,17 +12,26 @@ require("mini.ai").setup({
 	},
 })
 
-require("mini.surround").setup({
-	mappings = {
-		add = "sa",
-		delete = "sd",
-		replace = "sr",
-		find = "sf",
-		find_left = "sF",
-		highlight = "sh",
-		update_n_lines = "sn",
-	},
-})
+-- Surround keys are one list. mini.surround and mini.clue both read it, so the
+-- menu cannot drift from the mappings.
+local surrounds = {
+	{ action = "add", keys = "sa", desc = "Add surrounding" },
+	{ action = "delete", keys = "sd", desc = "Delete surrounding" },
+	{ action = "replace", keys = "sr", desc = "Replace surrounding" },
+	{ action = "find", keys = "sf", desc = "Find surrounding" },
+	{ action = "find_left", keys = "sF", desc = "Find surrounding left", normal_only = true },
+	{ action = "highlight", keys = "sh", desc = "Highlight surrounding" },
+	{ action = "update_n_lines", keys = "sn", desc = "Update n lines", normal_only = true },
+}
+local surround_mappings = {}
+local surround_clues = { { mode = { "n", "x" }, keys = "s", desc = "+surround" } }
+for _, surround in ipairs(surrounds) do
+	surround_mappings[surround.action] = surround.keys
+	local mode = surround.normal_only and "n" or { "n", "x" }
+	surround_clues[#surround_clues + 1] = { mode = mode, keys = surround.keys, desc = surround.desc }
+end
+
+require("mini.surround").setup({ mappings = surround_mappings })
 
 -- mini.clue (which-key). Leader groups come from keymaps/groups.lua so the
 -- menu and the actual mappings cannot drift apart.
@@ -38,16 +47,7 @@ local clues = {
 for _, group in ipairs(require("keymaps.groups")) do
 	clues[#clues + 1] = { mode = "n", keys = group.keys, desc = group.desc }
 end
-for _, entry in ipairs({
-	{ mode = { "n", "x" }, keys = "s", desc = "+surround" },
-	{ mode = { "n", "x" }, keys = "sa", desc = "Add surrounding" },
-	{ mode = { "n", "x" }, keys = "sd", desc = "Delete surrounding" },
-	{ mode = { "n", "x" }, keys = "sr", desc = "Replace surrounding" },
-	{ mode = { "n", "x" }, keys = "sf", desc = "Find surrounding" },
-	{ mode = "n", keys = "sF", desc = "Find surrounding left" },
-	{ mode = { "n", "x" }, keys = "sh", desc = "Highlight surrounding" },
-	{ mode = "n", keys = "sn", desc = "Update n lines" },
-}) do
+for _, entry in ipairs(surround_clues) do
 	clues[#clues + 1] = entry
 end
 clue.setup({

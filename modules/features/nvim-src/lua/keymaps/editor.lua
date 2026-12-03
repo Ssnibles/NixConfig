@@ -59,7 +59,7 @@ map("n", "<C-u>", "<C-u>zz", { desc = "Half-page up (centred)" })
 map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 map("n", "<leader>h", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 map("n", "n", "nzzzv", { desc = "Next search result (centred)" })
-map("n", "N", "Nzzzv", { desc = "Prev search result (centred)" })
+map("n", "N", "Nzzzv", { desc = "Previous search result (centred)" })
 map("n", "*", "*zz", { desc = "Search word forward (centred)" })
 map("n", "#", "#zz", { desc = "Search word backward (centred)" })
 -- Miscellaneous

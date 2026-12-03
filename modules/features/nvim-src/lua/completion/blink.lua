@@ -1,4 +1,6 @@
--- Blink.cmp: menu, documentation, ghost text and the cmdline menu.
+-- Blink.cmp: menu, documentation, ghost text and the cmdline menu. Insert-mode
+-- <C-c> is left to keymaps/editor.lua, which turns it into <Esc>; the <Esc>
+-- entry below then cancels the menu.
 
 local cmp = require("blink.cmp")
 
@@ -46,7 +48,6 @@ cmp.setup({
 		["<C-y>"] = { "select_and_accept", "fallback" },
 		["<C-]>"] = { "snippet_forward", "fallback" },
 		["<Esc>"] = { cancel_if_visible, "fallback" },
-		["<C-c>"] = { cancel_if_visible, "fallback" },
 		["<C-e>"] = { "cancel", "fallback" },
 		["<Up>"] = { "select_prev", "fallback" },
 		["<Down>"] = { "select_next", "fallback" },

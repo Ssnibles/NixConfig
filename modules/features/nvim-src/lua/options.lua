@@ -17,12 +17,14 @@ g.neovide_scroll_animation_length = 0.08
 g.neovide_floating_blur = false
 g.neovide_confirm_quit = true
 g.neovide_remember_window_size = true
+
 opt.shiftwidth = 2
 opt.tabstop = 2
 opt.expandtab = true
 opt.autoindent = true
 opt.smartindent = true
 opt.shiftround = true
+
 opt.termguicolors = true
 opt.cursorline = true
 opt.cursorlineopt = "line"
@@ -30,6 +32,7 @@ opt.showmode = false
 opt.conceallevel = 2
 opt.pumheight = 12
 opt.winborder = "rounded"
+
 -- Line numbers and the status column. %l follows 'number' and
 -- 'relativenumber' and handles virtual lines, so windows that turn both off
 -- (help, pads) leave the column empty.
@@ -37,22 +40,27 @@ opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
 opt.statuscolumn = "%s%=%l %#WinSeparator#▏%*"
+
 opt.wrap = false
 opt.linebreak = true
 opt.breakindent = true
+
 opt.splitright = true
 opt.splitbelow = true
 opt.laststatus = 3
 opt.cmdheight = 0
 opt.showcmd = false
+
 opt.scrolloff = 999
 opt.sidescrolloff = 8
 opt.smoothscroll = true
+
 opt.foldmethod = "expr"
 opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 opt.foldlevelstart = 99
 opt.foldtext = "v:lua.require('theme').fold_text()"
 opt.inccommand = "split"
+
 opt.ignorecase = true
 opt.smartcase = true
 opt.grepprg = "rg --vimgrep --smart-case --hidden"
@@ -63,6 +71,7 @@ opt.undofile = true
 -- Persist the oldfiles list. The default here omits '%', so without this the
 -- recent-files picker never gains new entries.
 opt.shada:append("%")
+
 opt.virtualedit = "block"
 opt.mouse = "a"
 opt.mousemodel = "extend"
@@ -70,6 +79,7 @@ opt.clipboard = "unnamedplus"
 opt.wildmode = "longest:full,full"
 opt.wildoptions = "fuzzy"
 opt.wildignorecase = true
+
 -- Replaces the default instead of appending: the default truncates messages
 -- ("t" and "T") and shows a "..." during redraw ("l").
 opt.shortmess = "sIcWFoOuCF"
@@ -79,11 +89,13 @@ opt.messagesopt = "history:200,wait:0,timeout:4000,maxheight:50,pager:<CR>"
 opt.updatetime = 250
 opt.timeoutlen = 500
 opt.ttimeoutlen = 10
+
 opt.jumpoptions = "view"
 opt.diffopt:append("vertical")
 opt.diffopt:append("linematch:60")
 opt.whichwrap:append("<,>,[,],h,l")
 opt.sessionoptions:append("globals")
+
 -- msgsep is the rule ui2 draws above the pager, dialog and expanded command
 -- line. The default is a blank cell, which the MsgSeparator highlight cannot
 -- show, so use a real character.

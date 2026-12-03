@@ -13,18 +13,16 @@ local function jump(count, severity)
 		end,
 	})
 end
-map("n", "]d", function()
-	jump(1)
-end, { desc = "Next diagnostic" })
-map("n", "[d", function()
-	jump(-1)
-end, { desc = "Previous diagnostic" })
-map("n", "]e", function()
-	jump(1, vim.diagnostic.severity.ERROR)
-end, { desc = "Next error" })
-map("n", "[e", function()
-	jump(-1, vim.diagnostic.severity.ERROR)
-end, { desc = "Previous error" })
+for _, entry in ipairs({
+	{ "]d", 1, nil, "Next diagnostic" },
+	{ "[d", -1, nil, "Previous diagnostic" },
+	{ "]e", 1, vim.diagnostic.severity.ERROR, "Next error" },
+	{ "[e", -1, vim.diagnostic.severity.ERROR, "Previous error" },
+}) do
+	map("n", entry[1], function()
+		jump(entry[2], entry[3])
+	end, { desc = entry[4] })
+end
 -- Toggles
 map("n", "<leader>tw", "<cmd>set wrap!<CR>", { desc = "Toggle wrap" })
 map("n", "<leader>ts", "<cmd>set spell!<CR>", { desc = "Toggle spell" })
@@ -55,7 +53,7 @@ map("n", "<leader>tF", function()
 end, { desc = "Toggle autoformat (global)" })
 map("n", "<leader>tA", function()
 	require("tools.format").toggle_ft()
-end, { desc = "Toggle autoformat for filetype" })
+end, { desc = "Toggle autoformat (filetype)" })
 -- LSP (outside attached buffers)
 map("n", "<leader>lr", function()
 	if #vim.lsp.get_clients({ bufnr = 0 }) == 0 then
