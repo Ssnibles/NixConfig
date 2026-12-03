@@ -191,7 +191,7 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | `commandCentreBentoSurface` | `false` | Draw one raised surface behind the bento board so the cards sit on a single panel |
 | `commandCentreCardPadding` | `26` | Interior padding shared by every command centre card |
 | `commandCentreCardSpacing` | `26` | Gap between the blocks inside each command centre card |
-| `systemStatsInterval` | `2000` | CPU and memory sample interval for the bento system card (ms) |
+| `systemStatsInterval` | `3000` | CPU and memory sample interval for the bento system card (ms) |
 | `weatherCacheMinutes` | `10` | Weather cache lifetime after an on-demand fetch |
 | `weatherLocation` | `""` | Place name or coordinates for the weather card; empty uses the request address |
 | `weatherShowForecast` | `true` | Show the three-day forecast strip in the weather card |

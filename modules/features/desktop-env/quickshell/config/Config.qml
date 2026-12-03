@@ -133,7 +133,7 @@ Singleton {
     readonly property int commandCentreCardPadding: spaceXl
     readonly property int commandCentreCardSpacing: spaceXl
     // How often the bento system card samples CPU and memory, in milliseconds.
-    readonly property int systemStatsInterval: 2000
+    readonly property int systemStatsInterval: 3000
     // Weather is fetched on demand when the command centre opens, then cached
     // for this many minutes. There is no background polling.
     readonly property int weatherCacheMinutes: 10
