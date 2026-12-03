@@ -60,8 +60,18 @@ local function on_attach(_, bufnr)
 	map("<leader>cjc", jdtls.test_class, "Run test class")
 	map("<leader>cju", jdtls.update_project_config, "Update project config")
 end
+-- Without a project marker, a lone Java file is its own root, so the server
+-- still starts for scratch files and single-file examples.
+local function root_dir(bufnr)
+	local name = vim.api.nvim_buf_get_name(bufnr)
+	if name == "" then
+		return nil
+	end
+	return vim.fs.root(bufnr, root_markers) or vim.fs.dirname(name)
+end
+
 local function start(bufnr)
-	local root = vim.fs.root(bufnr, root_markers)
+	local root = root_dir(bufnr)
 	if not root then
 		return
 	end
