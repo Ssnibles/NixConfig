@@ -9,15 +9,14 @@ local search_cache = {}
 
 function M.search()
 	local kind = vim.fn.getcmdtype()
+	local typing = kind == "/" or kind == "?"
 	local pattern
-	if kind == "/" or kind == "?" then
+	if typing then
 		pattern = vim.fn.getcmdline()
-		if pattern == "" then
-			return nil
-		end
 	elseif vim.v.hlsearch == 1 then
 		pattern = vim.fn.getreg("/")
-	else
+	end
+	if not pattern or pattern == "" then
 		return nil
 	end
 
@@ -34,13 +33,15 @@ function M.search()
 		tostring(vim.o.magic),
 		tostring(vim.o.wrapscan),
 	}, "\0")
-	if search_cache.key == key then
+	-- The text carries the FWD/BWD suffix, which only applies while typing, so
+	-- the cache holds committed searches only.
+	if not typing and search_cache.key == key then
 		return search_cache.text
 	end
 
 	local options = { maxcount = 999, timeout = 25 }
 	local previous
-	if kind == "/" or kind == "?" then
+	if typing then
 		previous = vim.fn.getreg("/")
 		options.pattern = pattern
 	end
@@ -60,10 +61,12 @@ function M.search()
 			capped,
 			direction
 		)
-	elseif kind == "/" or kind == "?" then
+	elseif typing then
 		text = ("%%#StlSearch# %s NO MATCH %%#StlBar#"):format(icons.search)
 	end
-	search_cache = { key = key, text = text }
+	if not typing then
+		search_cache = { key = key, text = text }
+	end
 	return text
 end
 

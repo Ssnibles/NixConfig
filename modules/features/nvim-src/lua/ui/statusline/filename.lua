@@ -2,16 +2,9 @@
 -- path, and left truncation that keeps the tail of the path.
 
 local icons = require("ui.statusline.icons")
+local util = require("ui.statusline.util")
 
 local M = {}
-
-local function escape(text)
-	return (tostring(text):gsub("%%", "%%%%"))
-end
-
-local function width(text)
-	return vim.api.nvim_strwidth(text)
-end
 
 local special = {
 	qf = "QUICKFIX",
@@ -26,7 +19,7 @@ local special = {
 --- @param budget integer
 --- @return string
 local function fit_path(path, budget)
-	if width(path) <= budget then
+	if vim.api.nvim_strwidth(path) <= budget then
 		return path
 	end
 	local segments = vim.split(path, "/")
@@ -34,7 +27,7 @@ local function fit_path(path, budget)
 	local used = 0
 	for index = #segments, 1, -1 do
 		local segment = segments[index]
-		local extra = width(segment) + (#tail > 0 and 1 or 0)
+		local extra = vim.api.nvim_strwidth(segment) + (#tail > 0 and 1 or 0)
 		if used + extra + 2 > budget then
 			break
 		end
@@ -92,10 +85,10 @@ function M.render(available)
 	local icon_text = ""
 	if icon and icon ~= "" then
 		local group = highlight or "StlFile"
-		icon_text = ("%%#%s#%s %%#StlFile#"):format(group, escape(icon))
+		icon_text = ("%%#%s#%s %%#StlFile#"):format(group, util.escape(icon))
 	end
-	local path_budget = math.max(1, budget - width(suffix) - width(icon_text:gsub("%%#.-#", "")) - 3)
-	return " " .. icon_text .. escape(fit_path(path, path_budget)) .. suffix .. " "
+	local path_budget = math.max(1, budget - vim.api.nvim_strwidth(suffix) - util.width(icon_text) - 3)
+	return " " .. icon_text .. util.escape(fit_path(path, path_budget)) .. suffix .. " "
 end
 
 return M

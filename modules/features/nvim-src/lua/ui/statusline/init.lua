@@ -5,19 +5,9 @@ local context = require("ui.statusline.context")
 local filename = require("ui.statusline.filename")
 local info = require("ui.statusline.info")
 local mode = require("ui.statusline.mode")
+local util = require("ui.statusline.util")
 
 local M = {}
-
-local function escape(text)
-	return (tostring(text):gsub("%%", "%%%%"))
-end
-
--- Display width of a formatted segment, ignoring highlight transitions and
--- statusline items such as %<, %= and %S.
-local function width(text)
-	local plain = text:gsub("%%#.-#", ""):gsub("%%%%", "%%"):gsub("%%.", "")
-	return vim.api.nvim_strwidth(plain)
-end
 
 local function render_parts(parts)
 	local output = {}
@@ -26,7 +16,7 @@ local function render_parts(parts)
 		local text = component()
 		if text then
 			output[#output + 1] = text
-			total = total + width(text)
+			total = total + util.width(text)
 		end
 	end
 	return table.concat(output), total
@@ -37,7 +27,7 @@ local function inactive(win)
 	local name = vim.api.nvim_buf_get_name(buf)
 	local path = name ~= "" and vim.fn.fnamemodify(name, ":~:.") or "[No Name]"
 	local line = vim.api.nvim_win_get_cursor(win)[1]
-	return ("%%#StlBarNC#%%< %s %%= %d/%d %%#StlBarNC#"):format(escape(path), line, vim.api.nvim_buf_line_count(buf))
+	return ("%%#StlBarNC#%%< %s %%= %d/%d %%#StlBarNC#"):format(util.escape(path), line, vim.api.nvim_buf_line_count(buf))
 end
 
 --- @return string
