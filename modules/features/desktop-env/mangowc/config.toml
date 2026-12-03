@@ -63,8 +63,14 @@ circle_layout = "$layout_cycle"
 dwindle_horizontal_split = 1
 float_full_to_top = 1
 
-# Tearing only for fullscreen clients, so games can skip vsync.
-allow_tearing = 2
+# Tearing follows the client's own hint, so only a game that asks for it skips
+# vsync. Mode 2 does not check the hint and tears every fullscreen window,
+# video players included. To force tearing in one game, add a window rule:
+#
+# [[rule.window_rule]]
+# force_tearing = 1
+# app_id = "^Counter-Strike 2$"
+allow_tearing = 1
 
 # Autostart
 exec_once = [
