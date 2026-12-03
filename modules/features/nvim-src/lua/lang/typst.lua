@@ -4,7 +4,7 @@ local external = require("external")
 
 require("typst-preview").setup({
 	get_root = function(path)
-		return os.getenv("TYPST_ROOT") or vim.fn.fnamemodify(path, ":h")
+		return vim.env.TYPST_ROOT or vim.fn.fnamemodify(path, ":h")
 	end,
 })
 
@@ -21,7 +21,7 @@ vim.api.nvim_create_autocmd("FileType", {
 		}
 
 		vim.keymap.set("n", "<leader>tp", "<cmd>TypstPreviewToggle<CR>", {
-			buffer = ev.buf,
+			buf = ev.buf,
 			desc = "Toggle Typst preview",
 		})
 
@@ -41,6 +41,6 @@ vim.api.nvim_create_autocmd("FileType", {
 				"--synctex-forward=" .. vim.fn.line(".") .. ":0:" .. vim.api.nvim_buf_get_name(ev.buf),
 				pdf,
 			}, { detach = true })
-		end, { buffer = ev.buf, desc = "Open PDF in Zathura" })
+		end, { buf = ev.buf, desc = "Open PDF in Zathura" })
 	end,
 })

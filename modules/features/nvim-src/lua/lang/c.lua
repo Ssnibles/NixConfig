@@ -36,7 +36,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			return
 		end
 		local function map(keys, command, desc)
-			vim.keymap.set("n", keys, "<cmd>" .. command .. "<CR>", { buffer = ev.buf, desc = desc })
+			vim.keymap.set("n", keys, "<cmd>" .. command .. "<CR>", { buf = ev.buf, desc = desc })
 		end
 		map("<leader>cA", "ClangdAST", "AST view")
 		map("<leader>cT", "ClangdTypeHierarchy", "Type hierarchy")

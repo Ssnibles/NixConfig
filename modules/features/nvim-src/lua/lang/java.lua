@@ -53,7 +53,7 @@ end
 -- DAP adapter itself.
 local function on_attach(_, bufnr)
 	local function map(keys, fn, desc)
-		vim.keymap.set("n", keys, fn, { buffer = bufnr, desc = desc })
+		vim.keymap.set("n", keys, fn, { buf = bufnr, desc = desc })
 	end
 	map("<leader>cjo", jdtls.organize_imports, "Organise imports")
 	map("<leader>cjt", jdtls.test_nearest_method, "Run nearest test")
