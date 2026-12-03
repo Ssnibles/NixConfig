@@ -11,8 +11,18 @@ local switch_targets = {
 	ts = { "spec.ts", "test.ts" },
 	js = { "spec.js", "test.js" },
 }
+local function clangd_attached(bufnr)
+	for _, client in ipairs(lsp.get_clients({ bufnr = bufnr })) do
+		if client.name == "clangd" then
+			return true
+		end
+	end
+	return false
+end
+
 local function switch_source_header()
-	if vim.fn.exists(":ClangdSwitchSourceHeader") == 2 then
+	-- clangd_extensions defines the command at startup, so check the client.
+	if clangd_attached(0) then
 		vim.cmd("ClangdSwitchSourceHeader")
 		return
 	end
@@ -28,7 +38,7 @@ local function switch_source_header()
 			return
 		end
 	end
-	pcall(vim.cmd, "b#")
+	vim.notify("No matching source or header file", vim.log.levels.WARN)
 end
 local function show_hover_doc()
 	lsp.buf.hover({
@@ -36,7 +46,7 @@ local function show_hover_doc()
 		max_height = math.floor(vim.o.lines * 0.4),
 	})
 end
-local function attach_keymaps(bufnr)
+local function attach_keymaps(bufnr, client)
 	local function map(keys, rhs, desc)
 		vim.keymap.set("n", keys, rhs, { buffer = bufnr, desc = desc })
 	end
@@ -64,15 +74,19 @@ local function attach_keymaps(bufnr)
 	map("<leader>cl", function()
 		pcall(lsp.codelens.run)
 	end, "CodeLens action")
-	-- Code outline and header switching
+	-- Code outline and header switching. Only pair-aware buffers get the header
+	-- key; every other language has no source/header counterpart.
 	map("<leader>co", "<cmd>AerialToggle!<CR>", "Code Outline")
-	map("<leader>ch", switch_source_header, "Switch Source/Header")
+	local extension = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":e")
+	if switch_targets[extension] or (client and client.name == "clangd") then
+		map("<leader>ch", switch_source_header, "Switch Source/Header")
+	end
 end
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
 	callback = function(ev)
-		attach_keymaps(ev.buf)
 		local client = lsp.get_client_by_id(ev.data.client_id)
+		attach_keymaps(ev.buf, client)
 		if not client then
 			return
 		end
