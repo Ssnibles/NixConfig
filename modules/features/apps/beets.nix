@@ -18,18 +18,35 @@ _: {
         library: library.db
         statefile: state.pickle
 
-        # Soulseek leaves unfinished downloads behind as INCOMPLETE<hash>
-        # folders. Beets would otherwise walk into them and import the
-        # partial tracks. Setting ignore replaces the built-in list, so the
-        # rest of the defaults are repeated. Hidden files stay excluded by
-        # ignore_hidden.
+        # Setting ignore replaces the built-in list. Only Unix paths and
+        # Soulseek leftovers are listed here. Hidden files are covered by
+        # ignore_hidden, and lost+found has to be repeated from the default.
         ignore:
           - '*~'
-          - System Volume Information
           - lost+found
           - INCOMPLETE*
+          - .stfolder
+          - .stversions
+          - '@eaDir'
+          - '#recycle'
 
         ignore_hidden: yes
+
+        # Sidecar files that ship beside the audio. Without this list beets
+        # mistakes them for tracks and the album looks short or long.
+        clutter:
+          - .DS_Store
+          - desktop.ini
+          - Thumbs.DB
+          - '*.cue'
+          - '*.log'
+          - '*.m3u'
+          - '*.m3u8'
+          - '*.nfo'
+          - '*.pls'
+          - '*.sfv'
+          - '*.txt'
+          - '*.url'
 
         plugins:
           - musicbrainz
@@ -58,14 +75,49 @@ _: {
           write: yes
           autotag: yes
           incremental: yes
-          # A skipped album is still written to the incremental history, which
-          # then hides the folder from every later import. Do not record skips.
+          # Leave skipped albums out of the incremental history so the next
+          # run offers them again instead of hiding them for good.
           incremental_skip_later: yes
+          # Every match is confirmed, and a weak match is skipped rather
+          # than imported with whatever tags were already there.
+          timid: yes
+          detail: yes
+          quiet_fallback: skip
+          duplicate_action: ask
+          # Stray files are not albums, and guesses at album grouping are
+          # what produce strange layouts in the first place.
+          singletons: no
+          group_albums: no
+          from_scratch: no
+
+        match:
+          # Never apply a release that has no home for tracks we hold, and
+          # never silently accept one that is missing tracks we hold.
+          max_rec:
+            missing_tracks: none
+            unmatched_tracks: low
+          strong_rec_thresh: 0.02
+
+        # Track numbers restart on each disc. Single-disc albums keep
+        # "01 Title.flac"; only multi-disc albums get a disc folder, because
+        # otherwise disc 1 and disc 2 both want "01 Title".
+        per_disc_numbering: yes
 
         paths:
+          'comp:true disctotal:2..': Compilations/$album%aunique{}/Disc $disc/$track $title
+          'comp:true': Compilations/$album%aunique{}/$track $title
+          'singleton:true': Non-Album/$artist/$title
+          'disctotal:2..': $albumartist/$album%aunique{}/Disc $disc/$track $title
           default: $albumartist/$album%aunique{}/$track $title
-          singleton: Non-Album/$artist/$title
-          comp: Compilations/$album%aunique{}/$track $title
+
+        # Linux file names. Only separators and control characters cannot
+        # appear in a path, so : ? * < > | " and a trailing dot are kept as
+        # they are tagged.
+        replace:
+          '[\\/]': _
+          '[\x00-\x1f]': _
+          '\s+$': ""
+          '^\s+': ""
 
         art_filename: cover
 
@@ -162,6 +214,33 @@ _: {
           pkgs.opus-tools
           # badfiles shells out to mp3val for MP3s and flac for FLACs.
           pkgs.mp3val
+          # Split one GENRE value holding "A, B" into separate values. Beets
+          # writes a single genre per file, so this only repairs tags that
+          # came from another tagger.
+          (pkgs.writeShellScriptBin "split-genres" ''
+            set -euo pipefail
+            root=''${1:-/data/Media/Music}
+            changed=0
+
+            while IFS= read -r -d "" f; do
+              before=$(metaflac --list --block-type=VORBIS_COMMENT "$f" |
+                sed -n 's/^ *comment\[[0-9]*\]: GENRE=//p')
+              [ -n "$before" ] || continue
+
+              parts=$(printf '%s\n' "$before" | tr ',' '\n' |
+                sed 's/^ *//; s/ *$//' | awk 'NF && !seen[$0]++')
+              [ "$parts" = "$before" ] && continue
+
+              set -- --remove-tag=GENRE
+              while IFS= read -r g; do
+                [ -n "$g" ] && set -- "$@" "--set-tag=GENRE=$g"
+              done <<<"$parts"
+              metaflac "$@" "$f"
+              changed=$((changed + 1))
+            done < <(find "$root" -name '*.flac' -print0)
+
+            printf 'genres split in %s files\n' "$changed"
+          '')
         ];
 
         hjem.users.${config.username}.files.".config/beets/config.yaml".text = beetsConfig;

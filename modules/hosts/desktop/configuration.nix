@@ -19,8 +19,8 @@
     # The library lives on the second NVMe. The converted copies follow it,
     # so neither tree grows the root filesystem.
     beets = {
-      directory = "~/data/Media/Music";
-      convertDest = "~/data/Media/Music-converted";
+      directory = "/data/Media/Music";
+      convertDest = "/data/Media/Music-converted";
     };
 
     openlogi.enable = true;
