@@ -31,7 +31,7 @@ startup.
 All line counts include comments. Files marked "data" are carried over.
 
 ```
-modules/features/nvim-src/                5768 lines
+modules/features/nvim-src/                5881 lines
 ├── init.lua                               29   leader, loader, ui2, requires
 ├── lsp/                                   one file per server, 17 total
 │   ├── clangd.lua                         43   Nix C flags via before_init
@@ -39,32 +39,33 @@ modules/features/nvim-src/                5768 lines
 │   └── <server>.lua                            declarative tables
 ├── snippets/                              data: java 18, nix 91, typst 979
 └── lua/
-    ├── options.lua                        98   all vim.opt and Neovide globals
-    ├── filetypes.lua                      5
+    ├── options.lua                        110  all vim.opt and Neovide globals
+    ├── filetypes.lua                      64   the mdx mapping and the pane table
     ├── commands.lua                       4    :Mes
-    ├── autocmds.lua                       167  one augroup per feature
-    ├── util.lua                           85   toggles, helper filetypes, capabilities, C flags
+    ├── autocmds.lua                       157  filetype policy, one augroup per feature
+    ├── util.lua                           86   toggles, truncation, capabilities, C flags
     ├── external.lua                       48   optional binaries, the only place they are named
-    ├── terminal.lua                       93   reused shell buffer
+    ├── terminal.lua                       83   reused shell buffer
     ├── diagnostics.lua                    74   vim.diagnostic and inline text
-    ├── vcs.lua                            110  gitsigns, grug-far, jjui
+    ├── vcs.lua                            99   gitsigns, grug-far, jjui
     ├── theme/
-    │   ├── init.lua                       82   palette, mini.base16, fold text
-    │   └── highlights.lua                 247  data
+    │   ├── init.lua                       83   palette, mini.base16, fold text
+    │   └── highlights.lua                 246  data
     ├── ui/
     │   ├── init.lua                       16
-    │   ├── notify.lua                     744  notifications and LSP progress
+    │   ├── notify.lua                     826  notifications, borders and LSP progress
     │   ├── statusline/
-    │   │   ├── init.lua                   54   assembly and width budget
+    │   │   ├── init.lua                   57   assembly and width budget
     │   │   ├── mode.lua                   82   mode, selection, macro
     │   │   ├── context.lua                122  search, git, diagnostics
-    │   │   ├── info.lua                   54   dap, format, filetype, position
-    │   │   ├── filename.lua               95   headers and path truncation
-    │   │   ├── icons.lua                  27
+    │   │   ├── info.lua                   50   dap, format, filetype, position
+    │   │   ├── filename.lua               80   headers and path truncation
+    │   │   ├── icons.lua                  42   glyphs and highlighted file icons
     │   │   └── util.lua                   19   statusline string helpers
     │   ├── cmdline.lua                    28   ui2 command bar
-    │   ├── msg.lua                        83   message routing and pager frames
-    │   ├── flash.lua                      44
+    │   ├── msg.lua                        103  message routing and pager frames
+    │   ├── float.lua                      29   centred float for terminal programs
+    │   ├── flash.lua                      42
     │   ├── splits.lua                     7
     │   ├── dial.lua                       19
     │   ├── render.lua                     19   markview, indent guides, autotag
@@ -72,18 +73,18 @@ modules/features/nvim-src/                5768 lines
     ├── edit/
     │   ├── init.lua                       6
     │   ├── treesitter.lua                 24   textobjects and context
-    │   ├── enter.lua                      115  list continuation
+    │   ├── enter.lua                      116  list and comment continuation
     │   ├── mini.lua                       96   mini modules and mini.clue
     │   └── replace.lua                    35   buffer find and replace
     ├── completion/
     │   ├── init.lua                       5
     │   ├── snippets.lua                   24
-    │   ├── blink.lua                      122
+    │   ├── blink.lua                      123
     │   ├── sources.lua                    58
     │   └── copilot.lua                    53
     ├── lsp/
     │   ├── init.lua                       60   registration and :LspHealth
-    │   ├── attach.lua                     100  attach maps, inlay hints, codelens
+    │   ├── attach.lua                     115  attach maps, inlay hints, codelens
     │   └── ui.lua                         17   aerial and goto-preview
     ├── tools/
     │   ├── init.lua                       4
@@ -95,10 +96,10 @@ modules/features/nvim-src/                5768 lines
     │   ├── editor.lua                     67
     │   ├── motion.lua                     56
     │   ├── windows.lua                    73
-    │   ├── code.lua                       76
+    │   ├── code.lua                       74
     │   ├── find.lua                       39
     │   ├── debug.lua                      48
-    │   └── lang.lua                       24
+    │   └── lang.lua                       36
     ├── nav/
     │   ├── init.lua                       5
     │   ├── picker.lua                     87   fzf-lua and vim.ui.select
@@ -146,9 +147,10 @@ import paths, and `zls` gets the Wayland, wlroots and pixman header paths.
 
 All global maps live under `lua/keymaps/`, one file per domain, and every map
 has a `desc`. Buffer-local maps live with the feature that owns the buffer:
-LSP attach, gitsigns, aerial, clangd, java and typst. mini.clue (which-key) is
-enabled: leader groups are defined in `keymaps/groups.lua` and used by the
-menu, so the menu and the maps cannot drift apart.
+LSP attach, gitsigns, aerial, clangd, java and typst. They pass `buf = ` in the
+keymap options, which replaces `buffer = ` (deprecated in 0.12). mini.clue
+(which-key) is enabled: leader groups are defined in `keymaps/groups.lua` and
+used by the menu, so the menu and the maps cannot drift apart.
 
 471 explicit left-hand sides, including the `<leader>wc` layout toggle.
 
@@ -173,6 +175,9 @@ expression:
 
 `ui/statusline/init.lua` measures the left and right segments, gives the
 filename the remaining width with a margin, and leaves the command line alone.
+A segment returns its own text and highlight switches; the assembly pads and
+resets to `StlBar` after each one, so a coloured segment keeps a cell of its own
+either side and none can leak a group into the next.
 
 ## Command line
 
@@ -193,33 +198,51 @@ room for the other edges.
 
 `ui/notify.lua` replaces `vim.notify` with one framed float per entry in the
 statusline palette. Each entry has a coloured level icon and label, the module
-that raised it on a `bgSubtle` header band, a rule, and the wrapped message. The
-source is `opts.title` when given, otherwise the calling module is read from
-the call stack (`tools.format`, `fzf-lua`, and so on). Floats stack upward from
-the bottom-right with their borders touching, so there is no blank gap between
+that raised it, a rule, and the wrapped message, all on the float background so
+the card reads as one block, and the frame takes the level colour too: red for
+`ERROR`, yellow for `WARN`, blue for `INFO`, grey for `DEBUG` and `TRACE`, green
+for a save or a finished job. The icon and label are coloured with or without a
+source, since core messages carry no module name. The source is `opts.title`
+when given, otherwise the calling module is read from the call stack
+(`tools.format`, `fzf-lua`, and so on). Floats stack upward from the
+bottom-right with their borders touching, so there is no blank gap between
 them. Up to four entries are shown and older ones are dropped; errors stay for
 8 seconds, warnings for 5, info for 3.5, and longer messages add a little more.
-The floats are `noautocmd`, never take focus, and do not disturb no-neck-pain,
+`opts.timeout` overrides the time and `false` keeps the card until it is pushed
+out. A message that arrives again while its card is up is folded into that card
+with a `×N` count and a fresh timer, so a burst does not push the other cards
+out, and `opts.hide_from_history` keeps a message out of `:Notifications`. The
+floats are `noautocmd`, never take focus, and do not disturb no-neck-pain,
 cursorline or the statusline. `:Notifications` opens the 200-entry history in a
 split, which is also where the text now lives instead of `:messages`.
 
 Floats are 48 columns wide. The body wraps at that width, caps at 6 lines and
-ends with `…` beyond that; the source line truncates similarly. Progress cards
-list at most five tasks and summarise the rest as `… N more`.
+ends with `… N more lines` beyond that; the source line truncates similarly.
+Progress cards list at most five tasks and summarise the rest as `… N more`.
 
 LSP progress uses the same floats, one per client: a spinner, the `LSP` label
 and the client name in the header, and every running task for that client as a
-line in the body, with its percentage when the server sends one. Finished tasks
-drop out of the list; when the client goes idle the header becomes a check mark
-and the float closes after 1.5 seconds. Fidget is gone, so progress and
-notifications share one presenter and one stack.
+line in the body, with its percentage when the server sends one. The label
+carries the mean percentage of the running tasks that report one, so the
+overall position is readable without opening the body. Finished tasks drop out
+of the list; when the client goes idle the header becomes a check mark and the
+float closes after 1.5 seconds. Fidget is gone, so progress and notifications
+share one presenter and one stack.
 
-ui2 itself draws core messages (file writes, errors, warnings and echoes)
-without a header. `ui/msg.lua` intercepts its internal `msg_show` and routes
-those kinds into the notifier. Command output, prompts, dialogs and the pager
-still use the ui2 windows, and the `:messages` history is untouched. Core
-messages use their label (`SAVE`, `ERROR`, `WARN`, `INFO`) as the header instead
-of a source.
+ui2 has no hook for routing a message, so `ui/msg.lua` wraps its internal
+`msg_show` and classifies every kind that `:h ui-messages` lists. Errors
+(`emsg`, `echoerr`, `lua_error`, `rpc_error`) and warnings (`wmsg`, `shell_err`)
+become notifications, as do the ordinary messages (`echo`, `echomsg`,
+`lua_print`, `verbose`, `undo`, `quickfix`, `shell_ret`) and the `:write`
+report, which keeps the `SAVE` label. Everything else keeps its ui2 window on
+purpose: `"`/`empty` clear the cmdline, `confirm` precedes a prompt, `wildlist`
+and `completion` are menu state, `list_cmd` is paged `:ls`/`:set` output,
+`search_cmd` is the pattern being typed, `search_count` is drawn in the cmdline,
+`shell_cmd`/`shell_out` are the paged `:!cmd` block, and `progress` is replaced
+in place during a buffer read or write. A kind that is not listed is unknown, so
+it falls through like the empty kind, which is what the API asks clients to do.
+The `:messages` history is untouched, and core messages use their label
+(`SAVE`, `ERROR`, `WARN`, `INFO`) as the header instead of a source.
 
 ## Centred layout
 

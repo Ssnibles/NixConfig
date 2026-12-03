@@ -192,10 +192,10 @@ For single-instance terminal performance, Tmux session management, Yazi openers,
   - Floating scratchpad terminal (`Prefix + P` via floax).
   - Resurrect store path sanitiser (`tmux-resurrect-save`) stripping transient Nix store hashes from saved sessions so sessions restore reliably across updates.
   - Alt-passthrough mode (`Prefix + a`) for Neovim line shifting.
-- **Zellij Multiplexer & Custom WASI Plugins**: Alternative workspace multiplexer ([`zellij.nix`](modules/features/shell/zellij.nix)) paired with custom Rust WASI plugins in [`zellij-plugin/`](modules/features/shell/zellij-plugin):
-  - `zjbar`: Custom status bar displaying session state, mode indicators, git branch, and dynamic user home path prefix truncation (`~`).
-  - `zjcmd`: Floating command palette with explicit ANSI attribute resets to prevent formatting bleed.
-  - Stable user plugin directory (`~/.local/share/zellij/plugins/`) with writable copy-mode permissions cache (`~/.cache/zellij/permissions.kdl`).
+- **Zellij Multiplexer & Custom WASI Plugins**: Locked-mode workspace multiplexer ([`zellij.nix`](modules/features/shell/zellij.nix)) with a backtick leader and KDL template files in [`zellij/`](modules/features/shell/zellij), paired with custom Rust WASI plugins in [`zellij-plugin/`](modules/features/shell/zellij-plugin):
+  - `zjbar`: single-row status bar showing the leader, the session name, the tab list and the focused pane's live working directory, with `~` collapsing and grapheme-aware truncation.
+  - `zjcmd`: floating command palette (`leader :`) and session picker (`leader S`) with fuzzy filtering and argument prompts.
+  - Plugin permissions are seeded per store path in `~/.cache/zellij/permissions.kdl`, so a rebuild does not prompt again.
 - **Yazi File Manager**: Async terminal file manager themed from the active palette ([`yazi.nix`](modules/features/apps/yazi.nix)), with custom image and text openers, hidden entries off by default (`Space` selects, `R` renames in Neovim), and Neovim directory opening.
 - **Navi Cheatsheet Manager**: Interactive cheatsheet fuzzy search bound to `Ctrl + P` in Fish (`navi-pick`) with an fzf preview pane showing the command and tags. Also available in a floating tmux popup via `Prefix + Ctrl-g`, which pastes the chosen cheat unexecuted into the invoking pane (works over SSH). The library is declared in Nix (`modules/features/shell/navi/default.nix`) and rendered to per-topic `.cheat` files under `~/.config/navi/cheats/`, covering NixOS, Git/GitHub, Jujutsu, Tmux, files, system, MangoWC, and on-demand tools.
 - **Fish Shell 4+ & Cached FZF Traversal**: Fast Fish shell with a custom caching engine (`__fzf_cache_fd`) caching `fd` traversal in `$XDG_RUNTIME_DIR/fzf_fd_cache` for 5 minutes with atomic file replacement.
@@ -262,7 +262,7 @@ For hardware acceleration parameters, Modernz theming, SyncTeX setup, and audio 
 For stylesheet architecture, Sidebery selectors, and browser policies, refer to the **[Firefox & Sidebery Customisation Guide](docs/wiki/firefox.md)**:
 
 - **Firefox Developer Edition**: Browser configuration with FastFox optimisations, declarative `nixos.liveLinks` (`contents = true`) linking `userChrome.css`, `userContent.css`, and `startpage/` without git tree mutation, Sidebery vertical tab bar integration, and an embedded offline startpage WebExtension with Hjem-managed `colours.css`.
-- **Helium Browser**: Chromium-based Helium browser alternative ([`helium/default.nix`](modules/features/apps/helium/default.nix)) mirroring the Firefox theming and behaviour via enterprise policies, force-installed Web Store extensions, a themed startpage, and Wayland ozone acceleration. NVIDIA hosts also get a separate `helium-nvidia` launcher for the ANGLE GL/VA-API path, while the default launcher and AMD hosts keep the Mesa defaults.
+- **Helium Browser**: Chromium-based Helium browser alternative ([`helium/default.nix`](modules/features/apps/helium/default.nix)) mirroring the Firefox theming and behaviour via enterprise policies, Web Store extensions declared as flake inputs and loaded unpacked, a themed startpage, and Wayland ozone acceleration. A small launcher wraps the shared browser build, so flag changes no longer copy the whole 1.7 GB package. NVIDIA hosts also get a separate `helium-nvidia` launcher for the ANGLE GL/VA-API path, while the default launcher and AMD hosts keep the Mesa defaults.
 - **Centralised Default Applications**: Single source of truth ([`default-apps.nix`](modules/features/desktop-env/default-apps.nix)) managing systemwide MIME associations and default application preferences.
 
 ### Gaming Suite
