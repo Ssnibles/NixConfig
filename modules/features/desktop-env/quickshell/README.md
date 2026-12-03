@@ -409,7 +409,8 @@ Nothing here is configuration; it all resets when the shell restarts.
 - **Exposes**: `batPresent`, `batPct`, `batCharging`, `batPlugged`, `batIcon`, `batColour`, `batTitle`, `batDetails`.
 
 #### `LogitechService.qml`
-- **Role**: Logitech peripheral battery readings from the OpenLogi agent. Checks for the `openlogi` CLI once at startup and stays idle on hosts without it. Otherwise polls `openlogi api devices` every `Config.logitechPollMs` (5 minutes), plus once shortly after startup to let the agent come up, and keeps the lowest-charge online device at the front. Devices that report only a coarse level are skipped.
+- **Role**: Logitech peripheral battery readings from the OpenLogi agent. Checks for the `openlogi` CLI once at startup and stays idle on hosts without it. Otherwise it samples `openlogi api devices` on an adaptive schedule and keeps the lowest-charge online device at the front. Devices that report only a coarse level are skipped.
+- **Cadence**: one query schedules the next, so there is never more than one in flight. While a reading is on screen it waits `Config.logitechPollMs` (5 minutes). While there is no reading it retries every 5 s for the first minute, then every minute, so an agent that starts with the session or a peripheral that wakes up fills back in. Hovering the pill also tops the reading up.
 - **On demand**: `refreshIfStale(maxAgeMs)` skips the query unless the last one is older than the given age. The bar pill calls it with 30 s when the pointer arrives, so the tooltip is current without a fast background poll.
 - **Exposes**: `devices`, `cliAvailable`, `batteryDevices`, `present`, `lowest`, `percentage`, `charging`, `icon`, `label`, `colour`, `title`, `details`, `refresh()`, `refreshIfStale()`, `openApp()`.
 

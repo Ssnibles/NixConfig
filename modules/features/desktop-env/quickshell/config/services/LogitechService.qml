@@ -16,6 +16,8 @@ Singleton {
 
   // When the last query finished, in ms. See refreshIfStale.
   property double _lastFetch: 0
+  // Consecutive queries that came back without a battery reading.
+  property int _misses: 0
 
   // OpenLogi is only installed on hosts that need it, so the shell checks for
   // the CLI once instead of polling a missing binary on every machine.
@@ -122,18 +124,23 @@ Singleton {
     }
   }
 
-  // The agent starts with the session, so the first poll waits for it.
+  // The agent starts with the session, so the first attempts are quick. After
+  // that the cadence is slow while a reading is on screen and one minute while
+  // there is nothing, so an agent that came up late, or a peripheral that woke
+  // up, fills back in without polling hard all day.
   Timer {
-    interval: 5000
-    running: root.cliAvailable
+    id: pollTimer
+    repeat: false
     onTriggered: root.refresh()
   }
 
-  Timer {
-    interval: Config.logitechPollMs
-    running: root.cliAvailable
-    repeat: true
-    onTriggered: root.refresh()
+  function _scheduleNext() {
+    if (!root.cliAvailable) return
+    root._misses = root.present ? 0 : root._misses + 1
+    pollTimer.interval = root.present
+      ? Config.logitechPollMs
+      : (root._misses < 12 ? 5000 : 60000)
+    pollTimer.restart()
   }
 
   Process {
@@ -149,6 +156,7 @@ Singleton {
       // A failed call means the agent is down, so clear rather than keep a
       // stale percentage in the bar.
       if (exitCode !== 0) root.devices = []
+      root._scheduleNext()
     }
   }
 
