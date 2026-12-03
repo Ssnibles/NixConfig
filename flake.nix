@@ -103,7 +103,7 @@
     # pins the stable and nightly channels, so main's builds are evicted and a
     # failed CI run leaves nothing to substitute. Either way means compiling
     # the whole Rust tree locally.
-    sonora.url = "github:sonorahq/sonora/nightly";
+    sonora.url = "github:sonorahq/sonora/stable";
 
     # Declarative Flatpak manager. Adds services.flatpak.remotes/.packages on
     # top of NixOS' built-in module (which only provides `enable`).
@@ -114,6 +114,41 @@
     bedrock-on-linux = {
       url = "github:Wyze3306/BedrockOnLinux";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Helium extensions, keyed by the slug features.helium.extensions.packages
+    # uses: every input named helium-ext-<slug> is loaded. Each input is the CRX
+    # file itself, so `nix flake update` moves it and no hash is written down in
+    # the modules. The id is the only part that identifies an extension.
+    #
+    # prodversion has to be present and recent: the store serves nothing to a
+    # client it considers too old and answers with an empty file instead.
+    # Helium's own updater leaves the field out, which is why the browser
+    # cannot install these extensions by itself. Raise it if an update leaves
+    # the CRX empty. An extension that is not on the store can point at any CRX
+    # instead, as uBlock Origin does below.
+    helium-ext-bitwarden = {
+      url = "file+https://clients2.google.com/service/update2/crx?response=redirect&prodversion=158.0.0.0&acceptformat=crx2,crx3&x=id%3Dnngceckbapebfimnlniiiahkandclblb%26uc";
+      flake = false;
+    };
+    helium-ext-darkreader = {
+      url = "file+https://clients2.google.com/service/update2/crx?response=redirect&prodversion=158.0.0.0&acceptformat=crx2,crx3&x=id%3Deimadpbcbfnmbkopoojfekhnkhdbieeh%26uc";
+      flake = false;
+    };
+    helium-ext-sponsorblock = {
+      url = "file+https://clients2.google.com/service/update2/crx?response=redirect&prodversion=158.0.0.0&acceptformat=crx2,crx3&x=id%3Dmnjggcdmjocbbbhaepdhchncahnbgone%26uc";
+      flake = false;
+    };
+    # Delisted from the Chrome Web Store during the Manifest V2 removal, so it
+    # comes from the official GitHub release. This URL carries its version:
+    # bump it to move to a newer uBlock Origin.
+    helium-ext-ublock-origin = {
+      url = "file+https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.chromium.crx";
+      flake = false;
+    };
+    helium-vimium = {
+      url = "file+https://clients2.google.com/service/update2/crx?response=redirect&prodversion=158.0.0.0&acceptformat=crx2,crx3&x=id%3Ddbepggeogbaibhgnhhndojpepiihcmeb%26uc";
+      flake = false;
     };
   };
 

@@ -394,6 +394,66 @@
         "type": "github"
       }
     },
+    "helium-ext-bitwarden": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-t1M02aLeljHG9QnOZdlnwzfl2oH8KmWDrhAQIKT9BGM=",
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Dnngceckbapebfimnlniiiahkandclblb%26uc"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Dnngceckbapebfimnlniiiahkandclblb%26uc"
+      }
+    },
+    "helium-ext-darkreader": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-UsUOCAT9N4eEYDMblkpO/woSkMU8uRwG7PLUb83OkkU=",
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Deimadpbcbfnmbkopoojfekhnkhdbieeh%26uc"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Deimadpbcbfnmbkopoojfekhnkhdbieeh%26uc"
+      }
+    },
+    "helium-ext-sponsorblock": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-UMFyiXotCQeov1vsaYUFklaw5ii81dfQ6DlHF22M3hA=",
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Dmnjggcdmjocbbbhaepdhchncahnbgone%26uc"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Dmnjggcdmjocbbbhaepdhchncahnbgone%26uc"
+      }
+    },
+    "helium-ext-ublock-origin": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-btbSgRABvpBnaquuNpXYH2TYwAJLqFCGrQ5P88KP+8s=",
+        "type": "file",
+        "url": "https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.chromium.crx"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.chromium.crx"
+      }
+    },
+    "helium-vimium": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-N1IQO40tPrWVspIPuq3PZ1H3NzgKAX93srGe65vnx4s=",
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Ddbepggeogbaibhgnhhndojpepiihcmeb%26uc"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Ddbepggeogbaibhgnhhndojpepiihcmeb%26uc"
+      }
+    },
     "hjem": {
       "inputs": {
         "nixpkgs": [
@@ -890,6 +950,11 @@
         "devenv": "devenv",
         "flake-parts": "flake-parts_2",
         "helium": "helium",
+        "helium-ext-bitwarden": "helium-ext-bitwarden",
+        "helium-ext-darkreader": "helium-ext-darkreader",
+        "helium-ext-sponsorblock": "helium-ext-sponsorblock",
+        "helium-ext-ublock-origin": "helium-ext-ublock-origin",
+        "helium-vimium": "helium-vimium",
         "hjem": "hjem",
         "import-tree": "import-tree",
         "mangowc": "mangowc",
@@ -1007,16 +1072,16 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1796263218,
-        "narHash": "sha256-DRazNHDakHl+NYxFaPSZ7f+L5ZXNAnUfkibOtVghJ40=",
+        "lastModified": 1796140883,
+        "narHash": "sha256-IRdy5AsCpNZkEZ2T1w5BxEhLmvnigyxRL0B/x4ZX2j8=",
         "owner": "sonorahq",
         "repo": "sonora",
-        "rev": "0f611e6a61970549391cb7e35ff49f6bf3dfd3e0",
+        "rev": "17c70cc1653804b0ce8eddfc336e8895260c13d0",
         "type": "github"
       },
       "original": {
         "owner": "sonorahq",
-        "ref": "nightly",
+        "ref": "stable",
         "repo": "sonora",
         "type": "github"
       }
