@@ -12,16 +12,15 @@
       c = config.theme.colours;
       spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
-      # NVIDIA's Chromium path blocklists some GPU work and explicit sync is
-      # disabled globally for WebKitGTK. Chromium supports explicit sync, so
-      # remove that workaround here and force the path used by Helium.
+      # NVIDIA's Chromium path blocklists some GPU work, so force the path used
+      # by Helium. __NV_DISABLE_EXPLICIT_SYNC is no longer set for the session,
+      # so Chromium keeps its own explicit sync.
       spotifyPackage =
         if config.features.nvidia.enable then
           pkgs.spotify.overrideAttrs (old: {
             postFixup = (old.postFixup or "") + ''
               wrapProgramShell $out/share/spotify/spotify \
-                --add-flags '--ignore-gpu-blocklist --enable-gpu-rasterization --use-gl=angle --use-angle=gl --force-prefers-reduced-motion' \
-                --unset __NV_DISABLE_EXPLICIT_SYNC
+                --add-flags '--ignore-gpu-blocklist --enable-gpu-rasterization --use-gl=angle --use-angle=gl --force-prefers-reduced-motion'
             '';
           })
         else

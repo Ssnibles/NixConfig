@@ -50,21 +50,16 @@ _: {
           # Use the NVIDIA drivers for GLX and video decoding.
           __GLX_VENDOR_LIBRARY_NAME = "nvidia";
           LIBVA_DRIVER_NAME = "nvidia";
-
-          # NVIDIA's EGL explicit-fence sync breaks WebKitGTK's DMA-BUF
-          # compositing: it either segfaults in WebKit::AcceleratedBackingStore
-          # or stalls for a frame or more at a time. Work around it at the driver
-          # level so WebKit keeps full GPU compositing.
-          #
-          # Do NOT set WEBKIT_DISABLE_DMABUF_RENDERER=1 here: it stops the
-          # crashes, but on WebKit 2.44+ it forces a much slower rendering path
-          # and is what makes apps like the Modrinth App feel laggy. Likewise
-          # never set WEBKIT_DISABLE_COMPOSITING_MODE, which is pure CPU
-          # rendering. If one specific WebKit app still renders blank or crashes,
-          # set WEBKIT_DISABLE_DMABUF_RENDERER=1 for that app only (wrapper or
-          # Flatpak override), not for the whole session.
-          __NV_DISABLE_EXPLICIT_SYNC = "1";
         };
+
+        # NVIDIA's explicit-fence sync crashes WebKitGTK's DMA-BUF compositing,
+        # or stalls it for a frame or more. Do not disable it for the session:
+        # the compositor inherits that too, and Mango then flickers on fullscreen
+        # direct scanout. The WebKit apps set __NV_DISABLE_EXPLICIT_SYNC in their
+        # own wrapper (minecraft.nix, development.nix).
+        #
+        # Never set WEBKIT_DISABLE_COMPOSITING_MODE, which is pure CPU rendering,
+        # nor WEBKIT_DISABLE_DMABUF_RENDERER=1 unless one app still crashes.
       };
     };
 }
