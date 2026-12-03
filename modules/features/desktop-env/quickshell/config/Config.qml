@@ -388,6 +388,9 @@ Singleton {
     readonly property var cmdNetworkManager: ["kitty", "--single-instance", "-e", "nmtui"]
     readonly property var cmdBluetoothManager: ["blueman-manager"]
     readonly property var cmdOpenLogi: ["openlogi-desktop"]
+    // Background battery poll, in milliseconds. Hovering the bar widget tops
+    // the reading up, so this only needs to catch drains nobody is looking at.
+    readonly property int logitechPollMs: 300000
     readonly property var cmdScreenshot: ["quickshell", "ipc", "call", "screenshot", "region"]
     readonly property var cmdLock: ["quickshell", "ipc", "call", "lockscreen", "lock"]
     readonly property var cmdSleep: ["systemctl", "suspend"]

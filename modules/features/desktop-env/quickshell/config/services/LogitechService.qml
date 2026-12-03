@@ -14,6 +14,9 @@ Singleton {
 
   property var devices: []
 
+  // When the last query finished, in ms. See refreshIfStale.
+  property double _lastFetch: 0
+
   // OpenLogi is only installed on hosts that need it, so the shell checks for
   // the CLI once instead of polling a missing binary on every machine.
   property bool cliAvailable: false
@@ -99,6 +102,15 @@ Singleton {
     devicesProc.running = true
   }
 
+  // A surface that shows the devices calls this when it appears, so the reading
+  // is current without a fast background poll. The threshold stops a pointer
+  // moving across the bar from spawning the CLI on every hover.
+  function refreshIfStale(maxAgeMs) {
+    if (!root.cliAvailable || devicesProc.running) return
+    if (Date.now() - root._lastFetch < maxAgeMs) return
+    root.refresh()
+  }
+
   Process {
     id: probeProc
     command: [ "/bin/sh", "-c", "command -v openlogi" ]
@@ -118,7 +130,7 @@ Singleton {
   }
 
   Timer {
-    interval: 60000
+    interval: Config.logitechPollMs
     running: root.cliAvailable
     repeat: true
     onTriggered: root.refresh()
@@ -133,6 +145,7 @@ Singleton {
     }
 
     onExited: function(exitCode) {
+      root._lastFetch = Date.now()
       // A failed call means the agent is down, so clear rather than keep a
       // stale percentage in the bar.
       if (exitCode !== 0) root.devices = []

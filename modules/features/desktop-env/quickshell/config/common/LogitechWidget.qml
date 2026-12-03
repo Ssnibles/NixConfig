@@ -18,4 +18,8 @@ StatusPill {
   tooltipDetails: LogitechService.details
 
   onClicked: LogitechService.openApp()
+
+  // The tooltip is the only place the devices are listed, so top the reading up
+  // when the pointer arrives instead of polling quickly in the background.
+  onHoveredChanged: if (root.hovered) LogitechService.refreshIfStale(30000)
 }

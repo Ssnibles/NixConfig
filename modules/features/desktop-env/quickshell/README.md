@@ -318,6 +318,7 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | `cmdNetworkManager` | `["kitty", "--single-instance", "-e", "nmtui"]` | Network tool |
 | `cmdBluetoothManager` | `["blueman-manager"]` | Bluetooth manager |
 | `cmdOpenLogi` | `["openlogi-desktop"]` | OpenLogi app opened by the Logitech battery pill |
+| `logitechPollMs` | `300000` | Background Logitech battery poll (ms); hovering the pill refreshes sooner |
 | `cmdScreenshot` | `["quickshell", "ipc", "call", "screenshot", "region"]` | Screenshot tool used by the Command Centre header button |
 | `cmdLock` | `["quickshell", "ipc", "call", "lockscreen", "lock"]` | Lock action |
 | `cmdSleep` / `cmdReboot` / `cmdPoweroff` | `["systemctl", ...]` | Power actions |
@@ -408,8 +409,9 @@ Nothing here is configuration; it all resets when the shell restarts.
 - **Exposes**: `batPresent`, `batPct`, `batCharging`, `batPlugged`, `batIcon`, `batColour`, `batTitle`, `batDetails`.
 
 #### `LogitechService.qml`
-- **Role**: Logitech peripheral battery readings from the OpenLogi agent. Checks for the `openlogi` CLI once at startup and stays idle on hosts without it. Otherwise polls `openlogi api devices` every minute, plus once shortly after startup to let the agent come up, and keeps the lowest-charge online device at the front. Devices that report only a coarse level are skipped.
-- **Exposes**: `devices`, `cliAvailable`, `batteryDevices`, `present`, `lowest`, `percentage`, `charging`, `icon`, `label`, `colour`, `title`, `details`, `refresh()`, `openApp()`.
+- **Role**: Logitech peripheral battery readings from the OpenLogi agent. Checks for the `openlogi` CLI once at startup and stays idle on hosts without it. Otherwise polls `openlogi api devices` every `Config.logitechPollMs` (5 minutes), plus once shortly after startup to let the agent come up, and keeps the lowest-charge online device at the front. Devices that report only a coarse level are skipped.
+- **On demand**: `refreshIfStale(maxAgeMs)` skips the query unless the last one is older than the given age. The bar pill calls it with 30 s when the pointer arrives, so the tooltip is current without a fast background poll.
+- **Exposes**: `devices`, `cliAvailable`, `batteryDevices`, `present`, `lowest`, `percentage`, `charging`, `icon`, `label`, `colour`, `title`, `details`, `refresh()`, `refreshIfStale()`, `openApp()`.
 
 #### `BluetoothService.qml`
 - **Role**: Adapter and connected-device state from `Quickshell.Bluetooth`.
@@ -639,7 +641,7 @@ Nothing here is configuration; it all resets when the shell restarts.
 - **`NetworkMenu.qml`**: Wi-Fi list showing signal strength, security and connected state. Known or open networks connect on click; a new secured network reveals a password field. The footer opens `nmtui` for anything else.
 - **`BluetoothMenu.qml`**: Paired device list with connect/disconnect, battery level and an adapter power toggle. The footer opens `blueman-manager` for pairing new devices.
 - **`BatteryWidget.qml`**: Laptop battery charge state and status indicator powered by UPower. Auto-hides on desktop systems without batteries. Set `interactive: false` to render it as a read-only `StatusPill` (used on the lock screen).
-- **`LogitechWidget.qml`**: Battery indicator for the Logitech peripheral with the lowest charge, read from `LogitechService`. The tooltip lists every connected device; a click opens OpenLogi. Auto-hides when no device reports a percentage.
+- **`LogitechWidget.qml`**: Battery indicator for the Logitech peripheral with the lowest charge, read from `LogitechService`. The tooltip lists every connected device; a click opens OpenLogi. Hovering calls `refreshIfStale(30000)` so the tooltip shows a current reading without a fast background poll. Auto-hides when no device reports a percentage.
 
 ---
 
