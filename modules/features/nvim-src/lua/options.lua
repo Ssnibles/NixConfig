@@ -30,13 +30,13 @@ opt.showmode = false
 opt.conceallevel = 2
 opt.pumheight = 12
 opt.winborder = "rounded"
--- Line numbers and the status column. v:relnum is always the relative offset,
--- so the option has to be tested explicitly or the column never switches to
--- absolute numbers.
+-- Line numbers and the status column. %l follows 'number' and
+-- 'relativenumber' and handles virtual lines, so windows that turn both off
+-- (help, pads) leave the column empty.
 opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
-opt.statuscolumn = "%s%=%{&relativenumber && v:relnum ? v:relnum : v:lnum} %#WinSeparator#▏%*"
+opt.statuscolumn = "%s%=%l %#WinSeparator#▏%*"
 opt.wrap = false
 opt.linebreak = true
 opt.breakindent = true
