@@ -2,6 +2,6 @@
 
 local splits = require("smart-splits")
 
-splits.setup({})
+splits.setup()
 
 return splits

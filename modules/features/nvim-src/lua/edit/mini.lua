@@ -81,7 +81,7 @@ require("mini.operators").setup({ replace = { prefix = "gR" } })
 require("mini.splitjoin").setup()
 require("mini.trailspace").setup()
 require("mini.pairs").setup()
-require("mini.bufremove").setup({})
+require("mini.bufremove").setup()
 
 -- Empty suffixes disable the targets that already have bespoke mappings:
 -- treesitter function/class jumps, diagnostics with floats, and the rest.
