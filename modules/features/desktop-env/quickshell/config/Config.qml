@@ -102,6 +102,8 @@ Singleton {
     readonly property int wifiMaxTextLength: 90
     readonly property int windowTitleMaxWidthHorizontal: 350
     readonly property int windowTitleMaxWidthVertical: 120
+    // Long titles wrap in the hover tooltip instead of running off screen.
+    readonly property int windowTitleTooltipMaxWidth: 420
     readonly property int workspaceDotSize: 12
     readonly property int workspaceDotSizeFocused: 34
     readonly property int workspaceDotSpacing: 6
@@ -184,11 +186,13 @@ Singleton {
 
     // Popup and tooltip layer
     readonly property int popupGap: 42
+    // Width cap for a tooltip card; longer text wraps instead of widening it.
     readonly property int popupMaxWidth: 280
     // Base width the tooltip layer reserves. It covers the popups the bar
     // declares, so opening or swapping one never resizes the layer surface.
     readonly property int popupLayerWidth: Math.max(
       popupMaxWidth,
+      windowTitleTooltipMaxWidth,
       mediaPopupWidth,
       trayMenuWidth)
     readonly property int popupRadius: 16

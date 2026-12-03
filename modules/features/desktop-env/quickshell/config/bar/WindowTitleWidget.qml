@@ -17,6 +17,9 @@ Item {
   property int horizontalPadding: Config.pillPaddingHorizontal + Config.space2xs
 
   readonly property real textExtent: Math.min(titleLabel.implicitWidth, root.maxText)
+  // Only worth a tooltip when part of the title is hidden. The side bar does
+  // not elide, it clips, so both layouts compare against the same limit.
+  readonly property bool truncated: root.titleText !== "" && titleLabel.implicitWidth > root.maxText
 
   implicitWidth: horizontal ? (root.textExtent + root.horizontalPadding * 2) : (Config.pillHeightHorizontal + Config.space2xs)
   implicitHeight: horizontal ? Config.pillHeightHorizontal : root.textExtent
@@ -67,5 +70,14 @@ Item {
 
     width: root.horizontal ? root.textExtent : titleLabel.implicitWidth
     height: root.horizontal ? parent.height : (Config.pillHeightHorizontal + Config.space2xs)
+  }
+
+  // Long titles are clipped in the bar, so hovering reveals the whole thing.
+  // Short ones have nothing to add, hence the truncation gate.
+  Tooltip {
+    target: root
+    enabled: root.truncated
+    title: root.titleText
+    maxWidth: Config.windowTitleTooltipMaxWidth
   }
 }

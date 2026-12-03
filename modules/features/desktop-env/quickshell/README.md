@@ -229,7 +229,8 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | Property | Default | Purpose |
 | --- | --- | --- |
 | `popupGap` | `42` | Distance from bar to popup card |
-| `popupMaxWidth` | `280` | Default card width |
+| `popupMaxWidth` | `280` | Width of the default tooltip card; longer text wraps inside it |
+| `windowTitleTooltipMaxWidth` | `420` | Width cap for the bar window title tooltip, which carries longer text |
 | `popupLayerWidth` | `420` | Width the tooltip layer reserves, taken from the widest popup the bar shows |
 | `popupRadius` | `16` | Popup card corner radius |
 | `popupContentMargins` | `16` | Padding inside popups |
@@ -654,7 +655,7 @@ Tooltip {
 }
 ```
 - **Automatic layer**: the tooltip asks `TooltipHost` for the layer that owns its subtree, so bar widgets no longer pass a window reference around. `bar.qml` points `SharedTooltipWindow.ownerScope` at the bar content root; a subtree with no registered layer (the lock screen) shows no tooltips. Set `sharedWindow` only to override the lookup.
-- **Sizing**: `maxWidth` is the card width and `contentWidth` pins the width of custom content. Both are declared values, so the layer never measures a card to size itself and a swap is a single step. The layer reserves `popupLayerWidth`, which covers every declared popup width, and a wider card is capped to it.
+- **Sizing**: `maxWidth` is the card width, and long titles and details wrap inside it. `contentWidth` pins the width of custom content. Both are declared values, so the layer never measures a card to size itself and a swap is a single step. The layer reserves `popupLayerWidth`, which covers every declared popup width, and a wider card is capped to it.
 - **Pointer input**: `interactive` defaults to `true` for custom content and `false` for plain labels, so a text tooltip never blocks a click on the window underneath.
 - **Settling**: a custom card can declare `property bool ready` and the layer holds the fade until it is true, so content that loads after the card is created appears in one piece. A card that swaps in while it is still loading is hidden at once rather than fading, so the empty card never shows in front of the one it replaces. `popupSettleMs` caps the wait for content that never reports ready.
 - **Switching**: a card that replaces another one fades and slides in from the bar side over `popupFadeMs`, so a swap reads as the old card dropping out and a new one arriving instead of the content changing in place. The card itself never moves with the pointer, so a long jump between two widgets is a fade rather than a slide across the screen.
@@ -665,7 +666,11 @@ Tooltip {
 A single layer window per display hugging `Config.barSide`. The window is a column of `popupLayerWidth` spanning the screen along the bar edge, and the card sits inside it, so opening or swapping a card never resizes the layer surface. A surface that changes size keeps the old buffer on screen until the new one arrives, which is what made the popup appear late and jump. The card keeps its gap to the bar, centres on its target wherever the screen edges allow, fades in and out, and swaps instantly between adjacent widgets. It also hides itself when the bar is hidden.
 
 ### `TooltipCard.qml`
-The default tooltip card (icon and title header, divider, one line per detail) rendered by `SharedTooltipWindow` when a tooltip has no custom content.
+The default tooltip card (optional icon and title header, divider, one wrapped line per detail) rendered by `SharedTooltipWindow` when a tooltip has no custom content. Empty detail entries are dropped, so a computed list needs no filtering.
+
+### `WindowTitleWidget.qml`
+
+The bar clips long window titles. Hovering the title shows the whole string in a tooltip, but only while the text is actually truncated, so short titles stay quiet.
 
 ---
 
