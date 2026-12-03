@@ -6,13 +6,13 @@ import Quickshell.Widgets
 import "../Utils.js" as Utils
 import ".."
 
-// Tray context menu rendered inside the shared tooltip window. It reads the
-// active tooltip from the window so the same component serves every tile.
+// Tray context menu rendered inside the shared tooltip window. It reads its
+// own tooltip so the same component serves every tile.
 
 Card {
   id: menuRoot
 
-  property var sharedWindow: null
+  property var tooltip: null
 
   width: parent ? parent.width : Config.trayMenuWidth
   height: menuCol.implicitHeight + Config.popupContentMargins * 2
@@ -127,7 +127,7 @@ Card {
     }
   }
 
-  readonly property var activeTip: menuRoot.sharedWindow ? menuRoot.sharedWindow.shownTip : null
+  readonly property var activeTip: menuRoot.tooltip
   readonly property var activeDelegate: menuRoot.activeTip ? menuRoot.activeTip.target : null
   readonly property var activeItem: menuRoot.activeDelegate ? menuRoot.activeDelegate.modelData : null
   readonly property string appTitle: menuRoot.activeDelegate ? menuRoot.activeDelegate.appTitle : "Application"

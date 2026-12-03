@@ -185,11 +185,19 @@ Singleton {
     // Popup and tooltip layer
     readonly property int popupGap: 42
     readonly property int popupMaxWidth: 280
+    // Base width the tooltip layer reserves. It covers the popups the bar
+    // declares, so opening or swapping one never resizes the layer surface.
+    readonly property int popupLayerWidth: Math.max(
+      popupMaxWidth,
+      mediaPopupWidth,
+      trayMenuWidth)
     readonly property int popupRadius: 16
     readonly property int popupContentMargins: 16
     readonly property int popupContentSpacing: 6
     readonly property int popupShowDelay: 150
     readonly property int popupFadeMs: 120
+    // Entrance offset: the card slides this far out from the bar as it fades in.
+    readonly property int popupSlideOffset: 6
     // Generous window so the cursor can cross the gap without flicker.
     readonly property int popupGraceMs: 700
 

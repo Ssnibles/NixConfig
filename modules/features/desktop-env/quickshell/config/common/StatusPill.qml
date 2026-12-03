@@ -8,7 +8,6 @@ import ".."
 Pill {
   id: root
 
-  property PanelWindow sharedWindow: null
   // Pointer interaction. Off for read-only badges such as the lock screen.
   property bool interactive: true
 
@@ -71,7 +70,6 @@ Pill {
   Tooltip {
     target: root
     visible: root.tooltipEnabled
-    sharedWindow: root.sharedWindow
     icon: root.icon
     iconColour: root.iconColour
     title: root.tooltipTitle

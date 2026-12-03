@@ -11,7 +11,6 @@ Item {
   readonly property string timeStr: root.timeFormat === Config.timeFormat
     ? ClockService.timeStr
     : Qt.formatTime(ClockService.now, root.timeFormat)
-  property PanelWindow sharedWindow: null
   property bool horizontal: false
   property bool shown: true
 
@@ -59,7 +58,6 @@ Item {
 
   Tooltip {
     target: root
-    sharedWindow: root.sharedWindow
     icon: "\u{F017}"
     iconColour: Colours.accent
     title: ClockService.ordinalDateStr

@@ -230,11 +230,13 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | --- | --- | --- |
 | `popupGap` | `42` | Distance from bar to popup card |
 | `popupMaxWidth` | `280` | Default card width |
+| `popupLayerWidth` | `420` | Width the tooltip layer reserves, taken from the widest popup the bar shows |
 | `popupRadius` | `16` | Popup card corner radius |
 | `popupContentMargins` | `16` | Padding inside popups |
 | `popupContentSpacing` | `6` | Gap between tooltip detail lines |
 | `popupShowDelay` | `150` | Hover delay before showing popup (ms) |
 | `popupFadeMs` | `120` | Fade transition duration (ms) |
+| `popupSlideOffset` | `6` | How far the card slides out from the bar as it fades in |
 | `popupGraceMs` | `700` | Grace window for instant-swapping between adjacent popups |
 
 ### 3.6 Notifications (`NotificationOverlay.qml` & `NotificationService.qml`)
@@ -425,6 +427,11 @@ Nothing here is configuration; it all resets when the shell restarts.
 
 #### `TrayMenu.qml`
 - **Role**: Tray context menu rendered inside the shared tooltip layer. Owns the DBusMenu entry pills and the hide/unhide actions.
+- **Wiring**: takes the `tooltip` it belongs to, so it reads the active tray item without going through the layer window.
+
+#### `TooltipHost.qml`
+- **Role**: Registry pairing a widget subtree with the tooltip layer that renders it.
+- **Exposes**: `attach(scope, layer)`, `detach(scope)`, and `forItem(item)`, which walks up from a `Tooltip` to the nearest registered scope. `bar.qml` registers the bar content root, so widgets need no window reference and the lock screen (with no registered scope) stays quiet.
 
 #### `ClockService.qml`
 - **Role**: Central minute-aligned clock `pragma Singleton` ingested by `ClockWidget`, `CommandCentre`, and `LockScreen`.
@@ -510,7 +517,7 @@ Nothing here is configuration; it all resets when the shell restarts.
 
 #### `StatusPill.qml`
 - **Role**: Icon plus optional label inside a `Pill`, with an optional tooltip. Backs the battery, Bluetooth, network and volume widgets and the lock screen badges, so they share one layout and one tooltip implementation.
-- **Properties**: `icon`, `iconColour`, `iconSize`, `iconFont`, `label`, `showLabel` (defaults to `horizontal`), `labelColour`, `labelSize`, `labelFont`, `labelBold`, `labelMaxWidth`, `rowRotation`, `rowSpacing`, `interactive`, `sharedWindow`, `showContent` (hides the built-in icon and label row for widgets that draw their own), `tooltipEnabled`, `tooltipTitle`, `tooltipDetails`. Set `interactive: false` for read-only badges and `rowRotation: 270` for the vertical side bar.
+- **Properties**: `icon`, `iconColour`, `iconSize`, `iconFont`, `label`, `showLabel` (defaults to `horizontal`), `labelColour`, `labelSize`, `labelFont`, `labelBold`, `labelMaxWidth`, `rowRotation`, `rowSpacing`, `interactive`, `showContent` (hides the built-in icon and label row for widgets that draw their own), `tooltipEnabled`, `tooltipTitle`, `tooltipDetails`. Set `interactive: false` for read-only badges and `rowRotation: 270` for the vertical side bar.
 
 #### `VolumePill.qml`
 - **Role**: Volume badge shared by the bar and the lock screen status cluster. It always shows the percentage; a muted output turns the border, icon and label red and swaps the icon to the mute glyph.
@@ -635,23 +642,24 @@ Nothing here is configuration; it all resets when the shell restarts.
 
 ## 6. Tooltip System
 
-The popup system uses two cooperating components:
-
 ### `Tooltip.qml`
 Nest an instance inside any widget to attach hover-triggered popups:
 ```qml
 Tooltip {
-  sharedWindow: parent.sharedWindow
   icon: "󰕾"
   title: "Volume"
   details: ["Sink: Default", "Muted: No"]
 }
 ```
-- **Custom Popups**: Pass a custom `Component` to `contentComponent` to render arbitrary QML inside the popup layer instead of the default card.
-- **Shared window state**: `SharedTooltipWindow` exposes `activeTip` (the tooltip under the cursor), `shownTip` (the card still on screen while it fades out), `recentlyActive`, `isOpen`, and `openNow()` / `closeNow()` for widgets that drive a popup directly, such as the tray menu.
+- **Automatic layer**: the tooltip asks `TooltipHost` for the layer that owns its subtree, so bar widgets no longer pass a window reference around. `bar.qml` points `SharedTooltipWindow.ownerScope` at the bar content root; a subtree with no registered layer (the lock screen) shows no tooltips. Set `sharedWindow` only to override the lookup.
+- **Sizing**: `maxWidth` is the card width and `contentWidth` pins the width of custom content. Both are declared values, so the layer never measures a card to size itself and a swap is a single step. The layer reserves `popupLayerWidth`, which covers every declared popup width, and a wider card is capped to it.
+- **Pointer input**: `interactive` defaults to `true` for custom content and `false` for plain labels, so a text tooltip never blocks a click on the window underneath.
+- **Switching**: a card that replaces another one fades and slides in from the bar side over `popupFadeMs`, so a swap reads as the old card dropping out and a new one arriving instead of the content changing in place. The card itself never moves with the pointer, so a long jump between two widgets is a fade rather than a slide across the screen.
+- **Custom popups**: pass a `Component` to `contentComponent` to render arbitrary QML inside the popup layer instead of the default card.
+- **State**: `shown` reports whether this tooltip is the card on screen. `openNow()` / `closeNow()` drive a popup directly, such as the tray menu.
 
 ### `SharedTooltipWindow.qml`
-A single layer window per display hugging `Config.barSide`. Handles popup positioning, clamping to screen boundaries, smooth fade transitions, and instant-swapping between adjacent widgets.
+A single layer window per display hugging `Config.barSide`. The window is a column of `popupLayerWidth` spanning the screen along the bar edge, and the card sits inside it, so opening or swapping a card never resizes the layer surface. A surface that changes size keeps the old buffer on screen until the new one arrives, which is what made the popup appear late and jump. The card keeps its gap to the bar, centres on its target wherever the screen edges allow, fades in and out, and swaps instantly between adjacent widgets. It also hides itself when the bar is hidden.
 
 ### `TooltipCard.qml`
 The default tooltip card (icon and title header, divider, one line per detail) rendered by `SharedTooltipWindow` when a tooltip has no custom content.
@@ -673,7 +681,6 @@ import "../Utils.js" as Utils
 
 Pill {
   id: root
-  property var sharedWindow: null
 
   pillColour: mouseArea.containsMouse ? Colours.bgRaised : Colours.bgSubtle
   border.color: Colours.border
@@ -705,7 +712,6 @@ Pill {
   }
 
   Tooltip {
-    sharedWindow: root.sharedWindow
     icon: "󰍛"
     title: "CPU Usage"
     details: ["Load: 42%", "Temp: 45°C"]
@@ -727,10 +733,11 @@ Open `bar/bar.qml` and instantiate your component inside `startSection` or `endS
 ```qml
 CpuWidget {
   horizontal: root.isHorizontal
-  sharedWindow: sharedTipWindow
   Layout.alignment: Qt.AlignCenter
 }
 ```
+
+The bar layout is shared by every widget it contains, so a new widget inherits it without any extra wiring: tooltips find the layer through `TooltipHost`.
 
 ### Step 4: Test
 Because `nixos.liveLinks` symlinks the whole `config/` directory into `~/.config/quickshell/`, newly created QML files are picked up automatically after a `sudo nixos-rebuild switch` — no manual `ln -s` step is needed. (The symlinks are re-created on activation, so files deleted from the repo are also pruned.)

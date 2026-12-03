@@ -7,7 +7,6 @@ import ".."
 Pill {
   id: root
 
-  property PanelWindow sharedWindow: null
   property string uiFont: Session.monoFont
 
   readonly property int maxTextWidth: Config.mediaBarTextMaxWidth
@@ -39,7 +38,6 @@ Pill {
 
   Tooltip {
     target: root
-    sharedWindow: root.sharedWindow
     contentWidth: Config.mediaPopupWidth
     contentComponent: mediaPopoverComponent
     onHoveredChanged: MediaService.setConsumer("barMedia-" + String(root), hovered)

@@ -60,6 +60,7 @@ Scope {
       }
 
       Item {
+        id: barContent
         anchors.fill: parent
         // Keep the 1px separator outside the content area so the pill padding
         // stays visually even on the side that touches windows.
@@ -85,7 +86,6 @@ Scope {
           ClockWidget {
             shown: Config.barShowClock
             horizontal: root.isHorizontal
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
@@ -93,7 +93,6 @@ Scope {
             shown: Config.barShowCommandCentre
             horizontal: root.isHorizontal
             screen: barPanel.modelData
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
@@ -101,7 +100,6 @@ Scope {
             shown: Config.barShowLayout
             horizontal: root.isHorizontal
             screen: barPanel.modelData
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
@@ -132,42 +130,36 @@ Scope {
           SystemTrayWidget {
             shown: Config.barShowTray
             horizontal: root.isHorizontal
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
           MediaWidget {
             shown: Config.barShowMedia
             horizontal: root.isHorizontal
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
           VolumePill {
             shown: Config.barShowVolume
             horizontal: root.isHorizontal
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
           NetworkWidget {
             shown: Config.barShowNetwork
             horizontal: root.isHorizontal
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
           BatteryWidget {
             shown: Config.barShowBattery
             horizontal: root.isHorizontal
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
 
           LogitechWidget {
             shown: Config.barShowLogitech
             horizontal: root.isHorizontal
-            sharedWindow: sharedTipWindow
             Layout.alignment: Qt.AlignCenter
           }
         }
@@ -175,6 +167,8 @@ Scope {
 
       SharedTooltipWindow {
         id: sharedTipWindow
+        // Every widget in this bar renders its tooltips into this layer.
+        ownerScope: barContent
         screenTarget: barPanel.modelData
         barSide: root.isHorizontal ? "top" : Session.barSide
       }

@@ -12,8 +12,6 @@ import ".."
 Pill {
   id: root
 
-  property PanelWindow sharedWindow: null
-
   visible: TrayService.trayHasContent && root.shown
   padding: Config.spaceSm
   implicitWidth: root.horizontal ? (trayLayout.implicitWidth + root.padding * 2) : Config.traySidePillWidth
@@ -72,7 +70,8 @@ Pill {
             || Utils.prettifyAppName(trayDelegate.modelData.id)
             || "Application"
         }
-        readonly property bool menuActive: root.sharedWindow !== null && root.sharedWindow.shownTip === trayTip
+        // True while this tile's menu is the card the layer renders.
+        readonly property bool menuActive: trayTip.shown
 
         Layout.preferredWidth: Config.trayButtonSize
         Layout.preferredHeight: Config.trayButtonSize
@@ -111,11 +110,10 @@ Pill {
         Tooltip {
           id: trayTip
           target: trayDelegate
-          sharedWindow: root.sharedWindow
           contentWidth: Config.trayMenuWidth
           contentComponent: Component {
             TrayMenu {
-              sharedWindow: root.sharedWindow
+              tooltip: trayTip
             }
           }
         }

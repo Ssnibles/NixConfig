@@ -7,8 +7,6 @@ Pill {
   id: root
 
   property var screen: null
-  property PanelWindow sharedWindow: null
-
   // Visible when window manager provides layouts (mangowc)
   readonly property bool active: Session.wm === "mangowc"
   visible: root.active && root.shown
@@ -50,7 +48,6 @@ Pill {
 
   Tooltip {
     target: root
-    sharedWindow: root.sharedWindow
     contentWidth: Config.space2xl * 5
     contentComponent: Component {
       LayoutPopup { currentSymbol: root.currentLayoutSymbol }

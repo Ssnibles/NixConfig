@@ -7,7 +7,6 @@ Pill {
   id: root
 
   property var screen: null
-  property PanelWindow sharedWindow: null
 
   padding: Config.spaceXs
   clickable: true
@@ -35,7 +34,6 @@ Pill {
 
   Tooltip {
     target: root
-    sharedWindow: root.sharedWindow
     icon: "󰘳"
     iconColour: Colours.accent
     title: "Command Centre"
