@@ -237,6 +237,7 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | `popupShowDelay` | `150` | Hover delay before showing popup (ms) |
 | `popupFadeMs` | `120` | Fade transition duration (ms) |
 | `popupSlideOffset` | `6` | How far the card slides out from the bar as it fades in |
+| `popupSettleMs` | `250` | Longest a card waits for content that reports `ready: false` before it fades in anyway |
 | `popupGraceMs` | `700` | Grace window for instant-swapping between adjacent popups |
 
 ### 3.6 Notifications (`NotificationOverlay.qml` & `NotificationService.qml`)
@@ -428,6 +429,7 @@ Nothing here is configuration; it all resets when the shell restarts.
 #### `TrayMenu.qml`
 - **Role**: Tray context menu rendered inside the shared tooltip layer. Owns the DBusMenu entry pills and the hide/unhide actions.
 - **Wiring**: takes the `tooltip` it belongs to, so it reads the active tray item without going through the layer window.
+- **Settling**: reports `ready` once the D-Bus layout has arrived. The layout is fetched after the card is created, so without this the header and local actions would show first and the entries would push them down a round trip later.
 
 #### `TooltipHost.qml`
 - **Role**: Registry pairing a widget subtree with the tooltip layer that renders it.
@@ -654,6 +656,7 @@ Tooltip {
 - **Automatic layer**: the tooltip asks `TooltipHost` for the layer that owns its subtree, so bar widgets no longer pass a window reference around. `bar.qml` points `SharedTooltipWindow.ownerScope` at the bar content root; a subtree with no registered layer (the lock screen) shows no tooltips. Set `sharedWindow` only to override the lookup.
 - **Sizing**: `maxWidth` is the card width and `contentWidth` pins the width of custom content. Both are declared values, so the layer never measures a card to size itself and a swap is a single step. The layer reserves `popupLayerWidth`, which covers every declared popup width, and a wider card is capped to it.
 - **Pointer input**: `interactive` defaults to `true` for custom content and `false` for plain labels, so a text tooltip never blocks a click on the window underneath.
+- **Settling**: a custom card can declare `property bool ready` and the layer holds the fade until it is true, so content that loads after the card is created appears in one piece. A card that swaps in while it is still loading is hidden at once rather than fading, so the empty card never shows in front of the one it replaces. `popupSettleMs` caps the wait for content that never reports ready.
 - **Switching**: a card that replaces another one fades and slides in from the bar side over `popupFadeMs`, so a swap reads as the old card dropping out and a new one arriving instead of the content changing in place. The card itself never moves with the pointer, so a long jump between two widgets is a fade rather than a slide across the screen.
 - **Custom popups**: pass a `Component` to `contentComponent` to render arbitrary QML inside the popup layer instead of the default card.
 - **State**: `shown` reports whether this tooltip is the card on screen. `openNow()` / `closeNow()` drive a popup directly, such as the tray menu.

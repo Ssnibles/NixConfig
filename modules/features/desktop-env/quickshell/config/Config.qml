@@ -198,6 +198,9 @@ Singleton {
     readonly property int popupFadeMs: 120
     // Entrance offset: the card slides this far out from the bar as it fades in.
     readonly property int popupSlideOffset: 6
+    // Longest a card waits for custom content to report ready before it fades
+    // in anyway, so content that never reports cannot stay hidden.
+    readonly property int popupSettleMs: 250
     // Generous window so the cursor can cross the gap without flicker.
     readonly property int popupGraceMs: 700
 

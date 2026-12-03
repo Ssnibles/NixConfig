@@ -143,6 +143,10 @@ Card {
   readonly property var menuEntries: (rootMenuOpener.children && rootMenuOpener.children.values)
     ? rootMenuOpener.children.values
     : []
+  // The layout arrives over D-Bus after the card is created. The tooltip layer
+  // waits for this before fading in, so the entries do not appear one by one
+  // while the menu is already on screen.
+  readonly property bool ready: menuRoot.menuEntries.length > 0
 
   Column {
     id: menuCol

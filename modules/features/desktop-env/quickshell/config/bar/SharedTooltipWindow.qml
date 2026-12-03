@@ -39,6 +39,15 @@ PanelWindow {
   property bool recentlyActive: false
   property bool leaving: false
 
+  // Custom cards can declare `ready` to hold the fade until their content has
+  // loaded, so a D-Bus menu appears whole instead of filling in after it opens.
+  // The timeout covers content that never reports ready.
+  readonly property bool contentReady: {
+    var item = tipLoader.item
+    return item === null || item.ready === undefined || item.ready
+  }
+  property bool settleTimedOut: false
+  readonly property bool cardSettled: root.contentReady || root.settleTimedOut
   property real cardOpacity: 0
 
   readonly property bool isOpen: root.shownTip !== null
@@ -155,7 +164,7 @@ PanelWindow {
   }
 
   function _updateOpacity(animate) {
-    var target = (root.shownTip !== null && !root.leaving) ? 1 : 0
+    var target = (root.shownTip !== null && root.cardSettled && !root.leaving) ? 1 : 0
     if (target === root.cardOpacity) return
     if (animate) {
       opacityAnim.stop()
@@ -188,13 +197,27 @@ PanelWindow {
     }
   }
 
+  // A card that is still loading takes no space on screen, so a menu that has
+  // not arrived yet never shows in front of the one it replaces. It gets the
+  // entrance once it is ready.
+  onCardSettledChanged: {
+    if (root.cardSettled) root._revealCard()
+    else root._updateOpacity(false)
+  }
+
   // Every surface starts from the configured width, and only the card that is
   // open can widen it.
   onShownTipChanged: {
-    if (root.shownTip !== null) return
-    root.leaving = false
-    root.columnWidth = Config.popupLayerWidth
-    root._updateOpacity(false)
+    if (root.shownTip === null) {
+      settleTimer.stop()
+      root.settleTimedOut = false
+      root.leaving = false
+      root.columnWidth = Config.popupLayerWidth
+      root._updateOpacity(false)
+      return
+    }
+    root.settleTimedOut = false
+    settleTimer.restart()
   }
 
   onHoveredChanged: {
@@ -221,6 +244,12 @@ PanelWindow {
         fadeTimer.restart()
       }
     }
+  }
+
+  Timer {
+    id: settleTimer
+    interval: Config.popupSettleMs
+    onTriggered: root.settleTimedOut = true
   }
 
   Timer {
@@ -263,8 +292,9 @@ PanelWindow {
   color: "transparent"
 
   // A null item leaves the input region empty, so a plain tooltip never
-  // intercepts a click. The mask follows the card inside the column.
-  mask: Region { item: root.tipInteractive ? tipLoader.item : null }
+  // intercepts a click. The mask follows the card inside the column, and a card
+  // still waiting on content takes no input because it is invisible.
+  mask: Region { item: (root.tipInteractive && root.cardSettled) ? tipLoader.item : null }
 
   function openNow(tooltip) {
     graceFadeTimer.stop()
