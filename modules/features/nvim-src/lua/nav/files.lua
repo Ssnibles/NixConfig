@@ -5,7 +5,7 @@ local oil = require("oil")
 
 local M = {}
 
-require("oil").setup({
+oil.setup({
 	columns = { "icon" },
 	view_options = { show_hidden = true },
 	float = { padding = 2, max_width = 0.8, max_height = 0.8 },
@@ -52,14 +52,19 @@ function M.paste_image()
 		end
 
 		local result = vim.system({ wl_paste, "-t", "image/png" }):wait()
-		local file = result.code == 0 and io.open(dir .. input, "wb")
+		if result.code ~= 0 then
+			vim.notify("wl-paste failed: " .. result.stderr, vim.log.levels.ERROR)
+			return
+		end
+		local path = vim.fs.joinpath(dir, input)
+		local file = io.open(path, "wb")
 		if not file then
-			vim.notify("Failed: " .. result.stderr, vim.log.levels.ERROR)
+			vim.notify("Could not write " .. path, vim.log.levels.ERROR)
 			return
 		end
 		file:write(result.stdout)
 		file:close()
-		vim.notify("Saved image to " .. input)
+		vim.notify("Saved image to " .. path)
 		oil.open(dir)
 	end)
 end
