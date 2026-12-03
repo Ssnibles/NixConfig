@@ -11,6 +11,23 @@ local switch_targets = {
 	ts = { "spec.ts", "test.ts" },
 	js = { "spec.js", "test.js" },
 }
+-- `foo.spec.ts` pairs with `foo.ts` as well as with the other test file, so a
+-- test suffix comes off the stem before the candidates are built.
+--- @param file string
+--- @return string[]
+local function sibling_paths(file)
+	local extension = vim.fn.fnamemodify(file, ":e")
+	local stem = vim.fn.fnamemodify(file, ":r")
+	local base = stem:gsub("%.spec$", ""):gsub("%.test$", "")
+	local paths = {}
+	if base ~= stem then
+		paths[1] = base .. "." .. extension
+	end
+	for _, suffix in ipairs(switch_targets[extension] or {}) do
+		paths[#paths + 1] = base .. "." .. suffix
+	end
+	return paths
+end
 local function clangd_attached(bufnr)
 	for _, client in ipairs(lsp.get_clients({ bufnr = bufnr })) do
 		if client.name == "clangd" then
@@ -30,10 +47,8 @@ local function switch_source_header()
 	if file == "" then
 		return
 	end
-	local stem = vim.fn.fnamemodify(file, ":r")
-	for _, ext in ipairs(switch_targets[vim.fn.fnamemodify(file, ":e")] or {}) do
-		local path = stem .. "." .. ext
-		if vim.uv.fs_stat(path) then
+	for _, path in ipairs(sibling_paths(file)) do
+		if path ~= file and vim.uv.fs_stat(path) then
 			vim.cmd.edit({ args = { path } })
 			return
 		end
@@ -48,7 +63,7 @@ local function show_hover_doc()
 end
 local function attach_keymaps(bufnr, client)
 	local function map(keys, rhs, desc)
-		vim.keymap.set("n", keys, rhs, { buffer = bufnr, desc = desc })
+		vim.keymap.set("n", keys, rhs, { buf = bufnr, desc = desc })
 	end
 	-- Navigation
 	map("gd", lsp.buf.definition, "Go to definition")
@@ -69,17 +84,17 @@ local function attach_keymaps(bufnr, client)
 	-- Refactoring
 	vim.keymap.set("n", "<leader>rn", function()
 		return ":IncRename " .. vim.fn.expand("<cword>")
-	end, { buffer = bufnr, desc = "Rename Symbol", expr = true })
+	end, { buf = bufnr, desc = "Rename symbol", expr = true })
 	map("<leader>ca", lsp.buf.code_action, "Code action")
 	map("<leader>cl", function()
 		pcall(lsp.codelens.run)
 	end, "CodeLens action")
 	-- Code outline and header switching. Only pair-aware buffers get the header
 	-- key; every other language has no source/header counterpart.
-	map("<leader>co", "<cmd>AerialToggle!<CR>", "Code Outline")
+	map("<leader>co", "<cmd>AerialToggle!<CR>", "Code outline")
 	local extension = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":e")
 	if switch_targets[extension] or (client and client.name == "clangd") then
-		map("<leader>ch", switch_source_header, "Switch Source/Header")
+		map("<leader>ch", switch_source_header, "Switch source/header")
 	end
 end
 vim.api.nvim_create_autocmd("LspAttach", {
