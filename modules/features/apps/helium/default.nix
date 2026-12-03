@@ -1,7 +1,7 @@
 # Helium browser.
 # Helium is Chromium based. This module mirrors the Firefox setup where it can:
-# performance flags, privacy policies, force installed extensions, a generated
-# theme, a local startpage, and Vimium key mappings (see vimiumrc).
+# performance flags, privacy policies, extensions from a locked list, a
+# generated theme, a local startpage, and Vimium key mappings (see vimiumrc).
 { inputs, ... }:
 {
   flake.nixosModules.shared =
@@ -14,28 +14,29 @@
     let
       cfg = config.features.helium;
 
-      # NVIDIA needs a different VA-API path. The AMD host keeps the Mesa
-      # defaults, so every NVIDIA-only flag and the wrapper are gated here.
-      isNvidia = config.features.nvidia.enable;
-
       inherit (config.theme.colours)
         bg
         bgRaised
-        bgSubtle
-        border
         fg
         fgMid
         fgDim
         accent
-        teal
-        purple
-        red
-        orange
         ;
 
-      # Startpage location. The page files are live links, and colours.css is
-      # written by Hjem into the same directory.
-      startpageDir = "${config.users.users.${config.username}.home}/.config/helium/startpage";
+      home = config.users.users.${config.username}.home;
+
+      # NVIDIA needs a different VA-API path. The AMD host keeps the Mesa
+      # defaults, so every NVIDIA-only flag and the wrapper are gated here.
+      isNvidia = config.features.nvidia.enable;
+
+      # Chromium derives an unpacked extension's ID from its path, so every
+      # --load-extension target sits at a fixed name under this directory. The
+      # ID, and the settings stored against it, then survive a rebuild.
+      extensionDir = "${home}/.config/helium/extensions";
+
+      # The page files are live links, and colours.css is written by Hjem into
+      # the same directory. The page itself is shared with Firefox.
+      startpageDir = "${home}/.config/helium/startpage";
       startpageUrl = "file://${startpageDir}/index.html";
 
       # Chromium has no userChrome.css. A theme extension applies the palette
@@ -54,7 +55,8 @@
 
       bgRgb = hexToRgb bg;
 
-      # Used only to choose a light or dark color_scheme.
+      # The palette has light and dark schemes, so the polarity is measured
+      # rather than assumed.
       isDarkTheme =
         (
           0.299 * (builtins.elemAt bgRgb 0)
@@ -62,38 +64,43 @@
           + 0.114 * (builtins.elemAt bgRgb 2)
         ) < 128;
 
-      themeColors = {
-        frame = bgRgb;
-        frame_inactive = bgRgb;
-        frame_incognito = bgRgb;
-        frame_incognito_inactive = bgRgb;
-        toolbar = bgRgb;
-        tab_text = hexToRgb fg;
-        tab_background_text = hexToRgb fgMid;
-        tab_background_text_inactive = hexToRgb fgDim;
-        bookmark_text = hexToRgb fg;
-        toolbar_text = hexToRgb fg;
-        toolbar_button_icon = hexToRgb fg;
-        omnibox_background = hexToRgb bgRaised;
-        omnibox_text = hexToRgb fg;
-        ntp_background = hexToRgb bg;
-        ntp_text = hexToRgb fg;
-        ntp_link = hexToRgb accent;
+      # Hjem writes this to a fixed path, so a palette change does not give the
+      # theme extension a new identity.
+      themeManifest = builtins.toJSON {
+        manifest_version = 3;
+        name = "NixConfig ${config.theme.active}";
+        version = "1.0";
+        theme = {
+          colors = {
+            frame = bgRgb;
+            frame_inactive = bgRgb;
+            frame_incognito = bgRgb;
+            frame_incognito_inactive = bgRgb;
+            toolbar = bgRgb;
+            tab_text = hexToRgb fg;
+            tab_background_text = hexToRgb fgMid;
+            tab_background_text_inactive = hexToRgb fgDim;
+            bookmark_text = hexToRgb fg;
+            toolbar_text = hexToRgb fg;
+            toolbar_button_icon = hexToRgb fg;
+            omnibox_background = hexToRgb bgRaised;
+            omnibox_text = hexToRgb fg;
+            ntp_background = hexToRgb bg;
+            ntp_text = hexToRgb fg;
+            ntp_link = hexToRgb accent;
+          };
+          properties.color_scheme = if isDarkTheme then "dark" else "light";
+        };
       };
 
-      themeExtension = pkgs.writeTextDir "manifest.json" (
-        builtins.toJSON {
-          manifest_version = 3;
-          name = "NixConfig ${config.theme.active}";
-          version = "1.0";
-          theme = {
-            colors = themeColors;
-            properties.color_scheme = if isDarkTheme then "dark" else "light";
-          };
-        }
-      );
+      # Chromium keeps the last value of a repeated switch, so a user flag can
+      # replace --enable-features outright. Add features to the lists below
+      # instead of passing a second switch.
+      featureFlags = enabled: disabled: [
+        "--enable-features=${lib.concatStringsSep "," enabled}"
+        "--disable-features=${lib.concatStringsSep "," disabled}"
+      ];
 
-      # Chromium expects one comma separated feature flag.
       enabledFeatures = [
         "TouchpadOverscrollHistoryNavigation"
         # VA-API video decode and encode.
@@ -116,34 +123,31 @@
         "AutofillServerCommunication"
       ];
 
-      # Flags that match the Firefox settings above. The upstream wrapper adds
-      # --ozone-platform-hint=auto, so it is not repeated here.
+      # The upstream wrapper already adds --ozone-platform-hint=auto when a
+      # Wayland session is detected, so it is not repeated here.
       commonFlags = [
         # Disable cosmetic animations.
         "--force-prefers-reduced-motion"
 
-        # Less network prefetching.
+        # Less network work at startup.
         "--dns-prefetch-disable"
         "--disable-preconnect"
         "--no-pings"
         "--no-default-browser-check"
+        "--no-first-run"
 
         # Keep the disk cache small.
         "--disk-cache-size=52428800"
       ];
 
-      defaultFlags = [
-        # Wayland.
-        "--enable-features=${lib.concatStringsSep "," enabledFeatures}"
-        "--disable-features=${lib.concatStringsSep "," disabledFeatures}"
-
-        # GPU acceleration.
+      gpuFlags = [
         "--ignore-gpu-blocklist"
         "--enable-gpu-rasterization"
         "--enable-zero-copy"
         "--enable-accelerated-video-decode"
-      ]
-      ++ commonFlags;
+      ];
+
+      defaultFlags = featureFlags enabledFeatures disabledFeatures ++ gpuFlags ++ commonFlags;
 
       # NVIDIA path. Keep it out of the default launcher so external link
       # opens keep the Mesa flags that already hand off cleanly.
@@ -157,146 +161,69 @@
         "AcceleratedVideoDecodeLinuxZeroCopyGL"
       ];
 
-      nvidiaDefaultFlags = [
-        "--enable-features=${lib.concatStringsSep "," nvidiaEnabledFeatures}"
-        "--disable-features=${lib.concatStringsSep "," nvidiaDisabledFeatures}"
+      nvidiaFlags =
+        gpuFlags
+        ++ featureFlags nvidiaEnabledFeatures nvidiaDisabledFeatures
+        ++ [
+          # ANGLE's GL backend is required for the NVIDIA VA-API path.
+          "--ozone-platform=wayland"
+          "--use-gl=angle"
+          "--use-angle=gl"
+          # Must come after the --enable-zero-copy above.
+          "--disable-zero-copy"
+        ]
+        ++ commonFlags;
 
-        # ANGLE's GL backend is required for the NVIDIA VA-API path.
-        "--ignore-gpu-blocklist"
-        "--enable-gpu-rasterization"
-        "--enable-accelerated-video-decode"
-        "--ozone-platform=wayland"
-        "--use-gl=angle"
-        "--use-angle=gl"
-        "--disable-zero-copy"
-      ]
-      ++ commonFlags;
+      # Chrome Web Store downloads are addressed by extension ID. prodversion
+      # matters: the store serves nothing to a client it thinks is too old and
+      # answers with an empty 204, and Helium's own updater omits the field,
+      # which is why nothing force installed through ExtensionSettings ever
+      # arrives. Each CRX is a flake input, so `nix flake update` moves it and
+      # no hash is written down here.
+      #
+      # Every input named helium-ext-<slug> is one extension, so adding an
+      # extension is a single input in flake.nix and nothing else. The browser
+      # flake is called `helium` and does not match the prefix.
+      extensionCrx = lib.mapAttrs' (
+        name: crx: lib.nameValuePair (lib.removePrefix "helium-ext-" name) crx
+      ) (lib.filterAttrs (name: _: lib.hasPrefix "helium-ext-" name) inputs);
 
-      # Helium only accepts a local new tab page through --custom-ntp.
-      startpageFlags = lib.optionals cfg.enableCustomStartpage [
-        "--custom-ntp=${cfg.newTabPage}"
-      ];
+      crxFor =
+        slug:
+        extensionCrx.${slug}
+          or (throw "features.helium.extensions.packages: no extension named '${slug}' (add a helium-ext-${slug} input to flake.nix)");
 
-      # Chromium keeps only the last --load-extension, so every unpacked
-      # extension shares one comma separated value.
-      unpackedExtensions =
-        lib.optional cfg.enableTheming themeExtension ++ lib.optional cfg.vimium.enable vimiumExtension;
-
-      extensionFlags = lib.optionals (unpackedExtensions != [ ]) [
-        "--load-extension=${lib.concatStringsSep "," unpackedExtensions}"
-      ];
-
-      userFlags = cfg.flags ++ cfg.extraFlags;
-
-      effectiveFlags = defaultFlags ++ startpageFlags ++ extensionFlags ++ userFlags;
-
-      # The upstream module builds this same wrapper from cfg.package and the
-      # flags above, so this is the binary already installed as helium.
-      heliumWithFlags = cfg.package.override { flags = effectiveFlags; };
-
-      # Reuse that binary instead of overriding the package again. A package
-      # override would copy the full 1.7 GB browser a second time just to
-      # change the wrapper flags. Chromium keeps the last value of a repeated
-      # switch, so the extra flags below override the baked defaults.
-      heliumNvidiaLauncher = pkgs.writeShellScriptBin "helium-nvidia" ''
-        export LIBVA_DRIVER_NAME="''${LIBVA_DRIVER_NAME:-nvidia}"
-        export NVD_BACKEND="''${NVD_BACKEND:-direct}"
-        exec ${lib.getExe heliumWithFlags} ${lib.escapeShellArgs nvidiaDefaultFlags} "$@"
-      '';
-
-      # Startpage colours. The chrome uses the theme extension above.
-      coloursCss = ''
-        :root {
-          --fx-bg: #${bg};
-          --fx-bg-raised: #${bgRaised};
-          --fx-bg-subtle: #${bgSubtle};
-          --fx-border: #${border};
-          --fx-fg: #${fg};
-          --fx-fg-mid: #${fgMid};
-          --fx-fg-dim: #${fgDim};
-          --fx-accent: #${accent};
-          --fx-teal: #${teal};
-          --fx-purple: #${purple};
-          --fx-red: #${red};
-          --fx-orange: #${orange};
-
-          /* Shared geometry & motion — consumed by the startpage */
-          --fx-space-xs: 2px;
-          --fx-space-sm: 4px;
-          --fx-space-md: 8px;
-          --fx-space-lg: 12px;
-          --fx-radius-sm: 8px;
-          --fx-radius: 12px;
-          --fx-radius-lg: 28px;
-          --fx-highlight-border-width: 2px;
-          --fx-ease: cubic-bezier(0.4, 0, 0.2, 1);
-          --fx-transition-fast: 0.12s var(--fx-ease);
-          --fx-transition: 0.2s var(--fx-ease);
-        }
-      '';
-
-      # Extensions from the Chrome Web Store. Helium checks that store for
-      # updates to force installed extensions.
-      cwsUpdateUrl = "https://clients2.google.com/service/update2/crx";
-      extensionCatalogue = {
-        "ublock-origin" = {
-          id = "cjpalhdlnbpafiamejdnhcphjbkeiagm";
-          updateUrl = cwsUpdateUrl;
-        };
-        "bitwarden" = {
-          id = "nngceckbapebfimnlniiiahkandclblb";
-          updateUrl = cwsUpdateUrl;
-        };
-        "darkreader" = {
-          id = "eimadpbcbfnmbkopoojfekhnkhdbieeh";
-          updateUrl = cwsUpdateUrl;
-        };
-        "dark-reader" = {
-          id = "eimadpbcbfnmbkopoojfekhnkhdbieeh";
-          updateUrl = cwsUpdateUrl;
-        };
-        "sponsorblock" = {
-          id = "mnjggcdmjocbbbhaepdhchncahnbgone";
-          updateUrl = cwsUpdateUrl;
-        };
-      };
-
-      resolveExtension =
-        name:
-        extensionCatalogue.${name} or {
-          id = name;
-          updateUrl = cwsUpdateUrl;
-        };
-
-      autoExtensionSettings = lib.listToAttrs (
-        map (
-          name:
-          let
-            ext = resolveExtension name;
-          in
+      # A CRX3 file is the "Cr24" magic, a version, a 4 byte header length,
+      # then the zip payload.
+      unpackCrx =
+        name: crx:
+        pkgs.runCommandLocal "helium-extension-${name}"
           {
-            name = ext.id;
-            value = {
-              installation_mode = "force_installed";
-              update_url = ext.updateUrl;
-            };
+            nativeBuildInputs = [
+              pkgs.unzip
+              pkgs.jq
+            ];
           }
-        ) cfg.extensions.packages
+          ''
+            if [ ! -s ${crx} ]; then
+              echo "features.helium: the ${name} CRX is empty; the store answered 204," >&2
+              echo "so raise prodversion in the input URL in flake.nix" >&2
+              exit 1
+            fi
+
+            offset=$((12 + $(od -An -tu4 -j8 -N4 ${crx})))
+            tail -c +$((offset + 1)) ${crx} > payload.zip
+            unzip -q payload.zip -d $out
+            rm -rf $out/_metadata
+
+            # An unpacked copy must not keep pointing at the store update URL.
+            jq 'del(.update_url)' $out/manifest.json > manifest.json
+            mv manifest.json $out/manifest.json
+          '';
+
+      extensionPackages = lib.optionalAttrs cfg.extensions.enable (
+        lib.genAttrs cfg.extensions.packages (slug: unpackCrx slug (crxFor slug))
       );
-
-      extensionPolicies = lib.optionalAttrs cfg.extensions.enable {
-        ExtensionSettings = lib.recursiveUpdate autoExtensionSettings cfg.extensions.extraExtensionSettings;
-      };
-
-      # Helium's build leaves prodversion out of extension update requests, so
-      # the Chrome Web Store answers "noupdate" and nothing force installed by
-      # the ExtensionSettings policy ever downloads. Vimium is therefore taken
-      # from the store at build time and loaded as an unpacked extension, which
-      # also lets the mappings below be baked in as its defaults.
-      vimiumCrx = pkgs.fetchurl {
-        url = "https://clients2.googleusercontent.com/crx/blobs/ARGaeZJJ6DTUe1QgHl6AOB0PprpqTC6ittNkddGyyOLJDYrURlN0jY0oEQHcxTZB2VkR4GT30P6qw0uirl57NO0bKPyFf2lOXjUCEIJN5LqNdUnjrCJXwRrCZ6WYTS_krUsAxlKa5RZ4uUSsuuNE-5GuWM5H4XdNpJAT/DBEPGEGEOGBAIBHGNHHNDOJPEPIIHCMEB_2_4_2_0.crx";
-        hash = "sha256-MZjCaqcZvkYt6lhQUPvtm4uAYo1X6oihE7q/UzTFUXw=";
-      };
 
       vimiumSettings = {
         keyMappings = builtins.readFile ./vimiumrc;
@@ -309,33 +236,77 @@
         newTabDestination = "browserNewTabPage";
       };
 
-      vimiumExtension =
-        pkgs.runCommand "vimium"
-          {
-            nativeBuildInputs = [
-              pkgs.unzip
-              pkgs.jq
-            ];
-          }
-          ''
-            # A CRX3 file is the "Cr24" magic, a version, a 4 byte header length,
-            # then the zip payload.
-            header=$((12 + $(od -An -tu4 -j8 -N4 ${vimiumCrx})))
-            tail -c +$((header + 1)) ${vimiumCrx} > vimium.zip
-            unzip -q vimium.zip -d $out
-            rm -rf $out/_metadata
+      vimiumExtension = pkgs.runCommandLocal "vimium" { } ''
+        cp -r ${unpackCrx "vimium" inputs.helium-vimium} $out
+        chmod -R u+w $out
 
-            # An unpacked copy must not keep pointing at the store update URL.
-            jq 'del(.update_url)' $out/manifest.json > manifest.json
-            mv manifest.json $out/manifest.json
+        # Replace Vimium's defaults, so the mappings apply without a settings
+        # restore. Anything changed in vimium://options is stored separately
+        # and still takes precedence.
+        cat >> $out/lib/settings.js <<'EOF'
+        Object.assign(defaultOptions, ${builtins.toJSON vimiumSettings});
+        EOF
+      '';
 
-            # Replace Vimium's defaults, so the mappings apply without a
-            # settings restore. Anything changed in vimium://options is stored
-            # separately and still takes precedence.
-            cat >> $out/lib/settings.js <<'EOF'
-            Object.assign(defaultOptions, ${builtins.toJSON vimiumSettings});
-            EOF
-          '';
+      # Every entry is a fixed path under extensionDir, so neither the flag
+      # list nor the extension IDs change when an extension is updated.
+      loadedExtensions =
+        lib.optional cfg.enableTheming "${extensionDir}/theme"
+        ++ lib.mapAttrsToList (slug: _: "${extensionDir}/${slug}") extensionPackages
+        ++ lib.optional cfg.vimium.enable "${extensionDir}/vimium";
+
+      # Chromium keeps only the last --load-extension, so every unpacked
+      # extension shares one comma separated value.
+      extensionFlags = lib.optionals (loadedExtensions != [ ]) [
+        "--load-extension=${lib.concatStringsSep "," loadedExtensions}"
+      ];
+
+      # Helium only accepts a local new tab page through --custom-ntp.
+      startpageFlags = lib.optionals cfg.enableCustomStartpage [
+        "--custom-ntp=${cfg.newTabPage}"
+      ];
+
+      effectiveFlags = defaultFlags ++ startpageFlags ++ extensionFlags ++ cfg.flags;
+
+      # One shared browser build behind a tiny launcher. Overriding the package
+      # with its flags re-runs the deb unpack and copies the whole 1.7 GB
+      # browser into a fresh store path for every flag change; wrapping the
+      # shared build costs a few kilobytes instead.
+      heliumLauncher = pkgs.symlinkJoin {
+        name = "helium-${cfg.package.version}";
+        paths = [ cfg.package ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          # lndir links every file, so the desktop entry needs a writable copy
+          # before its Exec lines can point at this launcher. Without this the
+          # menu entry would start the browser without any of the flags.
+          rm "$out/share/applications/helium.desktop"
+          cp ${cfg.package}/share/applications/helium.desktop "$out/share/applications/helium.desktop"
+          chmod u+w "$out/share/applications/helium.desktop"
+          substituteInPlace "$out/share/applications/helium.desktop" \
+            --replace-fail ${lib.escapeShellArg "${cfg.package}/bin/helium"} "$out/bin/helium"
+
+          wrapProgram "$out/bin/helium" \
+            --add-flags ${lib.escapeShellArg (lib.concatStringsSep " " effectiveFlags)}
+        '';
+      };
+
+      heliumNvidiaLauncher = pkgs.writeShellScriptBin "helium-nvidia" ''
+        export LIBVA_DRIVER_NAME="''${LIBVA_DRIVER_NAME:-nvidia}"
+        export NVD_BACKEND="''${NVD_BACKEND:-direct}"
+        exec "${heliumLauncher}/bin/helium" ${lib.escapeShellArgs nvidiaFlags} "$@"
+      '';
+
+      # Startpage colours. The shared block keeps the page in step with the
+      # browser chrome, which uses the theme manifest above.
+      coloursCss = ''
+        ${config.theme.cssVariables}
+        /* Chromium paints form controls and overlay scrollbars from this, not
+           from the palette. */
+        :root {
+          color-scheme: ${if isDarkTheme then "dark" else "light"};
+        }
+      '';
 
       # Enterprise policies. Unknown keys are ignored by Chromium. The home
       # button uses the same page as --custom-ntp.
@@ -354,7 +325,6 @@
         DefaultSearchProviderName = "DuckDuckGo";
         DefaultSearchProviderKeyword = "ddg";
         DefaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
-        DefaultSearchProviderSuggestURL = "https://duckduckgo.com/ac/?q={searchTerms}&type=list";
         DefaultSearchProviderIconURL = "https://duckduckgo.com/favicon.ico";
         DefaultSearchProviderEncodings = [ "UTF-8" ];
         SearchSuggestEnabled = false;
@@ -374,6 +344,12 @@
         SafeBrowsingProtectionLevel = 1;
         HideWebStoreIcon = true;
 
+        # Memory and background work. Memory Saver discards idle tabs and
+        # reloads them on return, which is the largest saving with a restored
+        # session. Cast is disabled as a feature above, so drop it here too.
+        HighEfficiencyModeEnabled = true;
+        EnableMediaRouter = false;
+
         # Network and privacy.
         NetworkPredictionOptions = 2; # Never prefetch.
         DnsOverHttpsMode = "off";
@@ -391,18 +367,21 @@
         AutofillAddressEnabled = false;
         AutofillCreditCardEnabled = false;
 
-        # Deny permissions by default.
-        DefaultNotificationsSetting = 2; # Block.
-        DefaultGeolocationSetting = 2;
-        DefaultSensorsSetting = 2;
-        DefaultSerialGuardSetting = 2;
-        DefaultWebBluetoothGuardSetting = 2;
-        DefaultWebUsbGuardSetting = 2;
-        DefaultClipboardSetting = 2;
-        DefaultFileSystemReadGuardSetting = 2;
-        DefaultFileSystemWriteGuardSetting = 2;
-        DefaultLocalFontsSetting = 2;
-        DefaultWindowManagementSetting = 2;
+        # Ask by default. Blocking (2) refuses the request without a prompt,
+        # which breaks sites that save files through the File System Access
+        # API: the write is denied and the download never starts. Firefox has
+        # no such API, falls back to a plain download, and works.
+        DefaultNotificationsSetting = 1;
+        DefaultGeolocationSetting = 1;
+        DefaultSensorsSetting = 1;
+        DefaultSerialGuardSetting = 1;
+        DefaultWebBluetoothGuardSetting = 1;
+        DefaultWebUsbGuardSetting = 1;
+        DefaultClipboardSetting = 1;
+        DefaultFileSystemReadGuardSetting = 1;
+        DefaultFileSystemWriteGuardSetting = 1;
+        DefaultLocalFontsSetting = 1;
+        DefaultWindowManagementSetting = 1;
         AutoplayAllowed = false;
 
         # Security.
@@ -411,15 +390,64 @@
         DeveloperToolsAvailability = 0; # Allow DevTools.
       };
 
-      effectivePolicies = lib.recursiveUpdate (lib.recursiveUpdate defaultPolicies (
-        extensionPolicies // startupPolicies
-      )) (lib.recursiveUpdate cfg.policies cfg.extraPolicies);
-    in
-    {
-      imports = [
-        inputs.helium.nixosModules.default
+      effectivePolicies = lib.foldl' lib.recursiveUpdate { } [
+        defaultPolicies
+        startupPolicies
+        cfg.policies
       ];
 
+      policiesJson = builtins.toJSON effectivePolicies;
+
+      # Files Hjem materialises in the home directory.
+      managedFiles =
+        lib.optionalAttrs cfg.enableTheming {
+          ".config/helium/extensions/theme/manifest.json".text = themeManifest;
+        }
+        // lib.optionalAttrs cfg.enableCustomStartpage {
+          ".config/helium/startpage/colours.css".text = coloursCss;
+        };
+
+      # Chromium resolves symlinks before it derives an unpacked extension's
+      # ID, so a symlink to the store path would give the extension a new ID,
+      # and lose its stored settings, on every update. liveLinks gives each one
+      # a real directory of links into the store, so the path, and the ID,
+      # stays put while the contents move.
+      extensionTrees =
+        extensionPackages // lib.optionalAttrs cfg.vimium.enable { vimium = vimiumExtension; };
+
+      extensionLinks = lib.mapAttrs' (
+        name: source:
+        lib.nameValuePair "helium-extension-${name}" {
+          source = "${source}";
+          target = ".config/helium/extensions/${name}";
+          contents = true;
+        }
+      ) extensionTrees;
+
+      # Dropping a slug or an input leaves its directory behind, so remove
+      # anything in there that is no longer managed. Only directories holding a
+      # manifest are touched, and this runs before liveLinks recreates the rest.
+      pruneScript = ''
+        dir=${lib.escapeShellArg extensionDir}
+        if [ -d "$dir" ]; then
+          for entry in "$dir"/*; do
+            [ -d "$entry" ] || continue
+            [ -e "$entry/manifest.json" ] || continue
+            name=$(basename "$entry")
+            case " ${
+              lib.concatStringsSep " " (lib.attrNames extensionTrees ++ lib.optional cfg.enableTheming "theme")
+            } " in
+              *" $name "*) ;;
+              *)
+                echo "helium: removing stale extension $entry" >&2
+                rm -rf "$entry"
+                ;;
+            esac
+          done
+        fi
+      '';
+    in
+    {
       options.features.helium = {
         enable = lib.mkEnableOption "Helium Browser";
 
@@ -440,10 +468,11 @@
           type = lib.types.bool;
           default = true;
           description = ''
-            Generate a Chromium theme extension from the active palette and load
-            it with --load-extension. Theme-extension colours are applied
+            Generate a Chromium theme extension from the active palette and
+            load it with --load-extension. Theme-extension colours are applied
             literally, unlike the BrowserThemeColor policy, which runs the seed
-            through Material You.
+            through Material You. The manifest is written to
+            ~/.config/helium/extensions/theme so the extension keeps one ID.
           '';
         };
 
@@ -454,7 +483,7 @@
             Materialise the local themed startpage under
             ~/.config/helium/startpage and point the new-tab page (and home
             button) at it. The page files are live symlinks into the checkout
-            while colours.css is generated from config.theme.colours.
+            while colours.css is generated from config.theme.cssVariables.
           '';
         };
 
@@ -488,17 +517,11 @@
             "--ozone-platform-hint=auto"
             "--enable-features=TouchpadOverscrollHistoryNavigation"
           ];
-          description = "Additional command-line flags inserted before extraFlags.";
-        };
-
-        extraFlags = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
-          example = [
-            "--ozone-platform-hint=auto"
-            "--enable-features=TouchpadOverscrollHistoryNavigation"
-          ];
-          description = "Additional command-line flags to pass to the Helium wrapper.";
+          description = ''
+            Extra flags passed to the Helium launcher after the built-in ones.
+            Chromium keeps the last value of a repeated switch, so a
+            --enable-features entry here replaces the defaults.
+          '';
         };
 
         policies = lib.mkOption {
@@ -517,67 +540,57 @@
           '';
         };
 
-        extraPolicies = lib.mkOption {
-          type = lib.types.attrs;
-          default = { };
-          description = "Additional Chrome Enterprise policies deep-merged over policies.";
-        };
-
         extensions = {
           enable = lib.mkOption {
             type = lib.types.bool;
             default = true;
-            description = "Force-install the configured Chrome Web Store extensions.";
+            description = ''
+              Unpack and load the declared Chrome Web Store extensions. Force
+              installing them through the ExtensionSettings policy does not
+              work with Helium's updater. `nix flake update` refreshes them.
+            '';
           };
 
           packages = lib.mkOption {
             type = lib.types.listOf lib.types.str;
-            default = [
-              "ublock-origin"
-              "bitwarden"
-              "darkreader"
-              "sponsorblock"
-            ];
+            default = builtins.attrNames extensionCrx;
+            defaultText = lib.literalMD "every `helium-ext-*` input in `flake.nix`";
             description = ''
-              Extension slugs or raw Chrome Web Store IDs to force-install.
-              Known slugs: ublock-origin, bitwarden, darkreader, sponsorblock.
+              Slugs to load. The default is every extension declared in
+              flake.nix as a helium-ext-<slug> CRX input, so adding one there is
+              enough; set this explicitly to leave one out. uBlock Origin is
+              among them: the store delisted it, so its input points at the
+              official GitHub release instead.
             '';
-          };
-
-          extraExtensionSettings = lib.mkOption {
-            type = lib.types.attrs;
-            default = { };
-            description = "Additional raw ExtensionSettings merged over the generated force-install entries.";
           };
         };
       };
 
       config = lib.mkMerge [
         (lib.mkIf cfg.enable {
-          programs.helium = {
-            enable = true;
-            inherit (cfg) package;
-            flags = effectiveFlags;
-            policies = effectivePolicies;
-          };
+          environment.systemPackages = [ heliumLauncher ] ++ lib.optional isNvidia heliumNvidiaLauncher;
 
-          # The NVIDIA VA-API driver needs NVD_BACKEND. Keep the flags in one
-          # place and let this wrapper only add the environment.
-          environment.systemPackages = lib.optionals isNvidia [ heliumNvidiaLauncher ];
+          environment.etc = {
+            "chromium/policies/managed/helium-nixos.json".text = policiesJson;
+            "helium/policies/managed/helium-nixos.json".text = policiesJson;
+          };
 
           features.default-apps.browser = lib.mkIf cfg.defaultBrowser (lib.mkDefault "helium");
-        })
 
-        # Themed startpage. The page files are live links, and colours.css is
-        # written by Hjem in the same directory.
-        (lib.mkIf (cfg.enable && cfg.enableCustomStartpage) {
           hjem.users."${config.username}" = {
             enable = true;
-            files.".config/helium/startpage/colours.css".text = coloursCss;
+            files = managedFiles;
           };
 
+          nixos.liveLinks = extensionLinks;
+
+          system.activationScripts.helium-extensions-prune.text = pruneScript;
+        })
+
+        # The page files are live links; colours.css is managed above.
+        (lib.mkIf (cfg.enable && cfg.enableCustomStartpage) {
           nixos.liveLinks."helium-startpage" = {
-            source = "${config.nixos.configRepo}/modules/features/apps/helium/startpage";
+            source = "${config.nixos.configRepo}/modules/features/apps/startpage";
             target = ".config/helium/startpage";
             contents = true;
           };

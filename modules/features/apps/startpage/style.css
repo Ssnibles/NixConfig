@@ -1,0 +1,60 @@
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Instrument Serif'), url('InstrumentSerif-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Instrument Serif Italic'), url('InstrumentSerif-Italic.ttf') format('truetype');
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--fx-bg);
+  color: var(--fx-fg);
+  font-family: 'Instrument Serif', Georgia, serif;
+  text-align: center;
+  user-select: none;
+}
+
+#clock {
+  font-size: 11rem;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2px;
+  line-height: 1;
+  text-shadow: 0 10px 40px rgb(0 0 0 / 40%);
+}
+
+#date {
+  margin-top: 1rem;
+  color: var(--fx-accent);
+  font-size: 2rem;
+  font-style: italic;
+  letter-spacing: 1px;
+  opacity: 0.9;
+}

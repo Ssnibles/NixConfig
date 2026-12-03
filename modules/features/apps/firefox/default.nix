@@ -9,50 +9,8 @@ _: {
     }:
     let
       cfg = config.features.firefox;
-      inherit (config.theme.colours)
-        bg
-        bgRaised
-        bgSubtle
-        border
-        fg
-        fgMid
-        fgDim
-        accent
-        teal
-        purple
-        red
-        orange
-        ;
 
-      coloursCss = ''
-        :root {
-          --fx-bg: #${bg};
-          --fx-bg-raised: #${bgRaised};
-          --fx-bg-subtle: #${bgSubtle};
-          --fx-border: #${border};
-          --fx-fg: #${fg};
-          --fx-fg-mid: #${fgMid};
-          --fx-fg-dim: #${fgDim};
-          --fx-accent: #${accent};
-          --fx-teal: #${teal};
-          --fx-purple: #${purple};
-          --fx-red: #${red};
-          --fx-orange: #${orange};
-
-          /* Shared geometry & motion — consumed by userChrome + userContent */
-          --fx-space-xs: 2px;
-          --fx-space-sm: 4px;
-          --fx-space-md: 8px;
-          --fx-space-lg: 12px;
-          --fx-radius-sm: 8px;
-          --fx-radius: 12px;
-          --fx-radius-lg: 28px;
-          --fx-highlight-border-width: 2px;
-          --fx-ease: cubic-bezier(0.4, 0, 0.2, 1);
-          --fx-transition-fast: 0.12s var(--fx-ease);
-          --fx-transition: 0.2s var(--fx-ease);
-        }
-      '';
+      coloursCss = config.theme.cssVariables;
 
       # Turn Nix values into JavaScript literals for user.js.
       toJsValue =
@@ -117,12 +75,30 @@ _: {
           }
         ) extensionAliases;
 
-      # Build the custom new tab extension.
+      # Build the custom new tab extension. The page itself is shared with
+      # Helium, which serves the same files as a plain file:// page.
       customNewTabXpi = pkgs.runCommand "custom-newtab.xpi" { buildInputs = [ pkgs.zip ]; } ''
                 mkdir -p tmp_ext
-                cp -r ${./startpage}/* tmp_ext/
+                cp -r ${../startpage}/* tmp_ext/
                 cd tmp_ext
                 chmod -R +w .
+                cat << 'EOF' > manifest.json
+        {
+          "manifest_version": 2,
+          "name": "Custom New Tab",
+          "version": "1.0.1",
+          "description": "Minimal custom new tab page with Instrument Serif typography and dark theme",
+          "browser_specific_settings": {
+            "gecko": {
+              "id": "custom-newtab@nixconfig.local"
+            }
+          },
+          "chrome_url_overrides": {
+            "newtab": "index.html"
+          },
+          "permissions": []
+        }
+        EOF
                 cat << 'EOF' > colours.css
         ${coloursCss}EOF
                 zip -r $out ./*
@@ -662,7 +638,7 @@ _: {
         nixos.liveLinks = lib.mkMerge [
           {
             "firefox-startpage" = {
-              source = "${config.nixos.configRepo}/modules/features/apps/firefox/startpage";
+              source = "${config.nixos.configRepo}/modules/features/apps/startpage";
               target = ".mozilla/firefox/${cfg.profileName}/startpage";
               contents = true;
             };

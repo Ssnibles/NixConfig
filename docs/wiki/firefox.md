@@ -11,10 +11,12 @@ This guide explains how Firefox Developer Edition UI customisation works in NixC
 | **`userChrome.css`** | **Firefox Native UI** | Toolbar, URL bar, sidebars, context menus, navbar buttons, window frame. |
 | **`userContent.css`** | **Web Content & Extensions** | Extension sidebars (e.g. Sidebery), `about:config`, `about:blank`, `about:newtab`. |
 | **`colours.css`** | **Theme System** | Dynamic CSS variables generated from your system colour palette (`--fx-bg`, `--fx-accent`, etc.). |
-| **`startpage/`** | **Offline New Tab Extension** | Local embedded offline startpage WebExtension loaded into Firefox. |
+| **`startpage/`** | **Offline New Tab Extension** | The shared new-tab page (`apps/startpage/`), built into a WebExtension for Firefox. |
 
 > [!NOTE]
 > `userChrome.css`, `userContent.css`, `tridactylrc`, and `startpage/` are linked into your Firefox profile directory (`~/.mozilla/firefox/dev-edition-default/`) via `nixos.liveLinks`. The startpage uses `contents = true` to symlink individual files into place while letting Hjem declaratively manage generated `colours.css` files, ensuring that live editing is supported without mutating tracked files in your Git workspace. Changes take effect immediately upon restarting Firefox or refreshing the startpage.
+>
+> The page itself lives in `modules/features/apps/startpage/` and is shared with Helium, which serves the same files from `~/.config/helium/startpage`. Firefox wraps it in an XPI with its own `manifest.json` and `colours.css` at build time.
 
 ---
 
@@ -54,29 +56,69 @@ Sidebery runs inside an extension frame (`moz-extension://`). Scope rules inside
 
 In addition to Firefox Developer Edition, NixConfig packages the Chromium-based **Helium Browser** via `modules/features/apps/helium/default.nix`. It deliberately mirrors the Firefox module's behaviour and theming wherever Chromium allows:
 
-- Packaged from `inputs.helium`.
-- Declarative Chrome Enterprise policies written to `/etc/chromium/policies/managed/helium-nixos.json`.
+- Packaged from `inputs.helium` behind a small launcher. Flags live on a wrapper around the shared build instead of a package override: overriding the package re-runs the deb unpack and copies the whole 1.7 GB browser into a fresh store path whenever a flag changes, while the launcher costs about a megabyte. The launcher also rewrites the `Exec=` lines in `helium.desktop`, because the packaged entry points at the unwrapped binary and would otherwise start the browser without any of the flags.
+- Declarative Chrome Enterprise policies written to `/etc/chromium/policies/managed/helium-nixos.json` and `/etc/helium/policies/managed/helium-nixos.json`.
 - Wayland ozone acceleration injected by the upstream wrapper (`NIXOS_OZONE_WL`), plus GPU/VA-API feature flags and overlay scrollbars.
 - **NVIDIA acceleration**: the `helium-nvidia` wrapper sets `LIBVA_DRIVER_NAME=nvidia` and `NVD_BACKEND=direct`, then launches Helium through ANGLE's GL backend (`--use-gl=angle --use-angle=gl`) with `AcceleratedVideoDecodeLinuxGL` and `VaapiOnNvidiaGPUs`, and without the zero-copy decoder. It only exists on hosts with `features.nvidia.enable`. The normal `helium` launcher, and every AMD host, keeps the Mesa defaults (`VaapiVideoDecoder`, zero-copy); the two paths are separate so external link opens still hand off to the existing browser session.
 - **Search**: default engine DuckDuckGo, search suggestions disabled.
-- **Privacy/security**: telemetry, studies, Safe Browsing remote checks, Privacy Sandbox, third-party cookies and background networking disabled; HTTPS-only forced; password manager/autofill off (Bitwarden).
-- **Startup**: restore last session, no default-browser prompt, permissions default-deny.
-- **Extensions**: `uBlock Origin`, `Bitwarden`, `Dark Reader` and `SponsorBlock` are requested through the `ExtensionSettings` policy, and `Vimium` is loaded unpacked (see below).
-- **Theming**: a Chromium theme extension is generated from the active palette and loaded with `--load-extension`, so chrome colours (`frame`, `toolbar`, `omnibox`, tab text) are applied literally and bypass Material You. `OverlayScrollbar` gives thin overlay scrollbars.
-- **Custom startpage**: a themed local startpage (shared with Firefox's palette via `--fx-*` variables) is materialised at `~/.config/helium/startpage` and used for the new-tab page (via the ungoogled `--custom-ntp` switch) and home button. The hand-written page files live in `modules/features/apps/helium/startpage/` and are symlinked into place for live editing; `colours.css` is generated from `config.theme.colours` by Hjem.
+- **Privacy/security**: telemetry, studies, Safe Browsing extended reporting, Privacy Sandbox, third-party cookies and background networking disabled; HTTPS-only forced; password manager/autofill off (Bitwarden).
+- **Startup**: restore last session, no default-browser prompt.
+- **Memory**: `HighEfficiencyModeEnabled` pins Memory Saver on, so idle background tabs are discarded and reloaded when you return to them. That is the largest saving with a restored session. `MediaRouter` is disabled as a feature and as a policy, which drops the Cast button and its network calls.
+- **Permissions**: every guard (`DefaultGeolocationSetting`, notifications, clipboard, serial, WebUSB, WebBluetooth, local fonts, window management, file system read/write) is set to **1 (ask)**, so the browser prompts instead of refusing silently. A policy value of 2 blocks the request without any UI, which is how a site's save or download can fail with nothing shown. Grant or refuse per site and the choice sticks in `chrome://settings/content`.
+- **Extensions**: `uBlock Origin`, `Bitwarden`, `Dark Reader`, `SponsorBlock` and `Vimium` are the CRX downloads themselves, declared as flake inputs and loaded unpacked (see below). Each lives in a real directory at a fixed path under `~/.config/helium/extensions/`, with its files linked in from the store. That matters because Chromium resolves symlinks before it derives an unpacked extension's ID: a symlink to the store would give the extension a new ID, and lose its stored settings, on every update.
+- **Theming**: a Chromium theme extension is generated from the active palette and loaded with `--load-extension`, so chrome colours (`frame`, `toolbar`, `omnibox`, tab text) are applied literally and bypass Material You. Its manifest is written to `~/.config/helium/extensions/theme/manifest.json` for the same stable-ID reason, so a palette change does not leave a stale extension behind. `OverlayScrollbar` gives thin overlay scrollbars.
+- **Custom startpage**: a themed local startpage (shared with Firefox's palette via `--fx-*` variables) is materialised at `~/.config/helium/startpage` and used for the new-tab page (via the ungoogled `--custom-ntp` switch) and home button. The page files live once, in `modules/features/apps/startpage/`, and are symlinked into place for live editing; `colours.css` is generated from `config.theme.cssVariables` by Hjem, plus a `color-scheme` that matches the palette so overlay scrollbars and form controls are not painted for the wrong polarity.
 - **Keyboard navigation**: `Vimium` is fetched from the Chrome Web Store at build time, patched so the mappings in `modules/features/apps/helium/vimiumrc` are its defaults, and loaded with `--load-extension`. The mappings mirror `tridactylrc` except that `d`/`u` close and restore tabs, so half-page scrolling moves to `<c-d>`/`<c-u>`. DuckDuckGo is the default search and new tabs are left to the browser, so they still land on the custom startpage. Editing `vimiumrc` takes effect after a rebuild.
 - Integrated into `modules/features/desktop-env/default-apps.nix` as a selectable default browser.
 
 > [!NOTE]
-> Chromium has no `userChrome.css`/`userContent.css` equivalent, so arbitrary CSS on the browser *chrome* is impossible. The palette is applied through a generated theme extension loaded with `--load-extension` (theme-extension colours are applied literally, unlike the `BrowserThemeColor` policy which runs the seed through Material You) and through the custom startpage. Helium reads local (including `file://`) new-tab URLs only through the ungoogled `--custom-ntp` switch — the `NewTabPageLocation` policy silently ignores them.
+> Downloads that work in Firefox can fail in Helium when a site uses the File System Access API (`showSaveFilePicker`, `showDirectoryPicker`). The API is Chromium-only, so Helium takes that path while Firefox falls back to a plain download. Guard values of `2` deny the call with no prompt and the download never starts, which is why the guards are `1` (ask). Safe Browsing is a second Chromium-only trap: it has no local-only mode, so `SafeBrowsingProtectionLevel = 1` still checks downloads, unlike Firefox's `browser.safebrowsing.downloads.remote.enabled = false`.
+
+> [!NOTE]
+> Chromium has no `userChrome.css`/`userContent.css` equivalent, so arbitrary CSS on the browser *chrome* is impossible. The palette is applied through a generated theme extension loaded with `--load-extension` (theme-extension colours are applied literally, unlike the `BrowserThemeColor` policy which runs the seed through Material You) and through the custom startpage. Helium reads local (including `file://`) new-tab URLs only through the ungoogled `--custom-ntp` switch, and the `NewTabPageLocation` policy silently ignores them.
 
 ---
 
 ## Extensions in Helium
 
-Helium is built from ungoogled Chromium, and its extension updater leaves `prodversion` out of the request to `clients2.google.com/service/update2/crx`. The Web Store answers `noupdate` for such a request, so **an extension force installed through the `ExtensionSettings` policy never downloads**, whatever its ID. That affects `uBlock Origin`, `Bitwarden`, `Dark Reader` and `SponsorBlock` as much as any other entry, and their store IDs stay listed in `features.helium.extensions.packages` only as an intent, not as an install. To check, look in `~/.config/net.imput.helium/Default/Extensions`; nothing from the store will be there, and Helium's own bundled uBlock Origin is a separate component extension.
+Helium is built from ungoogled Chromium, and its extension updater leaves `prodversion` out of the request to `clients2.google.com/service/update2/crx`. The Web Store answers `noupdate` for such a request, so **an extension force installed through the `ExtensionSettings` policy never downloads**, whatever its ID. The module no longer writes that policy. Instead each extension is declared in `flake.nix` as a `file` input pointing at the CRX for its store id, and the module unpacks it, drops `update_url` (an unpacked copy that still points at the store would be disabled as soon as it checks in) and loads it with `--load-extension`, which Chromium treats like a policy install.
 
-Vimium works around this. `features.helium.vimium.enable` fetches the signed CRX from the store at build time, unpacks it, drops `update_url`, and appends an `Object.assign(defaultOptions, ...)` call to `lib/settings.js` so the mappings in `vimiumrc` are the extension's defaults. The result is loaded with `--load-extension`, which Chromium treats like a policy install.
+That means there is nothing extra to remember: `nix flake update` refreshes the extensions along with every other input, and `flake.lock` is the only place a hash is written down. To move just the extensions, `nix flake update helium-ext-bitwarden helium-ext-darkreader helium-ext-sponsorblock helium-ext-ublock-origin helium-vimium`.
+
+To add one, copy an existing `helium-ext-<slug>` input, change the id inside the URL, and rebuild: the module discovers every input with that prefix, and `features.helium.extensions.packages` defaults to all of them. Nothing else needs editing. Set that option explicitly to leave one out. The `prodversion` in a store URL must be a version the store accepts; a stale one gets a `204` with an empty body, which the unpack step rejects with a message pointing at that field. The three query parameters are all load-bearing: `response=redirect` is what returns the CRX instead of an XML manifest, and `acceptformat=crx2,crx3` is what stops the store answering `204`.
+
+**uBlock Origin** is delisted from the store (`cjpalhdlnbpafiamejdnhcphjbkeiagm` answers `204` at every version tried), so its input points at the official GitHub release CRX instead. That URL carries the version, so bump it to move to a newer build; `nix flake update` alone will not do it. It is Manifest V2, which Chromium is retiring: it loads unpacked today (checked against 1.77.4, and its background page ran), but if a future Helium refuses it, the replacement is uBlock Origin Lite (`helium-ext-ublock-origin-lite` from the store, MV3). Do not assume Helium's own copy is there to fall back on: the deb ships no `resources/ublock`, so that component only arrives through Helium's services, which this config blocks.
+
+`Vimium`'s unpack appends an `Object.assign(defaultOptions, ...)` call to `lib/settings.js` so the mappings in `vimiumrc` are the extension's defaults.
 
 > [!NOTE]
-> Chromium keeps only the last `--load-extension` value, so the theme extension and Vimium share one comma separated flag. An unpacked extension cannot be updated by the browser: bump the CRX URL and `hash` in `default.nix` to move to a newer Vimium. Unpacked copies are also keyed by their store path, so a changed mapping creates a new extension entry and leaves the old one behind.
+> Chromium keeps only the last `--load-extension` value, so the theme extension, the store extensions and Vimium share one comma separated flag. An unpacked extension cannot be updated by the browser, so an update arrives on the next rebuild after `nix flake update`. Because each tree sits in a real directory at a fixed path (`nixos.liveLinks` with `contents = true`), the ID and the extension's stored settings survive that update. Dropping a slug removes its directory on the next activation (anything in `~/.config/helium/extensions` that still holds a `manifest.json` and is no longer managed is deleted), though the profile can keep a disabled entry behind.
+
+---
+
+## Further reading
+
+### Firefox CSS
+
+- [r/FirefoxCSS](https://www.reddit.com/r/FirefoxCSS/): snippets and troubleshooting.
+- [MrOtherGuy/firefox-csshacks](https://github.com/MrOtherGuy/firefox-csshacks): a modular collection of `userChrome.css` and `userContent.css` tweaks.
+- [Firefox CSS Store](https://firefoxcss-store.github.io/): theme showcase.
+- [Firefox Source Docs (Gecko UI)](https://firefox-source-docs.mozilla.org/): browser structure reference.
+
+### Sidebery
+
+- [Sidebery repository](https://github.com/mbnuoshi/sidebery): source, issues and release notes.
+- [Sidebery wiki](https://github.com/mbnuoshi/sidebery/wiki): CSS structure and the `--tabs-*` and `--nav-*` variables.
+
+A quick way to list the classes a Sidebery build actually uses:
+
+```bash
+unzip -p ~/.mozilla/firefox/*/extensions/\{3c078156-979c-498b-8990-85f7987dd929\}.xpi styles/sidebar.css \
+  | grep -o -E '\.[a-zA-Z0-9_-]+' | sort -u
+```
+
+### Style rules
+
+- Scope WebExtension CSS with `@-moz-document url-prefix("moz-extension://")`.
+- `userChrome.css` rules usually need `!important`; Firefox's internal stylesheets are specific.
+- Use the `var(--fx-*)` variables from `colours.css` rather than literal colours, so the UI follows the active palette.
