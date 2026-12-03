@@ -37,7 +37,7 @@ local modes = {
 function M.mode()
 	local current = vim.api.nvim_get_mode().mode
 	local entry = modes[current] or { current:sub(1, 1):upper(), "StlModeN" }
-	return ("%%#%s# %s %%#StlBar#"):format(entry[2], entry[1])
+	return ("%%#%s# %s"):format(entry[2], entry[1])
 end
 
 function M.selection()
@@ -51,14 +51,14 @@ function M.selection()
 	local first, last = vim.fn.line("v"), vim.fn.line(".")
 	local lines = math.abs(last - first) + 1
 	if line then
-		return ("%%#StlSelection# %dL %%#StlBar#"):format(lines)
+		return ("%%#StlSelection# %dL"):format(lines)
 	end
 	if block then
 		local columns = math.abs(vim.fn.virtcol("v") - vim.fn.virtcol(".")) + 1
-		return ("%%#StlSelection# %dL%s%dC %%#StlBar#"):format(lines, icons.selection, columns)
+		return ("%%#StlSelection# %dL%s%dC"):format(lines, icons.selection, columns)
 	end
 	if lines > 1 then
-		return ("%%#StlSelection# %dL %%#StlBar#"):format(lines)
+		return ("%%#StlSelection# %dL"):format(lines)
 	end
 	local start_col, end_col = vim.fn.getpos("v")[3], vim.fn.getpos(".")[3]
 	local text = vim.fn.getline(first)
@@ -68,7 +68,7 @@ function M.selection()
 	if chars < 1 then
 		chars = math.abs(vim.fn.virtcol("v") - vim.fn.virtcol(".")) + 1
 	end
-	return ("%%#StlSelection# %dc %%#StlBar#"):format(chars)
+	return ("%%#StlSelection# %dc"):format(chars)
 end
 
 function M.macro()
@@ -76,7 +76,7 @@ function M.macro()
 	if register == "" then
 		return nil
 	end
-	return ("%%#StlMacro# %s @%s %%#StlBar#"):format(icons.macro, util.escape(register))
+	return ("%%#StlMacro# %s @%s"):format(icons.macro, util.escape(register))
 end
 
 return M

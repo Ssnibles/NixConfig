@@ -1,19 +1,11 @@
 -- Filename component for the statusline: special buffer headers, a relative
 -- path, and left truncation that keeps the tail of the path.
 
+local filetypes = require("filetypes")
 local icons = require("ui.statusline.icons")
 local util = require("ui.statusline.util")
 
 local M = {}
-
-local special = {
-	qf = "QUICKFIX",
-	help = "HELP",
-	checkhealth = "HEALTH",
-	oil = "OIL",
-	man = "MAN",
-	notifications = "NOTIFICATIONS",
-}
 
 --- Keep the tail of a path within `budget` cells.
 --- @param path string
@@ -66,13 +58,11 @@ function M.render(available)
 		return " [TERMINAL] "
 	end
 	if buftype ~= "" then
-		return (" [%s] "):format((special[filetype] or buftype):upper())
+		return (" [%s] "):format((filetypes.pane_label(filetype) or buftype):upper())
 	end
-	if special[filetype] then
-		return (" [%s] "):format(special[filetype])
-	end
-	if filetype:find("^grug%-far") then
-		return " [GRUG-FAR] "
+	local label = filetypes.pane_label(filetype)
+	if label then
+		return (" [%s] "):format(label)
 	end
 
 	local suffix = (vim.bo.modified and " +" or "") .. (vim.bo.readonly and " =" or "")
@@ -82,12 +72,7 @@ function M.render(available)
 	end
 
 	local path = vim.fn.fnamemodify(name, ":~:.")
-	local icon, highlight = icons.file(name, filetype)
-	local icon_text = ""
-	if icon and icon ~= "" then
-		local group = highlight or "StlFile"
-		icon_text = ("%%#%s#%s %%#StlFile#"):format(group, util.escape(icon))
-	end
+	local icon_text = icons.file_icon(name, filetype, "StlFile")
 	local path_budget = math.max(1, budget - vim.api.nvim_strwidth(suffix) - util.width(icon_text) - 3)
 	return " " .. icon_text .. util.escape(fit_path(path, path_budget)) .. suffix .. " "
 end

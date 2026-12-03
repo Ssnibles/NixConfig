@@ -9,14 +9,17 @@ local util = require("ui.statusline.util")
 
 local M = {}
 
+-- A component returns only its own text and highlight switches, without a
+-- trailing space. The assembly pads and resets to StlBar after each one, so a
+-- coloured segment keeps a cell of its own either side.
 local function render_parts(parts)
 	local output = {}
 	local total = 0
 	for _, component in ipairs(parts) do
 		local text = component()
 		if text then
-			output[#output + 1] = text
-			total = total + util.width(text)
+			output[#output + 1] = text .. " %#StlBar#"
+			total = total + util.width(text) + 1
 		end
 	end
 	return table.concat(output), total

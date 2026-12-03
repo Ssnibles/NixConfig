@@ -54,7 +54,7 @@ function M.search()
 	if ok and count and count.total and count.total > 0 then
 		local capped = count.incomplete == 1 and "+" or ""
 		local direction = kind == "/" and " FWD" or kind == "?" and " BWD" or ""
-		text = ("%%#StlSearch# %s %d/%d%s%s %%#StlBar#"):format(
+		text = ("%%#StlSearch# %s %d/%d%s%s"):format(
 			icons.search,
 			count.current or 0,
 			count.total,
@@ -62,7 +62,7 @@ function M.search()
 			direction
 		)
 	elseif typing then
-		text = ("%%#StlSearch# %s NO MATCH %%#StlBar#"):format(icons.search)
+		text = ("%%#StlSearch# %s NO MATCH"):format(icons.search)
 	end
 	if not typing then
 		search_cache = { key = key, text = text }
@@ -88,7 +88,7 @@ function M.git()
 			parts[#parts + 1] = ("%%#StlGitDelete#-%d%%#StlGit#"):format(diff.removed)
 		end
 	end
-	return "%#StlGit#" .. table.concat(parts, " ") .. " %#StlBar#"
+	return "%#StlGit#" .. table.concat(parts, " ")
 end
 
 local diagnostic_cache
@@ -114,7 +114,7 @@ function M.diagnostics()
 	if warnings > 0 then
 		parts[#parts + 1] = ("%%#StlDiagWarn#%s %d%%#StlDiag#"):format(icons.warn, warnings)
 	end
-	local text = #parts > 0 and ("%#StlDiag# " .. table.concat(parts, " ") .. " %#StlBar#") or nil
+	local text = #parts > 0 and ("%#StlDiag# " .. table.concat(parts, " ")) or nil
 	diagnostic_cache = { bufnr = bufnr, text = text }
 	return text
 end
