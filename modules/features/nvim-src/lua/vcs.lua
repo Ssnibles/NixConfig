@@ -2,7 +2,16 @@
 local external = require("external")
 local gitsigns = require("gitsigns")
 local M = {}
--- Gitsigns ------------------------------------------------------------------
+
+-- Inline blame and inline diagnostics both render at end of line. Gitsigns has
+-- no option to hide blame per line, so its own extmark (namespace
+-- "gitsigns_blame", id 1) is removed when a diagnostic lands and the blame is
+-- refreshed when the diagnostic goes away. Re-check on gitsigns upgrades.
+local function has_diagnostic(bufnr, lnum)
+	return vim.diagnostic.is_enabled({ bufnr = bufnr }) and #vim.diagnostic.get(bufnr, { lnum = lnum }) > 0
+end
+
+-- Gitsigns
 gitsigns.setup({
 	signcolumn = true,
 	numhl = true,
@@ -11,7 +20,7 @@ gitsigns.setup({
 	current_line_blame_formatter = function(name, info)
 		local bufnr = vim.api.nvim_get_current_buf()
 		local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
-		if vim.diagnostic.is_enabled({ bufnr = bufnr }) and #vim.diagnostic.get(bufnr, { lnum = lnum }) > 0 then
+		if has_diagnostic(bufnr, lnum) then
 			return {}
 		end
 		if info.author == name then
@@ -38,15 +47,11 @@ gitsigns.setup({
 		map("[g", gitsigns.prev_hunk, "Prev hunk")
 		map("<leader>gp", gitsigns.preview_hunk, "Preview hunk")
 		map("<leader>gs", gitsigns.stage_hunk, "Stage hunk")
-		map("<leader>gu", gitsigns.reset_hunk, "Unstage/reset hunk")
+		map("<leader>gu", gitsigns.reset_hunk, "Reset hunk")
 		map("<leader>gb", gitsigns.blame_line, "Blame line")
 		map("<leader>gD", gitsigns.diffthis, "Diff this")
 	end,
 })
--- Inline blame and inline diagnostics both render at end of line. Gitsigns has
--- no option to hide blame per line, so its own extmark (namespace
--- "gitsigns_blame", id 1) is removed when a diagnostic lands and the blame is
--- refreshed when the diagnostic goes away. Re-check on gitsigns upgrades.
 vim.api.nvim_create_autocmd("DiagnosticChanged", {
 	group = vim.api.nvim_create_augroup("UserGitBlame", { clear = true }),
 	callback = function(args)
@@ -55,7 +60,7 @@ vim.api.nvim_create_autocmd("DiagnosticChanged", {
 			return
 		end
 		local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
-		if #vim.diagnostic.get(bufnr, { lnum = lnum }) > 0 then
+		if has_diagnostic(bufnr, lnum) then
 			local ns = vim.api.nvim_create_namespace("gitsigns_blame")
 			pcall(vim.api.nvim_buf_del_extmark, bufnr, ns, 1)
 		else
@@ -67,7 +72,7 @@ vim.api.nvim_create_autocmd("DiagnosticChanged", {
 })
 -- Grug-far (project-wide find and replace)
 require("grug-far").setup()
--- Jujutsu TUI ---------------------------------------------------------------
+-- Jujutsu TUI
 --- Open jjui in a centred float.
 function M.jjui()
 	local jjui = external.jjui()
