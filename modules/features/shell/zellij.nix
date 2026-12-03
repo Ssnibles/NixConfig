@@ -1,7 +1,8 @@
 # Zellij setup.
 # Zellij runs in locked mode with a tmux style leader (backtick), one bar row on
 # top of every tab, and colours from the active theme. The bar and the leader
-# command palette are built from ./zellij-plugin.
+# command palette are built from ./zellij-plugin. The KDL files in ./zellij are
+# plain templates filled in by ./zellij/_render.nix.
 _: {
   flake.nixosModules.shared =
     {
@@ -32,97 +33,19 @@ _: {
       zjbar = "${zellijPlugins}/bin/zjbar.wasm";
       zjcmd = "${zellijPlugins}/bin/zjcmd.wasm";
 
-      # Zellij theme colours are quoted hex strings.
-      hex = x: "\"#${x}\"";
-
-      # One style declaration with a base, a background, and four accents.
-      style =
-        base: bg: e0: e1: e2: e3:
-        "base ${hex base}; background ${hex bg}; emphasis_0 ${hex e0}; emphasis_1 ${hex e1}; emphasis_2 ${hex e2}; emphasis_3 ${hex e3};";
-
-      # Colours come from the active palette so Zellij matches the desktop.
-      zellijTheme = ''
-        themes {
-          nixos {
-            text_unselected {
-              ${style c.fg c.bg c.yellow c.teal c.green c.purple}
-            }
-            text_selected {
-              ${style c.fg c.bgSubtle c.yellow c.teal c.green c.purple}
-            }
-            // Focused tab: accent on bgSubtle. Unfocused: fgMid on the bar
-            // background, which draws no block.
-            ribbon_selected {
-              ${style c.accent c.bgSubtle c.red c.orange c.purple c.teal}
-            }
-            ribbon_unselected {
-              ${style c.fgMid c.bg c.red c.orange c.purple c.teal}
-            }
-            table_title {
-              ${style c.accent c.bg c.yellow c.teal c.green c.purple}
-            }
-            table_cell_selected {
-              ${style c.fg c.bgSubtle c.yellow c.teal c.green c.purple}
-            }
-            table_cell_unselected {
-              ${style c.fg c.bg c.yellow c.teal c.green c.purple}
-            }
-            list_selected {
-              ${style c.fg c.bgSubtle c.yellow c.teal c.green c.purple}
-            }
-            list_unselected {
-              ${style c.fg c.bg c.yellow c.teal c.green c.purple}
-            }
-            frame_selected {
-              ${style c.accent c.bg c.yellow c.teal c.green c.purple}
-            }
-            frame_highlight {
-              ${style c.yellow c.bg c.purple c.yellow c.yellow c.yellow}
-            }
-            exit_code_success {
-              ${style c.green c.bg c.teal c.bg c.purple c.teal}
-            }
-            exit_code_error {
-              ${style c.red c.bg c.yellow c.bg c.bg c.bg}
-            }
-            multiplayer_user_colors {
-              player_1 ${hex c.purple};
-              player_2 ${hex c.teal};
-              player_3 ${hex c.accent};
-              player_4 ${hex c.yellow};
-              player_5 ${hex c.green};
-              player_6 ${hex c.orange};
-              player_7 ${hex c.red};
-              player_8 ${hex c.fgMid};
-              player_9 ${hex c.fgDim};
-              player_10 ${hex c.fg};
-            }
-          }
-        }
-
-        theme "nixos"
-      '';
-
-      # The bar is a plugin pane, so it has to be part of the tab template. The
-      # template applies to the first tab and to every tab opened later.
-      #
-      # Swap layouts belong in this file. A sibling minimal.swap.kdl is not
-      # loaded, which is why the old two-file split left `=` without layouts.
-      zellijLayout = builtins.readFile ./zellij/layout.kdl;
-
-      zellijConfig = import ./zellij/_config.nix {
+      files = import ./zellij/_render.nix {
         inherit
-          pkgs
           c
           home
           zellijBin
           fishBin
           zjbar
           zjcmd
-          zellijTheme
           ;
+        yaziBin = "${pkgs.yazi}/bin/yazi";
+        setsidBin = "${pkgs.util-linux}/bin/setsid";
+        wlCopy = "${pkgs.wl-clipboard}/bin/wl-copy";
       };
-
     in
     {
       environment.systemPackages = [
@@ -132,12 +55,24 @@ _: {
       hjem.users.${config.username}.files = {
         ".config/zellij/config.kdl" = {
           clobber = true;
-          text = zellijConfig;
+          text = files.config;
+        };
+
+        # The keymap is a keybind preset. Zellij reads presets from here by
+        # default; the settings screen lists and dumps it too.
+        ".config/zellij/keybinds/nixos.kdl" = {
+          clobber = true;
+          text = files.keybinds;
+        };
+
+        ".config/zellij/themes/nixos.kdl" = {
+          clobber = true;
+          text = files.theme;
         };
 
         ".config/zellij/layouts/minimal.kdl" = {
           clobber = true;
-          text = zellijLayout;
+          text = files.layout;
         };
 
         # Permissions are keyed by plugin path, so seed them for the exact

@@ -1,0 +1,75 @@
+// Zellij configuration, rendered by _render.nix. Keybinds, the palette and the
+// tab template live in keybinds.kdl, theme.kdl and layout.kdl.
+
+// Plugins
+// zjbar draws the bar and handles leader actions that need the focused pane's
+// path. zjcmd is the leader-: command palette.
+plugins {
+    zjbar location="file:@zjbar@" {
+        bg          "#@bg@"
+        fg_mid      "#@fg_mid@"
+        accent      "#@accent@"
+        bg_subtle   "#@bg_subtle@"
+        yellow      "#@yellow@"
+        teal        "#@teal@"
+        home        "@home@"
+        zellij_bin  "@zellij_bin@"
+        yazi_bin    "@yazi_bin@"
+        yazi_x      "7%"
+        yazi_y      "7%"
+        yazi_width  "86%"
+        yazi_height "86%"
+    }
+    zjcmd location="file:@zjcmd@" {
+        zellij_bin "@zellij_bin@"
+        shell      "@fish_bin@"
+        setsid_bin "@setsid_bin@"
+        x          "20%"
+        y          "25%"
+        width      "60%"
+        height     "50%"
+        bg         "#@bg@"
+        fg_mid     "#@fg_mid@"
+        accent     "#@accent@"
+        bg_subtle  "#@bg_subtle@"
+    }
+}
+
+// The preset carries default_mode "locked". It is the only keymap: nothing
+// from Zellij's built-in set is merged in.
+keybinds preset="nixos"
+theme "nixos"
+
+default_layout "minimal"
+
+// Flat rectangular tab blocks, like tmux's status bar.
+simplified_ui true
+
+// No pane frames: panes touch each other and no title row eats space.
+pane_frame_style "none"
+
+// New panes split the focused pane instead of rearranging the tab into a
+// preset swap layout. `=` still cycles the layouts by hand.
+auto_layout false
+
+// Panes keep their size when the window shrinks, and Ctrl+wheel does not
+// resize them.
+stacked_resize false
+mouse_scroll_resize false
+
+// Quiet startup and quiet mouse behaviour.
+advanced_mouse_actions false
+mouse_hover_effects false
+mouse_hover_tips false
+show_startup_tips false
+show_release_notes false
+
+// Behaviour
+default_shell "@fish_bin@"
+mouse_mode true
+scroll_buffer_size 50000
+on_force_close "detach"
+copy_command "@wl_copy@"
+copy_on_select true
+osc8_hyperlinks true
+session_serialization true
