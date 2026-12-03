@@ -17,13 +17,19 @@ for name, kind in vim.fs.dir(vim.fs.joinpath(vim.fn.stdpath("config"), "lsp")) d
 end
 table.sort(servers)
 
+-- First word of a server's command, when it names a binary.
+local function server_command(name)
+	local cmd = vim.tbl_get(lsp.config[name] or {}, "cmd", 1)
+	return type(cmd) == "string" and cmd or nil
+end
+
 require("lsp.attach")
 require("lsp.ui")
 
 lsp.config("*", { capabilities = util.lsp_capabilities() })
 
 for _, name in ipairs(servers) do
-	local cmd = vim.tbl_get(lsp.config[name] or {}, "cmd", 1)
+	local cmd = server_command(name)
 	if cmd and vim.fn.executable(cmd) == 1 then
 		lsp.enable(name)
 	end
@@ -32,9 +38,13 @@ end
 vim.api.nvim_create_user_command("LspHealth", function()
 	local lines = { "LSP Health" }
 	for _, name in ipairs(servers) do
-		local cmd = vim.tbl_get(lsp.config[name] or {}, "cmd", 1) or name
-		local path = vim.fn.exepath(cmd)
-		lines[#lines + 1] = path ~= "" and ("- %s: OK (%s)"):format(name, path) or ("- %s: missing `%s`"):format(name, cmd)
+		local cmd = server_command(name)
+		local path = cmd and vim.fn.exepath(cmd) or ""
+		if path ~= "" then
+			lines[#lines + 1] = ("- %s: OK (%s)"):format(name, path)
+		else
+			lines[#lines + 1] = ("- %s: missing `%s`"):format(name, cmd or name)
+		end
 	end
 	local active = lsp.get_clients({ bufnr = 0 })
 	if #active == 0 then
