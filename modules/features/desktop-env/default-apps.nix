@@ -112,11 +112,7 @@ _: {
     in
     {
       options.features.default-apps = {
-        enable = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Enable centralised default applications and MIME associations.";
-        };
+        enable = lib.mkEnableOption "centralised default applications and MIME associations";
 
         browser = lib.mkOption {
           type = lib.types.enum [

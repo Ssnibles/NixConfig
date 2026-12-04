@@ -1,5 +1,8 @@
 *.age
-secrets/
+secrets/*
+!secrets/README.md
+!secrets/.sops.yaml
+!secrets/*.yaml
 .direnv/
 .devenv/
 .venv/
@@ -10,3 +13,5 @@ Session.vim*
 mono_crash.*.json
 modules/features/apps/firefox/startpage/colours.css
 .jj/
+.pre-commit-config.yaml
+__pycache__/

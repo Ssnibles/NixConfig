@@ -4,7 +4,7 @@
 set -euo pipefail
 
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-IFS=: read -r -a data_dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+IFS=: read -r -a data_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 dirs=(
   "$data_home"
   "${data_dirs[@]}"
@@ -21,9 +21,9 @@ declare -A seen
 for dir in "${dirs[@]}"; do
   [[ -d "$dir/applications" ]] || continue
   for file in "$dir/applications"/*.desktop; do
-    [[ -e "$file" ]] || continue
+    [[ -e $file ]] || continue
     base="${file##*/}"
-    [[ -n "${seen[$base]:-}" ]] && continue
+    [[ -n ${seen[$base]:-} ]] && continue
     seen[$base]=1
     files+=("$file")
   done

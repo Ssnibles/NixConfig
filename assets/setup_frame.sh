@@ -35,52 +35,52 @@ FRAME_MANIFEST_URL="https://downloads.console.nutanix.com/terminal/manifest-linu
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/frame-setup"
 
 print_usage() {
-    echo "Usage: $0 [options]"
-    echo ""
-    echo "Options:"
-    echo "  -k, --keep          Do NOT recreate/delete the container; use the existing one"
-    echo "  -c, --name NAME     Custom distrobox name (Default: frame)"
-    echo "  -h, --help          Show this help message"
+  echo "Usage: $0 [options]"
+  echo ""
+  echo "Options:"
+  echo "  -k, --keep          Do NOT recreate/delete the container; use the existing one"
+  echo "  -c, --name NAME     Custom distrobox name (Default: frame)"
+  echo "  -h, --help          Show this help message"
 }
 
 # Parse options
 while [[ $# -gt 0 ]]; do
-    case "$1" in
-        -k | --keep)
-            KEEP_EXISTING=true
-            shift 1
-            ;;
-        -c | --name)
-            CONTAINER_NAME="$2"
-            shift 2
-            ;;
-        -h | --help)
-            print_usage
-            exit 0
-            ;;
-        *)
-            echo "Error: Unknown option $1" >&2
-            print_usage
-            exit 1
-            ;;
-    esac
+  case "$1" in
+  -k | --keep)
+    KEEP_EXISTING=true
+    shift 1
+    ;;
+  -c | --name)
+    CONTAINER_NAME="$2"
+    shift 2
+    ;;
+  -h | --help)
+    print_usage
+    exit 0
+    ;;
+  *)
+    echo "Error: Unknown option $1" >&2
+    print_usage
+    exit 1
+    ;;
+  esac
 done
 
 # Pull a container image without any interactive prompt. distrobox create asks
 # "Do you want to pull the image now? [Y/n]" when the image is missing;
 # pre-pulling here avoids that.
 pull_image() {
-    local image="$1"
-    if podman image exists "$image" 2>/dev/null; then
-        return 0
-    fi
-    if command -v podman >/dev/null 2>&1; then
-        podman pull "$image"
-    elif command -v docker >/dev/null 2>&1; then
-        docker pull "$image"
-    else
-        echo "Warning: neither podman nor docker found; letting distrobox pull $image" >&2
-    fi
+  local image="$1"
+  if podman image exists "$image" 2>/dev/null; then
+    return 0
+  fi
+  if command -v podman >/dev/null 2>&1; then
+    podman pull "$image"
+  elif command -v docker >/dev/null 2>&1; then
+    docker pull "$image"
+  else
+    echo "Warning: neither podman nor docker found; letting distrobox pull $image" >&2
+  fi
 }
 
 # Assemble the extra flags handed to the container manager.
@@ -92,37 +92,37 @@ pull_image() {
 # host GL libraries under /run/opengl-driver are not ABI-compatible with the
 # Ubuntu container. Frame falls back to software rendering (SwiftShader).
 build_additional_flags() {
-    local flags="--privileged"
-    if [[ -d /dev/bus/usb ]]; then
-        flags+=" -v /dev/bus/usb:/dev/bus/usb:rslave"
-    fi
-    if [[ -d /dev/dri ]]; then
-        flags+=" --device /dev/dri"
-    fi
-    printf '%s' "$flags"
+  local flags="--privileged"
+  if [[ -d /dev/bus/usb ]]; then
+    flags+=" -v /dev/bus/usb:/dev/bus/usb:rslave"
+  fi
+  if [[ -d /dev/dri ]]; then
+    flags+=" --device /dev/dri"
+  fi
+  printf '%s' "$flags"
 }
 
 ADDITIONAL_FLAGS="$(build_additional_flags)"
 
 # Recreate or reuse the container
-if [[ "$KEEP_EXISTING" == true ]]; then
-    echo "=== [1/3] Keeping Existing Container ($CONTAINER_NAME) ==="
-    if ! distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
-        echo "Container '$CONTAINER_NAME' does not exist. Creating it anyway..."
-        pull_image "$IMAGE"
-        distrobox create --name "$CONTAINER_NAME" --image "$IMAGE" \
-            --additional-flags "$ADDITIONAL_FLAGS"
-    fi
-else
-    echo "=== [1/3] Removing Old Distrobox Container ($CONTAINER_NAME) ==="
-    if distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
-        distrobox stop "$CONTAINER_NAME" --yes || true
-        distrobox rm "$CONTAINER_NAME" --yes || true
-    fi
-    echo "=== [2/3] Creating New Distrobox Container ($CONTAINER_NAME) ==="
+if [[ $KEEP_EXISTING == true ]]; then
+  echo "=== [1/3] Keeping Existing Container ($CONTAINER_NAME) ==="
+  if ! distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
+    echo "Container '$CONTAINER_NAME' does not exist. Creating it anyway..."
     pull_image "$IMAGE"
     distrobox create --name "$CONTAINER_NAME" --image "$IMAGE" \
-        --additional-flags "$ADDITIONAL_FLAGS"
+      --additional-flags "$ADDITIONAL_FLAGS"
+  fi
+else
+  echo "=== [1/3] Removing Old Distrobox Container ($CONTAINER_NAME) ==="
+  if distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
+    distrobox stop "$CONTAINER_NAME" --yes || true
+    distrobox rm "$CONTAINER_NAME" --yes || true
+  fi
+  echo "=== [2/3] Creating New Distrobox Container ($CONTAINER_NAME) ==="
+  pull_image "$IMAGE"
+  distrobox create --name "$CONTAINER_NAME" --image "$IMAGE" \
+    --additional-flags "$ADDITIONAL_FLAGS"
 fi
 
 # The in-container installer is written to the shared home directory and run
@@ -193,7 +193,7 @@ chmod 0755 "$INNER_SCRIPT"
 echo "=== [3/3] Installing Frame App in Container ($CONTAINER_NAME) ==="
 
 distrobox enter "$CONTAINER_NAME" -- env FRAME_MANIFEST_URL="$FRAME_MANIFEST_URL" \
-    bash "$INNER_SCRIPT"
+  bash "$INNER_SCRIPT"
 
 echo ""
 echo "=== Setup Complete ==="
@@ -203,5 +203,5 @@ echo "Or drop into the container with:    distrobox enter $CONTAINER_NAME"
 # Only open an interactive shell when attached to a terminal (so the script is
 # safe to run from automation or CI).
 if [[ -t 0 && -t 1 ]]; then
-    exec distrobox enter "$CONTAINER_NAME"
+  exec distrobox enter "$CONTAINER_NAME"
 fi

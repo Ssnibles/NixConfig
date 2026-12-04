@@ -1,4 +1,8 @@
-{ mk, mkSuggestions }:
+{
+  mk,
+  mkSuggestions,
+  repo,
+}:
 {
   core = [
     (mk "NixOS rebuild current host" "nh os switch" [
@@ -6,7 +10,7 @@
       "system"
       "rebuild"
     ])
-    (mk "Nix flake update all inputs" "cd ~/NixConfig && nix flake update" [
+    (mk "Nix flake update all inputs" "cd ${repo} && nix flake update" [
       "nix"
       "flake"
       "update"
@@ -16,30 +20,28 @@
       "cleanup"
       "gc"
     ])
-    (mk "Nix update and rebuild (jj fetch + nh switch)" "cd ~/NixConfig && jj git fetch && nh os switch"
-      [
-        "nix"
-        "jj"
-        "rebuild"
-      ]
-    )
+    (mk "Nix update and rebuild (jj fetch + nh switch)" "cd ${repo} && jj git fetch && nh os switch" [
+      "nix"
+      "jj"
+      "rebuild"
+    ])
   ];
 
   # Everything else is grouped by topic; each attr becomes cheats/<name>.cheat.
   snippets = {
     nix = [
-      (mk "Nix flake update single input" "cd ~/NixConfig && nix flake update <input=nixpkgs-unstable>" [
+      (mk "Nix flake update single input" "cd ${repo} && nix flake update <input=nixpkgs-unstable>" [
         "nix"
         "flake"
         "update"
       ])
-      (mk "Nix flake check" "cd ~/NixConfig && nix flake check" [
+      (mk "Nix flake check" "cd ${repo} && nix flake check" [
         "nix"
         "flake"
         "check"
       ])
       (mk "Nix eval host system toplevel"
-        "cd ~/NixConfig && nix eval .#nixosConfigurations.<host=desktop>.config.system.build.toplevel"
+        "cd ${repo} && nix eval .#nixosConfigurations.<host=desktop>.config.system.build.toplevel"
         [
           "nix"
           "debug"
@@ -47,11 +49,32 @@
         ]
       )
       (mk "Nix why-depends check"
-        "cd ~/NixConfig && nix why-depends .#nixosConfigurations.$(hostname).config.system.build.toplevel 'nixpkgs#<package=neovim>'"
+        "cd ${repo} && nix why-depends .#nixosConfigurations.$(hostname).config.system.build.toplevel 'nixpkgs#<package=neovim>'"
         [
           "nix"
           "debug"
           "dependency"
+        ]
+      )
+      (mk "Nix compare two generations"
+        "nvd diff <old=/nix/var/nix/profiles/system-1-link> <new=/run/current-system>"
+        [
+          "nix"
+          "generation"
+          "diff"
+        ]
+      )
+      (mk "Nix browse the current closure" "nix-tree /run/current-system" [
+        "nix"
+        "store"
+        "closure"
+      ])
+      (mk "Nix show store usage for the system"
+        "nix-du -r /run/current-system/sw -s <size=500MB> | dot -Tsvg > /tmp/nix-store.svg"
+        [
+          "nix"
+          "store"
+          "usage"
         ]
       )
       (mk "Nix build package without installing"
@@ -365,19 +388,40 @@
       (mk "Copy music to exFAT drive (rsync, merge)"
         "rsync -av --no-perms --no-owner --no-group --modify-window=2 --info=progress2 <source=/data/Media/Music-converted/> <destination=/run/media/josh/Music/>"
         [
-          "files"
+          "music"
           "copy"
           "rsync"
         ]
       )
       (mk "Copy music to exFAT drive (rclone, no overwrite)"
-        "rclone copy --ignore-existing --modify-window=2s -P <source=/data/Media/Music-converted> <destination=/run/media/josh/Music>"
+        "rclone --config ~/.config/rclone/exfat.conf copy --ignore-existing --modify-window=2s -P <source=/data/Media/Music-converted> exfat:<destination=/run/media/josh/Music>"
         [
-          "files"
+          "music"
           "copy"
           "rclone"
         ]
       )
+      (mk "Music: mount card on server (read-only)"
+        "ssh <host=192.168.0.223> 'sudo mkdir -p /mnt/usb && sudo mount -o ro <device=/dev/sdb1> /mnt/usb && findmnt /mnt/usb'"
+        [
+          "music"
+          "server"
+          "mount"
+        ]
+      )
+      (mk "Music: copy mounted card into server library"
+        "ssh <host=192.168.0.223> 'sudo rsync -av --chown=<owner=admin:users> --chmod=D755,F644 --info=progress2 /mnt/usb/ /var/lib/music/'"
+        [
+          "music"
+          "server"
+          "copy"
+        ]
+      )
+      (mk "Music: unmount card on server" "ssh <host=192.168.0.223> 'sync && sudo umount /mnt/usb'" [
+        "music"
+        "server"
+        "mount"
+      ])
     ];
 
     system = [

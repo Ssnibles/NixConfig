@@ -110,12 +110,15 @@ _: {
           'disctotal:2..': $albumartist/$album%aunique{}/Disc $disc/$track $title
           default: $albumartist/$album%aunique{}/$track $title
 
-        # Linux file names. Only separators and control characters cannot
-        # appear in a path, so : ? * < > | " and a trailing dot are kept as
-        # they are tagged.
+        # FAT/exFAT-safe file names. The library is copied to microSD cards
+        # for the HiBy player, which cannot store : ? * < > | " or a trailing
+        # dot. Sanitising here means every copy afterwards is a plain rsync.
+        # Tags keep the real punctuation, and players display tags.
         replace:
           '[\\/]': _
           '[\x00-\x1f]': _
+          '[<>:"?*|]': _
+          '[. ]+$': ""
           '\s+$': ""
           '^\s+': ""
 
@@ -214,12 +217,22 @@ _: {
           pkgs.opus-tools
           # badfiles shells out to mp3val for MP3s and flac for FLACs.
           pkgs.mp3val
+          # split-genres needs metaflac, and replaygain uses ffmpeg.
+          pkgs.flac
+          pkgs.ffmpeg
           # Split one GENRE value holding "A, B" into separate values. Beets
           # writes a single genre per file, so this only repairs tags that
           # came from another tagger.
           (pkgs.writeShellScriptBin "split-genres" ''
             set -euo pipefail
-            root=''${1:-/data/Media/Music}
+            root="''${1:-${cfg.directory}}"
+            case "$root" in
+              "~"*) root="$HOME''${root#\~}" ;;
+            esac
+            if [ ! -d "$root" ]; then
+              echo "split-genres: no such directory: $root" >&2
+              exit 1
+            fi
             changed=0
 
             while IFS= read -r -d "" f; do

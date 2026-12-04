@@ -130,7 +130,7 @@ The release publishes no checksum file, so `checksums = null` is required. The b
 Add the application ID to `features.flatpak.packages`:
 
 ```nix
-# modules/hosts/desktop/configuration.nix (or any module)
+# hosts/desktop/configuration.nix (or any module)
 features.flatpak.packages = [
   "com.spotify.Client"          # ← new
 ];

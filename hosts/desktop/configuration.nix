@@ -14,6 +14,7 @@
     hyprland.enable = true;
     minecraft.enable = true;
     gaming.enable = true;
+    flstudio.enable = true;
     nvidia.enable = true;
 
     # The library lives on the second NVMe. The converted copies follow it,
@@ -33,8 +34,11 @@
     "nowatchdog"
   ];
 
-  # Desktop USB Bluetooth modules.
-  boot.kernelModules = [ "btusb" ];
+  # Desktop USB Bluetooth and the Nuvoton sensor chip on the X570 board.
+  boot.kernelModules = [
+    "btusb"
+    "nct6775"
+  ];
 
   # asus_wmi blocks the adapter at boot, so unblock it before Bluetooth.
   systemd.services.unblock-bluetooth = {

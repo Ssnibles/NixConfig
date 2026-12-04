@@ -214,7 +214,9 @@ The input tracks upstream `main`, where CI caches each push. The `stable` ref wa
 
 beets tags and files a local music library. The module is [`modules/features/apps/beets.nix`](../../modules/features/apps/beets.nix), and the generated config lives at `~/.config/beets/config.yaml`. The library database and state file sit beside it, so `~/.config/beets` holds the whole library index.
 
-The music itself stays in `~/Music` by default. Change `features.beets.directory` in a host file to use another folder.
+The full path from import to the microSD card and the Navidrome server, including the naming rules and their failure modes, is documented in [music-library.md](music-library.md).
+
+The music itself stays in `~/Music` by default. Change `features.beets.directory` in a host file to use another folder. The desktop host sets `directory = /data/Media/Music` and `convertDest = /data/Media/Music-converted`.
 
 `config.yaml` is a read-only symlink into the Nix store, so change settings in the module and rebuild instead of editing the file. The library database and state file are written at runtime and stay in `~/.config/beets`.
 
@@ -257,10 +259,28 @@ If the new folder replaces an album already in the library, delete the old album
 | Path setting | Layout |
 | :--- | :--- |
 | `default` | `$albumartist/$album%aunique{}/$track $title` |
-| `singleton` | `Non-Album/$artist/$title` |
-| `comp` | `Compilations/$album%aunique{}/$track $title` |
+| `disctotal:2..` | `$albumartist/$album%aunique{}/Disc $disc/$track $title` |
+| `singleton:true` | `Non-Album/$artist/$title` |
+| `comp:true` | `Compilations/$album%aunique{}/$track $title` |
+| `comp:true disctotal:2..` | `Compilations/$album%aunique{}/Disc $disc/$track $title` |
+
+Multi-disc albums get a `Disc` folder because `per_disc_numbering` restarts the track number on each disc. Without the folder, disc 1 and disc 2 both want `01 Title`.
 
 `%aunique{}` adds a disambiguator such as the year or label only when two albums would otherwise share a folder. `art_filename: cover` writes downloaded art as `cover.jpg`.
+
+### Filenames
+
+`paths.replace` targets the most restrictive filesystem the library is copied to, which is the exFAT card in the HiBy player, not ext4. That keeps `: ? * " < > |` and trailing dots out of every path, so copying to the card later is a plain rsync with no failed files and no renamed albums.
+
+| Rule | Effect |
+| :--- | :--- |
+| `[\\/]` | path separators become `_` |
+| `[\x00-\x1f]` | control characters become `_` |
+| `[<>:"?*\|]` | characters FAT cannot store become `_` |
+| `[. ]+$` | trailing dots and spaces are removed |
+| `\s+$`, `^\s+` | trailing and leading whitespace is removed |
+
+Beets applies these to each path component and splits the extension off first, so `03 W.T.Y.D..flac` becomes `03 W.T.Y.D.flac` and `Fred again..` becomes `Fred again`. Tags are untouched, and players display tags, so the real title and artist still show. The pipeline and the faults this prevents are in [music-library.md](music-library.md).
 
 ### Enabled plugins
 
@@ -274,7 +294,7 @@ If the new folder replaces an album already in the library, delete the old album
 | `replaygain` | Writes ReplayGain tags with the ffmpeg backend |
 | `ftintitle` | Moves `feat.` artists from the artist field into the title |
 | `scrub` | Strips stray tag frames that other tools leave behind |
-| `convert` | Adds `beet convert`, which writes an Opus copy to `~/Music-converted` at 160 kbps with opusenc and copies lossy files unchanged |
+| `convert` | Adds `beet convert`, which writes an Opus copy at 160 kbps with opusenc to `convertDest` and copies lossy files unchanged |
 | `duplicates`, `missing`, `badfiles` | Find duplicate tracks, missing album tracks, and corrupt files |
 | `unimported` | Lists files in the library folder that are not in the database |
 | `info`, `edit`, `mbsync` | Inspect, interactively edit, and refresh metadata from MusicBrainz |

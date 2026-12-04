@@ -398,35 +398,62 @@
 
       policiesJson = builtins.toJSON effectivePolicies;
 
-      # Files Hjem materialises in the home directory.
+      # Files Hjem materialises in the home directory. The theme manifest is
+      # copied rather than linked: Chromium will not load extension resources
+      # that resolve outside the extension directory, so a symlinked manifest
+      # is not safe even where it appears to work.
       managedFiles =
         lib.optionalAttrs cfg.enableTheming {
-          ".config/helium/extensions/theme/manifest.json".text = themeManifest;
+          ".config/helium/extensions/theme/manifest.json" = {
+            type = "copy";
+            source = pkgs.writeText "helium-theme-manifest.json" themeManifest;
+          };
         }
         // lib.optionalAttrs cfg.enableCustomStartpage {
           ".config/helium/startpage/colours.css".text = coloursCss;
         };
 
-      # Chromium resolves symlinks before it derives an unpacked extension's
-      # ID, so a symlink to the store path would give the extension a new ID,
-      # and lose its stored settings, on every update. liveLinks gives each one
-      # a real directory of links into the store, so the path, and the ID,
-      # stays put while the contents move.
       extensionTrees =
         extensionPackages // lib.optionalAttrs cfg.vimium.enable { vimium = vimiumExtension; };
 
-      extensionLinks = lib.mapAttrs' (
-        name: source:
-        lib.nameValuePair "helium-extension-${name}" {
-          source = "${source}";
-          target = ".config/helium/extensions/${name}";
-          contents = true;
+      # Chromium derives an unpacked extension's ID from its path, so each tree
+      # needs a fixed path to keep its ID, and with it the settings stored
+      # against it. The tree cannot be a symlink or a set of symlinks either:
+      # Chromium loads the manifest through them but refuses to serve runtime
+      # resources that resolve outside the extension directory, which leaves
+      # content scripts silently dead. So copy the files, and only when the
+      # source path changes.
+      owner = "${config.username}:${config.users.users.${config.username}.group}";
+
+      syncScript = ''
+        dir=${lib.escapeShellArg extensionDir}
+        mkdir -p "$dir"
+        chown ${lib.escapeShellArg owner} "$dir"
+
+        sync_extension() {
+          target="$dir/$1"
+          marker="$dir/.$1.source"
+          if [ "$(cat "$marker" 2>/dev/null)" = "$2" ] && [ -f "$target/manifest.json" ]; then
+            return 0
+          fi
+          rm -rf "$target"
+          cp -r "$2" "$target"
+          chown -R ${lib.escapeShellArg owner} "$target"
+          printf '%s\n' "$2" > "$marker"
+          chown ${lib.escapeShellArg owner} "$marker"
         }
-      ) extensionTrees;
+
+        ${lib.concatStrings (
+          lib.mapAttrsToList (name: source: ''
+            sync_extension ${lib.escapeShellArg name} ${lib.escapeShellArg "${source}"}
+          '') extensionTrees
+        )}
+      '';
 
       # Dropping a slug or an input leaves its directory behind, so remove
       # anything in there that is no longer managed. Only directories holding a
-      # manifest are touched, and this runs before liveLinks recreates the rest.
+      # manifest are touched, and this runs before the sync above repopulates
+      # the rest.
       pruneScript = ''
         dir=${lib.escapeShellArg extensionDir}
         if [ -d "$dir" ]; then
@@ -575,16 +602,13 @@
             "helium/policies/managed/helium-nixos.json".text = policiesJson;
           };
 
-          features.default-apps.browser = lib.mkIf cfg.defaultBrowser (lib.mkDefault "helium");
-
           hjem.users."${config.username}" = {
             enable = true;
             files = managedFiles;
           };
 
-          nixos.liveLinks = extensionLinks;
-
           system.activationScripts.helium-extensions-prune.text = pruneScript;
+          system.activationScripts.helium-extensions-sync.text = syncScript;
         })
 
         # The page files are live links; colours.css is managed above.

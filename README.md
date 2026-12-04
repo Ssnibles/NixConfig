@@ -2,15 +2,15 @@
 
 <div align="center">
 
-[![NixOS 26.05](<https://img.shields.io/badge/NixOS-26.05%20(Stable)-5277C3?style=for-the-badge&logo=nixos&logoColor=white>)](https://nixos.org)
+[![NixOS 26.05](<https://img.shields.io/badge/NixOS-26.05%20(stateVersion)-5277C3?style=for-the-badge&logo=nixos&logoColor=white>)](https://nixos.org)
 [![Nixpkgs Unstable](https://img.shields.io/badge/Nixpkgs-Unstable-5277C3?style=for-the-badge&logo=nixos&logoColor=white)](https://github.com/nixos/nixpkgs)
 [![Flake-Parts](https://img.shields.io/badge/Flake--Parts-Modular-blueviolet?style=for-the-badge&logo=nixos&logoColor=white)](https://flake.parts)
-[![Dendritic](https://img.shields.io/badge/Architecture-Dendritic-2ea44f?style=for-the-badge)](https://github.com/mightyiam/dendritic)
+[![Dendritic hybrid](https://img.shields.io/badge/Architecture-Dendritic--Hybrid-2ea44f?style=for-the-badge)](https://github.com/mightyiam/dendritic)
 [![Hjem](https://img.shields.io/badge/Dotfiles-Hjem-orange?style=for-the-badge)](https://github.com/feel-co/hjem)
 [![Limine](https://img.shields.io/badge/Bootloader-Limine-333333?style=for-the-badge&logo=gnu-bash&logoColor=white)](https://limine-bootloader.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-A clean, modern, and high-performance **[dendritic](https://github.com/mightyiam/dendritic)** NixOS configuration designed for daily workstation productivity, embedded systems engineering, AI-assisted development, and low-latency gaming across `desktop` (NVIDIA) and `laptop` (AMD) hardware.
+A clean, modern, and high-performance **[dendritic-inspired](https://github.com/mightyiam/dendritic)** NixOS configuration designed for daily workstation productivity, embedded systems engineering, AI-assisted development, and low-latency gaming across `desktop` (NVIDIA) and `laptop` (AMD) hardware.
 
 </div>
 
@@ -23,7 +23,7 @@ A clean, modern, and high-performance **[dendritic](https://github.com/mightyiam
 
 ## Overview
 
-**NixConfig** implements the dendritic architecture pattern using **`flake-parts`** and **`import-tree`**. Every `.nix` file within `modules/` is automatically discovered and composed without manual import lists.
+**NixConfig** uses dendritic discovery with **`flake-parts`** and **`import-tree`**. Every `.nix` file within `modules/` is automatically discovered, then features are composed through one shared module group. Hosts live in their own explicit tree outside the auto-imported modules.
 
 The system follows **`nixos-unstable`** by default for current desktop software, terminal tooling, and development packages. **`nixos-26.05`** stays available through `pkgs.stable` for packages that need a more conservative release.
 
@@ -78,11 +78,14 @@ User environments and dotfiles are managed declaratively using **[hjem](https://
 
 ## System Architecture
 
-The configuration is organised around one deferred module group defined in [`modules/hosts/default.nix`](modules/hosts/default.nix):
+The configuration uses a small, explicit host entry point and a shared module group:
 
-- **`flake.nixosModules.shared`**: every module writes here. It holds the base configuration, kernel tuning, systemd services, shell environment, desktop applications, and the feature options that machines switch on.
+- **`flake.nixosModules.shared`**: every feature module writes here. It holds the feature options, desktop applications, shell setup, and system services.
+- **`hosts/default.nix`**: loaded explicitly from `flake.nix`, outside the auto-imported `modules/` tree. It builds one `nixosConfiguration` per host directory.
+- **`hosts/baseline.nix`**: the baseline profile. It turns on the features every machine shares, using `lib.mkDefault` so a host can override them.
+- **`hosts/shared.nix`**: system settings shared by every host, such as the bootloader, graphics, login manager, and kernel tuning.
 
-Each directory in `modules/hosts/` is one host, and the directory name becomes the flake attribute and the hostname. A host directory holds only the settings that differ from the shared defaults. Feature options such as `features.nvidia.enable`, `features.gaming.enable`, and `features.minecraft.enable` live in the shared group and default to off, so a host turns on the hardware it actually has.
+Each directory in `hosts/` is one host, and the directory name becomes the flake attribute and the hostname. A host directory holds only the settings that differ from the common baseline. Feature modules default to off. A host turns on the hardware and applications it actually has. Feature options such as `features.nvidia.enable`, `features.gaming.enable`, and `features.minecraft.enable` live in the shared group.
 
 Files starting with an underscore in a host directory (`_hardware-generated.nix`, `_installer-options.nix`) are written by [`install.sh`](install.sh) and picked up automatically. `install.sh` also creates `configuration.nix` for a host that has none, so a machine that has never been seen before installs with the shared defaults.
 
@@ -90,13 +93,13 @@ Files starting with an underscore in a host directory (`_hardware-generated.nix`
 ```mermaid
 flowchart TD
     subgraph Flake["flake.nix (Flake-Parts Entry Point)"]
-        Inputs["Inputs: nixpkgs (unstable default), stable, flake-parts, import-tree, hjem, nix-flatpak, nvf, mangowc, pi-agent..."]
+        Inputs["Inputs: nixpkgs (unstable default), stable, flake-parts, import-tree, hjem, nix-flatpak, neovim-nightly, mangowc, pi-agent..."]
     end
 
     Tree["inputs.import-tree ./modules<br/>(Filesystem Auto-Discovery)"]
     Flake --> Tree
 
-    subgraph Modules["Dendritic Modules Structure"]
+    subgraph Modules["Auto-imported Modules"]
         Core["modules/core/<br/>helpers, live-links, options, parts, devshell, templates"]
         Features["modules/features/<br/>apps, desktop-env, nvim-src, shell, system"]
         Packages["modules/packages/<br/>boilerplate, dev-init, dualsense-pair, grim, html-server, instrument-serif, maple-mono, plsfail, qs-screenshot, sf-pro, tuxedo, uni-notes"]
@@ -106,7 +109,7 @@ flowchart TD
     Tree --> Features
     Tree --> Packages
 
-    subgraph Composition["Deferred Module Group"]
+    subgraph Composition["Composition"]
         Shared["flake.nixosModules.shared<br/>(Base OS, Shell, Audio, Networking, Desktop Apps)"]
     end
 
@@ -115,8 +118,8 @@ flowchart TD
     Packages --> Composition
 
     subgraph Hosts["Target Machine Configurations"]
-        Host0["nixosConfigurations.desktop<br/>modules/hosts/desktop/"]
-        Host1["nixosConfigurations.laptop<br/>modules/hosts/laptop/"]
+        Host0["nixosConfigurations.desktop<br/>hosts/desktop/"]
+        Host1["nixosConfigurations.laptop<br/>hosts/laptop/"]
     end
 
     Shared --> Host0
@@ -125,12 +128,12 @@ flowchart TD
     click Core href "modules/core" "Open core modules"
     click Features href "modules/features" "Open features modules"
     click Packages href "modules/packages" "Open custom packages"
-    click Host0 href "modules/hosts/desktop" "Open the desktop host configuration"
-    click Host1 href "modules/hosts/laptop" "Open the laptop host configuration"
+    click Host0 href "hosts/desktop" "Open the desktop host configuration"
+    click Host1 href "hosts/laptop" "Open the laptop host configuration"
 ```
 <!-- DIAGRAM:END -->
 
-Every module declares its settings inside `flake.nixosModules.shared`, eliminating cross-file imports and cyclic dependencies.
+Feature modules declare their settings inside `flake.nixosModules.shared`, so features do not import each other directly.
 
 ---
 
@@ -144,7 +147,8 @@ Every module declares its settings inside `flake.nixosModules.shared`, eliminati
 - **Hardware Keyboard Mapping**: Kernel-level Caps Lock swap with Escape configured via udev hwdb (`evdev:atkbd` and `evdev:input`).
 - **Kernel & Performance Tuning**: Mainline Linux kernel (`linuxPackages_latest`) with CPU vulnerability mitigations disabled (`mitigations=off`), `nowatchdog`, zstd-compressed initrd, aggressive swappiness (`10`), and VFS cache pressure (`50`).
 - **Boot Error Notifier**: Custom daemon ([`journal-error-notify.nix`](modules/features/system/journal-error-notify.nix)) that scans boot logs for critical errors, filters out benign noise, and dispatches a desktop notification upon login.
-- **Automated Maintenance**: Fast builds via `nh os switch`, automatic store deduplication (`nix.optimise`), and automated garbage collection keeping the latest 3 generations / 30 days.
+- **Automated Maintenance**: Fast builds via `nh os switch`, automatic store deduplication (`auto-optimise-store`), and automated garbage collection keeping the latest 3 generations / 30 days.
+- **Secrets Management**: `sops-nix` is wired in and ready for encrypted secrets. Add files under `secrets/` and declare them with `sops.secrets`. See [`secrets/README.md`](secrets/README.md) for the key setup.
 
 ### Networking, Mesh VPN & File Synchronisation
 
@@ -201,6 +205,7 @@ For single-instance terminal performance, Tmux session management, Yazi openers,
 - **Fish Shell 4+ & Cached FZF Traversal**: Fast Fish shell with a custom caching engine (`__fzf_cache_fd`) caching `fd` traversal in `$XDG_RUNTIME_DIR/fzf_fd_cache` for 5 minutes with atomic file replacement.
 - **Atuin History Sync**: Shell history synced to the self-hosted server at `atuin.ssnibles.xyz` ([`atuin.nix`](modules/features/shell/atuin.nix)), with Up bound to the synced history search.
 - **Modern Coreutils**: Interactive aliases map the familiar names onto Rust rewrites: `ls`/`tree` to eza, `cat` to bat, `grep` to ripgrep, `find` to fd, `du` to dust, `df` to duf, `ps` to procs, `diff` to difftastic, `xxd` to hexyl, `man` to tldr (with a real man page fallback), and `ping` to gping. `sd`, `ouch`, and `viddy` are installed under their own names. Scripts are untouched because the aliases only exist in interactive shells.
+- **Store & Generation Inspection**: `nvd diff` compares two NixOS generations, `nix-tree` browses a closure interactively, and `nix-du` reports store usage by dependency. They are installed with the rest of the CLI tools in [`cli.nix`](modules/features/shell/cli.nix).
 - **Starship Prompt**: Transient prompt (`>>`) with indicators for Git status, Nix shell, Node.js, Rust, Python, battery levels, and command execution duration.
 
 ### Declarative Neovim & Development
@@ -250,8 +255,9 @@ For hardware acceleration parameters, Modernz theming, SyncTeX setup, and audio 
 - **MPV Video Player**: Hardware-accelerated video player ([`media.nix`](modules/features/apps/media.nix)) using Vulkan `gpu-next` pipeline, zero-copy decode (`vd-lavc-dr=yes`), VP9 YouTube streaming preferences, Vim-style seeking (`h/j/k/l`), and bundled scripts (themed Modernz OSC, idle-reaped Thumbfast thumbnailer, Quality Menu, Smartskip, MPRIS).
 - **Zathura PDF Reader**: Keyboard-driven document viewer with automatic dark mode recolouring matching system theme colours and SyncTeX reverse jumping (`Ctrl + Click` opens Neovim at source line).
 - **PipeWire Low-Latency Audio**: Pro-audio ready PipeWire sound server ([`pipewire.nix`](modules/features/system/pipewire.nix)) with WirePlumber, ALSA, PulseAudio, and JACK support, plus AutoEq equaliser sinks that follow the Aria 2 and HD 450BT automatically (`pipewire-eq on|off|status`).
+- **FL Studio on Wine**: Windows DAW ([`flstudio.nix`](modules/features/apps/flstudio.nix)) running in a pinned `wine-staging` prefix with WineASIO into PipeWire's JACK server, a 256 sample graph period for playable latency, and an `flstudio` wrapper that owns the prefix, the ASIO registration and the winetricks verbs. See the **[FL Studio Guide](docs/wiki/flstudio.md)** for the install steps, audio and MIDI setup, and troubleshooting.
 - **YouTube Playback CLI (`ytplay`)**: Dedicated CLI utility for playing YouTube videos or music directly into MPV.
-- **Music Library (`beets`)**: Tags imports from MusicBrainz and files them into `Artist/Album/Track Title`, with automatic cover art, lyrics, genre, and ReplayGain tagging ([`beets.nix`](modules/features/apps/beets.nix)).
+- **Music Library (`beets`)**: Tags imports from MusicBrainz and files them into `Artist/Album/Track Title`, with automatic cover art, lyrics, genre, and ReplayGain tagging ([`beets.nix`](modules/features/apps/beets.nix)). FAT-safe filenames keep the library copyable to the microSD card in the HiBy player and to the Navidrome server with identical names. See the **[Music Library Pipeline Guide](docs/wiki/music-library.md)** for the naming rules, the card workflow, and the Navidrome settings.
 - **Fooyin Music Player**: Customisable Qt library player ([`fooyin.nix`](modules/features/apps/fooyin.nix)) with a palette-matched theme, a track list, an album cover grid, and an artwork and metadata sidebar. See the **[Fooyin Player & Theming Guide](docs/wiki/fooyin.md)** for the theme format and colour-role mapping.
 - **Sonora Music Client**: Native Rust streaming and local-file player ([`sonora.nix`](modules/features/apps/sonora.nix)) built from the upstream flake and substituted from `sonora.cachix.org`, so the Rust tree is downloaded rather than compiled.
 - **Nuvio Desktop**: Stremio-addon media player (`com.nuvio.media.desktop`) delivered as a sandboxed Flatpak bundle tracked from GitHub releases — see the [Flatpak Guide](docs/wiki/flatpak.md).
@@ -322,25 +328,41 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │       ├── esp32-arduino.md
 │       ├── firefox.md
 │       ├── flatpak.md
+│       ├── flstudio.md
 │       ├── fooyin.md
 │       ├── frame.md
 │       ├── gaming.md
 │       ├── index.md
 │       ├── jujutsu.md
 │       ├── media-audio.md
+│       ├── music-library.md
 │       ├── neovim.md
 │       ├── networking-sync.md
 │       ├── qml-testing.md
 │       ├── quickshell.md
 │       ├── terminal-workflow.md
-│       └── wramp.md
+│       ├── wramp.md
+│       └── zellij.md
 ├── flake.lock
 ├── flake.nix
+├── hosts/
+│   ├── baseline.nix
+│   ├── default.nix
+│   ├── desktop/
+│   │   ├── _hardware-generated.nix
+│   │   ├── _installer-options.nix
+│   │   └── configuration.nix
+│   ├── laptop/
+│   │   ├── _hardware-generated.nix
+│   │   ├── _installer-options.nix
+│   │   └── configuration.nix
+│   └── shared.nix
 ├── install.sh
 ├── modules/
 │   ├── core/
 │   │   ├── checks.nix
 │   │   ├── devshell.nix
+│   │   ├── formatting.nix
 │   │   ├── helpers.nix
 │   │   ├── live-links.nix
 │   │   ├── options.nix
@@ -353,6 +375,7 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   │   ├── content-creation.nix
 │   │   │   ├── development.nix
 │   │   │   ├── firefox/
+│   │   │   ├── flstudio.nix
 │   │   │   ├── foot.nix
 │   │   │   ├── fooyin/
 │   │   │   ├── fooyin.nix
@@ -370,7 +393,10 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   │   ├── sonora.nix
 │   │   │   ├── spicetify-theme/
 │   │   │   ├── spotify.nix
-│   │   │   └── wramp.nix
+│   │   │   ├── startpage/
+│   │   │   ├── wramp.nix
+│   │   │   ├── yazi/
+│   │   │   └── yazi.nix
 │   │   ├── desktop-env/
 │   │   │   ├── _text-mime-types.nix
 │   │   │   ├── cursors.nix
@@ -400,29 +426,21 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   └── system/
 │   │       ├── base.nix
 │   │       ├── bluetooth.nix
+│   │       ├── dbus.nix
 │   │       ├── flatpak/
 │   │       ├── journal-error-notify.nix
 │   │       ├── nvidia.nix
+│   │       ├── openlogi.nix
 │   │       ├── openssh.nix
 │   │       ├── pipewire/
 │   │       ├── pipewire.nix
 │   │       ├── podman-vm.nix
+│   │       ├── sops.nix
 │   │       ├── startup.nix
 │   │       ├── syncthing.nix
 │   │       ├── tailscale.nix
 │   │       ├── user.nix
 │   │       └── wallpapers.nix
-│   ├── hosts/
-│   │   ├── default.nix
-│   │   ├── desktop/
-│   │   │   ├── _hardware-generated.nix
-│   │   │   ├── _installer-options.nix
-│   │   │   └── configuration.nix
-│   │   ├── laptop/
-│   │   │   ├── _hardware-generated.nix
-│   │   │   ├── _installer-options.nix
-│   │   │   └── configuration.nix
-│   │   └── shared.nix
 │   ├── packages/
 │   │   ├── boilerplate/
 │   │   │   ├── boilerplate.py
@@ -467,6 +485,8 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 ├── screenshots/
 │   ├── image_20260911_130931.png
 │   └── image_20260911_132149.png
+├── secrets/
+│   └── README.md
 ├── statix.toml
 ├── templates/
 │   ├── esp32-arduino/
@@ -575,7 +595,7 @@ curl -fsSL https://raw.githubusercontent.com/Ssnibles/NixConfig/HEAD/install.sh 
 
 | Flag | Argument | Description |
 | :--- | :--- | :--- |
-| `--host` | `<host>` | Host to install. Any name works; a new one is created under `modules/hosts` with the shared defaults |
+| `--host` | `<host>` | Host to install. Any name works; a new one is created under `hosts` with the shared defaults |
 | `--disk` | `<path>` | Installation target drive (e.g., `/dev/nvme0n1`, `/dev/sda`) |
 | `--user` | `<name>` | Primary username to configure (defaults to `josh`) |
 | `--copy-ssh-key` | `<path>` | Local public key file to install into `~/.ssh/authorized_keys` |
@@ -615,9 +635,9 @@ mkdir -p /mnt/etc
 ln -sfn ../home/josh/NixConfig /mnt/etc/nixos
 
 # 5. Pick a host name. A new name works too: the shared defaults apply until
-#    you add machine specific settings to modules/hosts/<host>/configuration.nix.
+#    you add machine specific settings to hosts/<host>/configuration.nix.
 HOST=desktop
-HOST_DIR=/mnt/etc/nixos/modules/hosts/$HOST
+HOST_DIR=/mnt/etc/nixos/hosts/$HOST
 mkdir -p "$HOST_DIR"
 
 # 6. Generate the hardware config and the installer options. Both are picked up
@@ -639,7 +659,7 @@ EOF
 EOF
 
 # 8. Stage the generated files so the flake sees them
-git -C /mnt/home/josh/NixConfig add "modules/hosts/$HOST"
+git -C /mnt/home/josh/NixConfig add "hosts/$HOST"
 
 # 9. Install NixOS and set password
 nixos-install --flake "/mnt/etc/nixos#$HOST"
@@ -799,10 +819,18 @@ direnv allow
 
 **Included tools**:
 
-- **Nix**: `nixfmt`, `statix`, `deadnix`, and `nil`
+- **Nix**: `treefmt`, `nixfmt`, `statix`, `deadnix`, and `nil`
 - **Rust**: `rustc`, `cargo`, `rust-analyzer`, `clippy`, and `rustfmt`
 - **Shell**: Fish, entered automatically
 - **Scaffolding**: `boilerplate` and `dev-init`
+
+The pre-commit hook is installed when the shell starts, so the first `git commit` after `nix develop` runs the same checks.
+
+### Formatting and hooks
+
+`nix fmt` runs treefmt across Nix, Lua, Python, and shell files. The same wrapper is installed as a pre-commit hook, so `git commit` formats and checks the staged files locally. `nix flake check` runs the treefmt and pre-commit checks too, which keeps the workflow usable when GitHub Actions is unavailable.
+
+Generated host files such as `_hardware-generated.nix` and `_installer-options.nix` are excluded from formatting.
 
 ### ESP32 Arduino Template (`esp32-arduino`)
 

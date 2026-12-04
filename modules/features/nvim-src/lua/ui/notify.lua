@@ -44,9 +44,7 @@ local history = {}
 local next_id = 0
 local spinner = { frame = 0, timer = nil }
 
-local function strwidth(text)
-	return vim.fn.strdisplaywidth(text)
-end
+local strwidth = vim.api.nvim_strwidth
 
 --- @param timer uv.uv_timer_t?
 local function stop_timer(timer)
@@ -54,6 +52,18 @@ local function stop_timer(timer)
 		pcall(timer.stop, timer)
 		pcall(timer.close, timer)
 	end
+end
+
+--- Longest prefix of `word` that fits in `width` cells, as a character count.
+--- @param word string
+--- @param width integer
+--- @return integer
+local function fitting_chars(word, width)
+	local chars = vim.fn.strchars(word)
+	while chars > 0 and strwidth(vim.fn.strcharpart(word, 0, chars)) > width do
+		chars = chars - 1
+	end
+	return chars
 end
 
 --- Wrap to `width` cells at spaces; break words that are wider than a line.
@@ -64,31 +74,24 @@ local function wrap(text, width)
 	local lines = {}
 	for _, paragraph in ipairs(vim.split(text, "\n", { plain = true })) do
 		local line = ""
-		local line_width = 0
 		for _, word in ipairs(vim.split(paragraph, "%s+", { trimempty = true })) do
-			local word_width = strwidth(word)
-			if line_width > 0 and line_width + 1 + word_width > width then
-				lines[#lines + 1] = line
-				line, line_width = "", 0
-			end
-			if word_width > width then
-				local rest = word
-				while strwidth(rest) > width do
-					local chars = vim.fn.strchars(rest)
-					while chars > 0 and strwidth(vim.fn.strcharpart(rest, 0, chars)) > width do
-						chars = chars - 1
-					end
+			local candidate = line == "" and word or (line .. " " .. word)
+			if strwidth(candidate) <= width then
+				line = candidate
+			else
+				if line ~= "" then
+					lines[#lines + 1] = line
+					line = ""
+				end
+				while strwidth(word) > width do
+					local chars = fitting_chars(word, width)
 					if chars == 0 then
 						break
 					end
-					lines[#lines + 1] = vim.fn.strcharpart(rest, 0, chars)
-					rest = vim.fn.strcharpart(rest, chars)
+					lines[#lines + 1] = vim.fn.strcharpart(word, 0, chars)
+					word = vim.fn.strcharpart(word, chars)
 				end
-				line = rest
-				line_width = strwidth(rest)
-			else
-				line = line == "" and word or (line .. " " .. word)
-				line_width = line_width + (line_width > 0 and 1 or 0) + word_width
+				line = word
 			end
 		end
 		lines[#lines + 1] = line
@@ -148,18 +151,13 @@ end
 --- @return table[]
 local function level_marks(line, start, icon, label, group, limit)
 	local marks = {}
-	if start < limit then
-		marks[1] = { line = line, start = start, stop = math.min(start + #icon, limit), group = group }
+	local function add(from, text)
+		if from < limit then
+			marks[#marks + 1] = { line = line, start = from, stop = math.min(from + #text, limit), group = group }
+		end
 	end
-	local label_start = start + #icon + 1
-	if label_start < limit then
-		marks[2] = {
-			line = line,
-			start = label_start,
-			stop = math.min(label_start + #label, limit),
-			group = group,
-		}
-	end
+	add(start, icon)
+	add(start + #icon + 1, label)
 	return marks
 end
 
@@ -243,18 +241,6 @@ local function card_width()
 	return math.max(10, math.min(WIDTH, vim.o.columns - 2 * MARGIN - 2))
 end
 
---- @param item table
---- @param max_lines integer
-local function trim(item, max_lines)
-	if #item.lines <= max_lines or max_lines < 3 then
-		return
-	end
-	local lines = vim.list_slice(item.lines, 1, max_lines - 1)
-	lines[#lines + 1] = " …"
-	item.lines = lines
-	item.height = #lines
-end
-
 --- Point the frame at the level colour, so the border matches the icon and the
 --- label. Runs on every refresh, because a progress card changes style when it
 --- finishes.
@@ -267,15 +253,23 @@ local function apply_border(item)
 	vim.wo[item.win].winhighlight = ("Normal:NormalFloat,FloatBorder:%s"):format(group)
 end
 
+--- Push the rendered lines and marks into the item's buffer.
+--- @param item table
+local function draw(item)
+	if not (item.buf and vim.api.nvim_buf_is_valid(item.buf)) then
+		return
+	end
+	vim.api.nvim_buf_set_lines(item.buf, 0, -1, false, item.lines)
+	vim.api.nvim_buf_clear_namespace(item.buf, NS, 0, -1)
+	apply_marks(item.buf, item.marks)
+end
+
+--- Re-render an item from its fields, then repaint it.
 --- @param item table
 local function refresh_item(item)
 	item.lines, item.marks = render(item.source, item.level, item.message, item.width, item.style)
 	item.height = #item.lines
-	if item.buf and vim.api.nvim_buf_is_valid(item.buf) then
-		vim.api.nvim_buf_set_lines(item.buf, 0, -1, false, item.lines)
-		vim.api.nvim_buf_clear_namespace(item.buf, NS, 0, -1)
-		apply_marks(item.buf, item.marks)
-	end
+	draw(item)
 	apply_border(item)
 	if item.win and vim.api.nvim_win_is_valid(item.win) and vim.api.nvim_win_get_height(item.win) ~= item.height then
 		vim.api.nvim_win_set_config(item.win, { height = item.height })
@@ -442,7 +436,7 @@ end
 --- Drop the oldest notification first, so progress cards are not pushed out by
 --- ordinary messages that arrive in the same burst.
 local function drop_one()
-	for index, item in ipairs(active) do
+	for _, item in ipairs(active) do
 		if not item.group then
 			close_item(item.id, false)
 			return
@@ -452,20 +446,15 @@ local function drop_one()
 end
 
 local function fit()
-	local max_height = bottom_row() + 1
+	local max_height = bottom_row()
 	while #active > 1 and (#active > MAX_VISIBLE or total_height() > max_height) do
 		drop_one()
-	end
-	if #active > 0 then
-		trim(active[#active], max_height - 2)
 	end
 end
 
 --- @param item table
 local function open_item(item)
 	item.buf = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_lines(item.buf, 0, -1, false, item.lines)
-	apply_marks(item.buf, item.marks)
 	item.win = vim.api.nvim_open_win(item.buf, false, {
 		relative = "editor",
 		anchor = "SE",
@@ -482,6 +471,7 @@ local function open_item(item)
 	vim.wo[item.win].winblend = 0
 	vim.wo[item.win].wrap = false
 	vim.wo[item.win].cursorline = false
+	draw(item)
 	apply_border(item)
 end
 
@@ -520,7 +510,7 @@ local function add_item(source, level, message, style, opts)
 		if timeout == nil then
 			timeout = math.min(level_info(level).timeout + math.max(0, #lines - 3) * 250, 15000)
 		end
-		item.timeout = timeout and timeout > 0 and timeout or nil
+		item.timeout = type(timeout) == "number" and timeout > 0 and timeout or nil
 		arm_timer(item)
 	end
 
@@ -529,7 +519,8 @@ local function add_item(source, level, message, style, opts)
 	return item
 end
 
-local function reflow()
+--- Re-wrap every card for the new editor size, then re-stack them.
+local function refit()
 	local width = card_width()
 	for _, item in ipairs(active) do
 		if item.width ~= width then
@@ -537,10 +528,6 @@ local function reflow()
 			refresh_item(item)
 		end
 	end
-end
-
-local function refit()
-	reflow()
 	fit()
 	position()
 end
@@ -590,10 +577,8 @@ local function on_progress(args)
 			group = { client_id = client_id, tasks = {}, order = {} }
 			groups[client_id] = group
 		end
-		if group.timer then
-			stop_timer(group.timer)
-			group.timer = nil
-		end
+		stop_timer(group.timer)
+		group.timer = nil
 		if not group.tasks[key] then
 			group.order[#group.order + 1] = key
 		end
@@ -616,7 +601,6 @@ local function on_progress(args)
 		return
 	end
 
-	local task = group.tasks[key]
 	if value.kind == "end" then
 		group.tasks[key] = nil
 		for index, k in ipairs(group.order) do
@@ -642,6 +626,7 @@ local function on_progress(args)
 		return
 	end
 
+	local task = group.tasks[key]
 	task.title = value.title or task.title
 	task.message = value.message or task.message
 	task.percentage = value.percentage or task.percentage

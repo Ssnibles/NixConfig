@@ -62,7 +62,7 @@ _: {
             n = "nvim";
             t = "tmux";
             imv = "imv-dir";
-            build-nixconf = "$HOME/NixConfig/build.sh";
+            build-nixconf = "${config.nixos.configRepo}/build.sh";
           };
         # man and ping are fish functions rather than aliases: both need to fall
         # back to the real utility instead of breaking common invocations.
@@ -354,7 +354,7 @@ _: {
         ".config/fish/functions/nixconf.fish" = {
           text = ''
             function nixconf --description "Jump to NixConfig and show repo status"
-                set -l repo "$HOME/NixConfig"
+                set -l repo "${config.nixos.configRepo}"
                 if test -d "$repo"
                     cd "$repo"
                     jj log --limit 5
@@ -369,7 +369,7 @@ _: {
         ".config/fish/functions/nixup.fish" = {
           text = ''
             function nixup --description "Update NixOS configuration and rebuild"
-                set -l repo "$HOME/NixConfig"
+                set -l repo "${config.nixos.configRepo}"
                 if test -d "$repo"
                     cd "$repo"
                     jj git fetch

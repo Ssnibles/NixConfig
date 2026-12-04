@@ -25,17 +25,17 @@ IMAGE="docker.io/library/ubuntu:22.04"
 # distrobox create asks "Do you want to pull the image now? [Y/n]" when the
 # image is missing; pre-pulling here avoids that.
 pull_image() {
-    local image="$1"
-    if podman image exists "$image" 2>/dev/null; then
-        return 0
-    fi
-    if command -v podman >/dev/null 2>&1; then
-        podman pull "$image"
-    elif command -v docker >/dev/null 2>&1; then
-        docker pull "$image"
-    else
-        echo "Warning: neither podman nor docker found; letting distrobox pull $image" >&2
-    fi
+  local image="$1"
+  if podman image exists "$image" 2>/dev/null; then
+    return 0
+  fi
+  if command -v podman >/dev/null 2>&1; then
+    podman pull "$image"
+  elif command -v docker >/dev/null 2>&1; then
+    docker pull "$image"
+  else
+    echo "Warning: neither podman nor docker found; letting distrobox pull $image" >&2
+  fi
 }
 
 # Pinned wandwramp release artefacts.
@@ -47,35 +47,35 @@ WRAMP_TRIM_URL="https://github.com/wandwramp/trim/releases/download/3.0.0/trim"
 WRAMP_REMOTERC_URL="https://raw.githubusercontent.com/wandwramp/remote/3.0.0/remoterc.dfl"
 
 print_usage() {
-    echo "Usage: $0 [options]"
-    echo ""
-    echo "Options:"
-    echo "  -k, --keep          Do NOT recreate/delete the container; use the existing one"
-    echo "  -c, --name NAME     Custom distrobox name (Default: wramp)"
-    echo "  -h, --help          Show this help message"
+  echo "Usage: $0 [options]"
+  echo ""
+  echo "Options:"
+  echo "  -k, --keep          Do NOT recreate/delete the container; use the existing one"
+  echo "  -c, --name NAME     Custom distrobox name (Default: wramp)"
+  echo "  -h, --help          Show this help message"
 }
 
 # Parse options
 while [[ $# -gt 0 ]]; do
-    case "$1" in
-        -k|--keep)
-            KEEP_EXISTING=true
-            shift 1
-            ;;
-        -c|--name)
-            CONTAINER_NAME="$2"
-            shift 2
-            ;;
-        -h|--help)
-            print_usage
-            exit 0
-            ;;
-        *)
-            echo "Error: Unknown option $1" >&2
-            print_usage
-            exit 1
-            ;;
-    esac
+  case "$1" in
+  -k | --keep)
+    KEEP_EXISTING=true
+    shift 1
+    ;;
+  -c | --name)
+    CONTAINER_NAME="$2"
+    shift 2
+    ;;
+  -h | --help)
+    print_usage
+    exit 0
+    ;;
+  *)
+    echo "Error: Unknown option $1" >&2
+    print_usage
+    exit 1
+    ;;
+  esac
 done
 
 # Flags required for GUI display rendering and optional USB passthrough to a
@@ -84,21 +84,21 @@ DISTROBOX_FLAGS="-e GDK_BACKEND=x11 --privileged -v /dev/bus/usb:/dev/bus/usb"
 
 # Recreate or reuse the container
 if [ "$KEEP_EXISTING" = true ]; then
-    echo "=== [1/4] Keeping Existing Container ($CONTAINER_NAME) ==="
-    if ! distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
-        echo "Container '$CONTAINER_NAME' does not exist. Creating it anyway..."
-        pull_image "$IMAGE"
-        distrobox create --name "$CONTAINER_NAME" --image "$IMAGE" --additional-flags "$DISTROBOX_FLAGS"
-    fi
-else
-    echo "=== [1/4] Removing Old Distrobox Container ($CONTAINER_NAME) ==="
-    if distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
-        distrobox stop "$CONTAINER_NAME" --yes || true
-        distrobox rm "$CONTAINER_NAME" --yes || true
-    fi
-    echo "=== [2/4] Creating New Distrobox Container ($CONTAINER_NAME) ==="
+  echo "=== [1/4] Keeping Existing Container ($CONTAINER_NAME) ==="
+  if ! distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
+    echo "Container '$CONTAINER_NAME' does not exist. Creating it anyway..."
     pull_image "$IMAGE"
     distrobox create --name "$CONTAINER_NAME" --image "$IMAGE" --additional-flags "$DISTROBOX_FLAGS"
+  fi
+else
+  echo "=== [1/4] Removing Old Distrobox Container ($CONTAINER_NAME) ==="
+  if distrobox list | grep -q "^[^|]*| $CONTAINER_NAME "; then
+    distrobox stop "$CONTAINER_NAME" --yes || true
+    distrobox rm "$CONTAINER_NAME" --yes || true
+  fi
+  echo "=== [2/4] Creating New Distrobox Container ($CONTAINER_NAME) ==="
+  pull_image "$IMAGE"
+  distrobox create --name "$CONTAINER_NAME" --image "$IMAGE" --additional-flags "$DISTROBOX_FLAGS"
 fi
 
 echo "=== [3/4] Installing WRAMP Toolchain, Simulator & Utilities ==="
@@ -178,5 +178,5 @@ WSIM
 
 echo "=== [4/4] Setup Complete! ==="
 if [ -t 0 ] && [ -t 1 ]; then
-    exec distrobox enter "$CONTAINER_NAME"
+  exec distrobox enter "$CONTAINER_NAME"
 fi

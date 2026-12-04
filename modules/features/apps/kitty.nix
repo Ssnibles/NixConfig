@@ -25,30 +25,27 @@ _: {
         ;
 
       kittyConfig = ''
-        # Use one shared process for single instance launches. All windows then
-        # share a GPU sprite cache and use less memory.
-        ${lib.optionalString cfg.singleInstance ''
-          allow_remote_control ${cfg.allowRemoteControl}
-        ''}
+        # One shared process keeps the GPU sprite cache warm across windows.
+        allow_remote_control socket-only
 
         # Font.
         font_family ${cfg.fontFamily}
         font_size ${toString cfg.fontSize}
 
         # Padding.
-        window_padding_width ${toString cfg.paddingY} ${toString cfg.paddingX}
+        window_padding_width 10 10
 
         # Cursor.
-        cursor_shape ${cfg.cursorShape}
-        cursor_blink_interval ${if cfg.cursorBlink then "-1" else "0"}
+        cursor_shape block
+        cursor_blink_interval 0
 
         # Window behaviour.
-        confirm_os_window_close ${if cfg.confirmCloseSurface then "1" else "0"}
-        hide_window_decorations ${if cfg.windowDecoration then "no" else "yes"}
+        confirm_os_window_close 0
+        hide_window_decorations yes
 
         # Scrollback and limits.
-        scrollback_lines ${toString cfg.scrollbackLines}
-        max_image_bytes ${toString cfg.imageStorageLimit}
+        scrollback_lines 2000
+        max_image_bytes 16777216
 
         # Do not keep a second pager history buffer.
         scrollback_pager_history_size 0
@@ -90,11 +87,7 @@ _: {
     in
     {
       options.features.kitty = {
-        enable = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Enable Kitty terminal emulator.";
-        };
+        enable = lib.mkEnableOption "the Kitty terminal emulator";
 
         package = lib.mkOption {
           type = lib.types.package;
@@ -119,75 +112,6 @@ _: {
           type = lib.types.ints.positive;
           default = 12;
           description = "Terminal font size in points.";
-        };
-
-        paddingX = lib.mkOption {
-          type = lib.types.ints.unsigned;
-          default = 10;
-          description = "Horizontal window padding in pixels.";
-        };
-
-        paddingY = lib.mkOption {
-          type = lib.types.ints.unsigned;
-          default = 10;
-          description = "Vertical window padding in pixels.";
-        };
-
-        cursorShape = lib.mkOption {
-          type = lib.types.enum [
-            "block"
-            "beam"
-            "underline"
-          ];
-          default = "block";
-          description = "Cursor shape.";
-        };
-
-        cursorBlink = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Enable cursor blinking.";
-        };
-
-        confirmCloseSurface = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Confirm closing window.";
-        };
-
-        windowDecoration = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Enable window decorations.";
-        };
-
-        scrollbackLines = lib.mkOption {
-          type = lib.types.ints.positive;
-          default = 2000;
-          description = "Maximum scrollback lines (Kitty measures this in lines, not bytes). Lower values cap per-window scrollback RAM.";
-        };
-
-        imageStorageLimit = lib.mkOption {
-          type = lib.types.ints.unsigned;
-          default = 16777216;
-          description = "Maximum bytes allocated for image data per window (set 0 to disable). Capped to keep the kitty graphics-protocol cache lean.";
-        };
-
-        singleInstance = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Run Kitty as a single shared instance (server mode). Concurrent `kitty --single-instance` launches open windows in this one process, sharing its GPU sprite cache and reducing per-window RAM.";
-        };
-
-        allowRemoteControl = lib.mkOption {
-          type = lib.types.enum [
-            "no"
-            "yes"
-            "socket-only"
-            "socket"
-          ];
-          default = "socket-only";
-          description = "Remote control policy. socket-only accepts control only over the Unix socket (required for --single-instance) while preventing programs inside kitty from driving it via the TTY.";
         };
 
         extraConfig = lib.mkOption {

@@ -543,10 +543,6 @@ _: {
       };
 
       config = lib.mkIf cfg.enable {
-        features.default-apps.browser = lib.mkIf (cfg.defaultBrowser && !config.features.helium.enable) (
-          lib.mkDefault "firefox"
-        );
-
         environment.systemPackages = [
           (pkgs.writeShellScriptBin "firefox" ''
             exec ${lib.getExe cfg.package} "$@"

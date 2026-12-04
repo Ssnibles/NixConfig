@@ -15,22 +15,22 @@
 }:
 let
   tokens = {
-    bg = c.bg;
+    inherit (c) bg;
     bg_subtle = c.bgSubtle;
-    fg = c.fg;
+    inherit (c) fg;
     fg_mid = c.fgMid;
     fg_dim = c.fgDim;
-    accent = c.accent;
-    red = c.red;
-    orange = c.orange;
-    yellow = c.yellow;
-    green = c.green;
-    teal = c.teal;
-    purple = c.purple;
+    inherit (c) accent;
+    inherit (c) red;
+    inherit (c) orange;
+    inherit (c) yellow;
+    inherit (c) green;
+    inherit (c) teal;
+    inherit (c) purple;
 
-    zjbar = zjbar;
-    zjcmd = zjcmd;
-    home = home;
+    inherit zjbar;
+    inherit zjcmd;
+    inherit home;
     zellij_bin = zellijBin;
     fish_bin = fishBin;
     yazi_bin = yaziBin;

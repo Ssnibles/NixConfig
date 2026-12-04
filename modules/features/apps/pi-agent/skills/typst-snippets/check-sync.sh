@@ -20,7 +20,10 @@ else
   theme="$repo/modules/packages/uni-notes/theme.typ"
 fi
 
-fail() { echo "typst-snippet drift: $1" >&2; exit 1; }
+fail() {
+  echo "typst-snippet drift: $1" >&2
+  exit 1
+}
 
 [ -f "$lua" ] || fail "missing $lua"
 [ -f "$typ" ] || fail "missing $typ"
@@ -34,8 +37,8 @@ for binding in "theme(" "note-title(" "callout(" "card(" "qa(" "uml-class(" \
 done
 
 # Tables keep themselves together across page breaks.
-grep -q 'show table: it => keep-together(it)' "$theme" \
-  || fail "theme.typ does not keep tables together"
+grep -q 'show table: it => keep-together(it)' "$theme" ||
+  fail "theme.typ does not keep tables together"
 
 # 2. the `page` snippet imports the theme rather than inlining it.
 grep -q '#import "/templates/theme.typ": \*' "$lua" || fail "page snippet does not import the theme"

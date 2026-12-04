@@ -1,6 +1,9 @@
 # Global options and shared defaults.
-# Values here use lib.mkDefault, so a host can override them normally. Only put a
-# value in a host file when it really differs between hosts.
+# Feature defaults live in the modules that own them, or in hosts/baseline.nix.
+# Only put a value here when it is genuinely global.
+#
+# The short top-level names (`username`, `wallpaper`, `theme`, `features`) are
+# the config's public option namespace. Host metadata lives under `nixos.*`.
 _: {
   flake.nixosModules.shared =
     { lib, ... }:
@@ -53,60 +56,6 @@ _: {
           Regexes for known harmless journal messages. Used for systemd
           LogFilterPatterns and the boot error notification.
         '';
-      };
-
-      # Shared defaults for all hosts. Per host overrides are at the bottom.
-      config = lib.mapAttrsRecursive (_: lib.mkDefault) {
-        features = {
-          # Compositor choice differs per host, so these are only defaults.
-          hyprland.enable = false;
-          mangowc.enable = true;
-          niri.enable = false;
-          quickshell.enable = true;
-          vicinae.enable = true;
-          shikane.enable = true;
-
-          # The browser is chosen by whichever one below sets defaultBrowser.
-          # Helium wins if both are enabled.
-          default-apps.enable = true;
-
-          helium = {
-            enable = true;
-            defaultBrowser = true;
-          };
-          firefox = {
-            enable = false;
-            defaultBrowser = true;
-          };
-
-          kitty = {
-            enable = true;
-            defaultTerminal = true;
-          };
-
-          spotify.enable = true;
-          fooyin.enable = true;
-          sonora.enable = true;
-          beets.enable = true;
-          frame.enable = true;
-          hermes.enable = false;
-          wramp.enable = false;
-          pi-agent = {
-            enable = true;
-            interactiveChoice = true;
-            gitCheckpoint = true;
-            protectedPaths = true;
-            defaultProvider = "deepseek";
-            defaultModel = "deepseek-flash";
-          };
-
-          syncthing.enable = true;
-          tailscale.enable = true;
-          podman-vm.enable = true;
-          bluetooth.enable = true;
-          flatpak.enable = true;
-          openlogi.enable = false;
-        };
       };
     };
 }

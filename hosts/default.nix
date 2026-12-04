@@ -1,5 +1,6 @@
 # Host configurations.
-# Each directory under modules/hosts is one host. The flake outputs, the
+# This file is loaded explicitly from flake.nix, outside the auto-imported
+# modules tree. Each directory here is one host. The flake outputs, the
 # hostname and the module group name all come from the directory name, so
 # adding a host is just a new directory. install.sh creates one for machines
 # that have no committed configuration yet.
@@ -36,13 +37,15 @@ let
     );
 in
 {
-  # Features contribute to flake.nixosModules.shared. Every host imports it.
+  # Features contribute to flake.nixosModules.shared. Every host imports it,
+  # then the shared baseline, then its own settings.
   config.flake.nixosConfigurations = lib.genAttrs hosts (
     name:
     inputs.nixpkgs.lib.nixosSystem {
       specialArgs = { inherit inputs; };
       modules = [
         config.flake.nixosModules.shared
+        ./baseline.nix
         { networking.hostName = lib.mkDefault (toHostName name); }
       ]
       ++ hostModules name;

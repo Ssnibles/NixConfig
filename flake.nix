@@ -20,6 +20,16 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
 
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    pre-commit-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     hjem = {
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -109,6 +119,11 @@
     # top of NixOS' built-in module (which only provides `enable`).
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.7.0";
 
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Minecraft Bedrock (Windows GDK build) on Linux, via Wine/Proton with
     # native Xbox sign-in. The flake exposes a single wrapped package.
     bedrock-on-linux = {
@@ -157,12 +172,12 @@
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.devenv.flakeModule
-        # Host directories hold plain NixOS modules that modules/hosts/default.nix
-        # wires up per machine. Importing them here as well would evaluate them
-        # as flake-parts modules, where options such as `boot` do not exist.
-        (inputs.import-tree (
-          i: i.filterNot (path: builtins.match "/hosts/[^/]+/.*" path != null)
-        ) ./modules)
+        inputs.treefmt-nix.flakeModule
+        inputs.pre-commit-hooks.flakeModule
+        # Hosts live outside modules/ so import-tree never sees them.
+        ./hosts/default.nix
+        ./hosts/shared.nix
+        (inputs.import-tree ./modules)
       ];
     };
 }

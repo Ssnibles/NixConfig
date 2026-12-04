@@ -53,7 +53,7 @@ modules/features/nvim-src/                5881 lines
     │   └── highlights.lua                 246  data
     ├── ui/
     │   ├── init.lua                       16
-    │   ├── notify.lua                     826  notifications, borders and LSP progress
+    │   ├── notify.lua                     811  notifications, borders and LSP progress
     │   ├── statusline/
     │   │   ├── init.lua                   57   assembly and width budget
     │   │   ├── mode.lua                   82   mode, selection, macro

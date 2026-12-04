@@ -2,6 +2,10 @@
 # Links from the NixConfig checkout into the home directory. They point at the
 # working tree, so edits take effect without a rebuild. Consumers register an
 # entry in nixos.liveLinks and this module writes one activation script.
+#
+# Hjem manages files from the store. These links have to point at the mutable
+# checkout instead, and the parent ownership plus contents mode are not covered
+# by a plain Hjem file entry.
 _: {
   flake.nixosModules.shared =
     {

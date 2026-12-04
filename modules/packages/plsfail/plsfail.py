@@ -68,7 +68,9 @@ def main() -> int:
         result = subprocess.run(command, capture_output=True, text=True)
 
         if result.returncode != 0:
-            print_progress(level, f"try {attempt}: failed with exit code {result.returncode}")
+            print_progress(
+                level, f"try {attempt}: failed with exit code {result.returncode}"
+            )
             if result.stdout:
                 sys.stdout.write(result.stdout)
                 sys.stdout.flush()

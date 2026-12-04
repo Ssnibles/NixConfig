@@ -27,18 +27,49 @@ fontpath=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --expect) expect="${2:?--expect needs a name}"; shift 2 ;;
-    --compile) compile=1; shift ;;
-    --theme) theme="${2:?--theme needs a path}"; shift 2 ;;
-    --package-path) pkgpath="${2:?--package-path needs a directory}"; shift 2 ;;
-    --font-path) fontpath="${2:?--font-path needs a directory}"; shift 2 ;;
-    -h|--help) usage; exit 0 ;;
-    -*) echo "check-skills: unknown option: $1" >&2; exit 1 ;;
-    *) [ -z "$skill" ] || { echo "check-skills: unexpected argument: $1" >&2; exit 1; }; skill="$1"; shift ;;
+  --expect)
+    expect="${2:?--expect needs a name}"
+    shift 2
+    ;;
+  --compile)
+    compile=1
+    shift
+    ;;
+  --theme)
+    theme="${2:?--theme needs a path}"
+    shift 2
+    ;;
+  --package-path)
+    pkgpath="${2:?--package-path needs a directory}"
+    shift 2
+    ;;
+  --font-path)
+    fontpath="${2:?--font-path needs a directory}"
+    shift 2
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  -*)
+    echo "check-skills: unknown option: $1" >&2
+    exit 1
+    ;;
+  *)
+    [ -z "$skill" ] || {
+      echo "check-skills: unexpected argument: $1" >&2
+      exit 1
+    }
+    skill="$1"
+    shift
+    ;;
   esac
 done
 
-fail() { echo "check-skills: $*" >&2; exit 1; }
+fail() {
+  echo "check-skills: $*" >&2
+  exit 1
+}
 
 [ -n "$skill" ] || fail "usage: check-skills.sh <skill-dir> [--expect <name>] [--compile --theme <theme.typ> ...]"
 [ -d "$skill" ] || fail "$skill is not a directory"

@@ -31,13 +31,7 @@
         inputs.spicetify-nix.nixosModules.default
       ];
 
-      options.features.spotify = {
-        enable = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Whether to enable Spotify with Spicetify.";
-        };
-      };
+      options.features.spotify.enable = lib.mkEnableOption "Spotify with Spicetify";
 
       config = lib.mkIf config.features.spotify.enable {
         programs.spicetify = {

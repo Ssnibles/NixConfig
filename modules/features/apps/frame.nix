@@ -14,7 +14,7 @@ _: {
       cfg = config.features.frame;
 
       container = "frame";
-      setupScript = "~/NixConfig/assets/setup_frame.sh";
+      setupScript = "${config.nixos.configRepo}/assets/setup_frame.sh";
 
       # Run the client in the container and pass through URLs.
       frame = mkDistroboxTool {

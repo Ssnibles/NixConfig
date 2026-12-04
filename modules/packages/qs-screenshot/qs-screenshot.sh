@@ -9,13 +9,22 @@ mode="image"
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --frozen) frozen="${2:-}"; shift 2 ;;
-    --crop)   crop="${2:-}";   shift 2 ;;
-    --mode)   mode="${2:-}";   shift 2 ;;
-    *)
-      echo "qs-screenshot: unknown argument: $1" >&2
-      exit 2
-      ;;
+  --frozen)
+    frozen="${2:-}"
+    shift 2
+    ;;
+  --crop)
+    crop="${2:-}"
+    shift 2
+    ;;
+  --mode)
+    mode="${2:-}"
+    shift 2
+    ;;
+  *)
+    echo "qs-screenshot: unknown argument: $1" >&2
+    exit 2
+    ;;
   esac
 done
 
@@ -54,6 +63,6 @@ else
     filename="$target_dir/screenshot_$stamp-$n.png"
   done
   cp "$work" "$filename"
-  wl-copy -t image/png < "$filename"
+  wl-copy -t image/png <"$filename"
   notify-send -a Screenshot "Screenshot" "Saved $(basename "$filename")"
 fi

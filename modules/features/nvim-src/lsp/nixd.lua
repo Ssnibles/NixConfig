@@ -22,7 +22,7 @@ local function host_exists(root, host)
 	if not root or host == "" then
 		return false
 	end
-	return vim.uv.fs_stat(("%s/modules/hosts/%s"):format(root, host)) ~= nil
+	return vim.uv.fs_stat(("%s/hosts/%s"):format(root, host)) ~= nil
 end
 local function detect_nix_host(root)
 	local from_env = vim.env.NIX_CONFIG_HOST

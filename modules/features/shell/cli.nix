@@ -26,6 +26,11 @@
           duf
           dust
           microfetch
+          # Store and generation inspection. graphviz renders nix-du output.
+          graphviz
+          nix-du
+          nix-tree
+          nvd
           eza
           fd
           file

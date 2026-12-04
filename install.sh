@@ -3,7 +3,10 @@
 set -euo pipefail
 
 # Ensure running as root early before prompting or creating files
-[[ $EUID -ne 0 ]] && { echo -e "\033[0;31m  ERROR: Run as root: sudo bash install.sh\033[0m" >&2; exit 1; }
+[[ $EUID -ne 0 ]] && {
+  echo -e "\033[0;31m  ERROR: Run as root: sudo bash install.sh\033[0m" >&2
+  exit 1
+}
 
 REPO_URL="https://github.com/Ssnibles/NixConfig.git"
 SSH_REPO_URL="git@github.com:Ssnibles/NixConfig.git"
@@ -16,16 +19,28 @@ DEFAULT_USERNAME="josh"
 export NIX_CONFIG="extra-experimental-features = nix-command flakes"
 
 # Colours & logging
-RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
-BLUE='\033[0;34m'; BOLD='\033[1m'; DIM='\033[2m'; NC='\033[0m'
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+BOLD='\033[1m'
+DIM='\033[2m'
+NC='\033[0m'
 
-info()    { echo -e "${BLUE}  ->${NC} $*"; }
+info() { echo -e "${BLUE}  ->${NC} $*"; }
 success() { echo -e "${GREEN}  OK${NC} $*"; }
-warn()    { echo -e "${YELLOW}  !${NC} $*"; }
-die()     { echo -e "${RED}  ERROR:${NC} $*" >&2; exit 1; }
+warn() { echo -e "${YELLOW}  !${NC} $*"; }
+die() {
+  echo -e "${RED}  ERROR:${NC} $*" >&2
+  exit 1
+}
 
-STEP=0; TOTAL_STEPS=8
-step() { STEP=$((STEP + 1)); echo -e "\n${BOLD}---  [ $STEP / $TOTAL_STEPS ]  $*  ---${NC}"; }
+STEP=0
+TOTAL_STEPS=8
+step() {
+  STEP=$((STEP + 1))
+  echo -e "\n${BOLD}---  [ $STEP / $TOTAL_STEPS ]  $*  ---${NC}"
+}
 
 # Helpers
 
@@ -41,15 +56,15 @@ require_cmd() { command -v "$1" >/dev/null 2>&1 || die "Required command '$1' no
 ask() {
   local var="$1" prompt="$2" default="${3:-}" input
   if [[ -c /dev/tty ]]; then
-    if [[ -n "$default" ]]; then
-      read -rp "$prompt [$default]: " input < /dev/tty
+    if [[ -n $default ]]; then
+      read -rp "$prompt [$default]: " input </dev/tty
       printf -v "$var" '%s' "${input:-$default}"
     else
-      read -rp "$prompt: " input < /dev/tty
+      read -rp "$prompt: " input </dev/tty
       printf -v "$var" '%s' "$input"
     fi
   else
-    if [[ -n "$default" ]]; then
+    if [[ -n $default ]]; then
       read -rp "$prompt [$default]: " input
       printf -v "$var" '%s' "${input:-$default}"
     else
@@ -68,10 +83,10 @@ settle_disk() {
 
 # Set up ~/.ssh/authorized_keys from a local file or a GitHub username.
 install_ssh_keys() {
-  local source="$1" method="$2"   # method: "file" | "github"
+  local source="$1" method="$2" # method: "file" | "github"
   local ssh_dir="$MOUNT/home/$USERNAME/.ssh"
   mkdir -p "$ssh_dir"
-  if [[ "$method" == "file" ]]; then
+  if [[ $method == "file" ]]; then
     cp "$source" "$ssh_dir/authorized_keys"
     success "Copied SSH key from $source"
   elif curl -fsSL "https://github.com/${source}.keys" -o "$ssh_dir/authorized_keys" && [[ -s "$ssh_dir/authorized_keys" ]]; then
@@ -81,7 +96,8 @@ install_ssh_keys() {
     rm -f "$ssh_dir/authorized_keys"
     return
   fi
-  chmod 700 "$ssh_dir"; chmod 600 "$ssh_dir/authorized_keys"
+  chmod 700 "$ssh_dir"
+  chmod 600 "$ssh_dir/authorized_keys"
   nixos-enter --root "$MOUNT" -- chown -R "$USERNAME:users" "/home/$USERNAME/.ssh"
 }
 
@@ -103,20 +119,57 @@ PROMPT_USER=true
 
 while [[ $# -gt 0 ]]; do
   case $1 in
-    --host)                HOST="$2";                              shift 2 ;;
-    --disk)                DISK="$2";                              shift 2 ;;
-    --user)                USERNAME="$2"; PROMPT_USER=false;       shift 2 ;;
-    --no-reboot)           NO_REBOOT=true;                         shift   ;;
-    --skip-format)         SKIP_FORMAT=true;                       shift   ;;
-    --update)              UPDATE=true;                            shift   ;;
-    --overwrite)           OVERWRITE=true;                         shift   ;;
-    -y|--yes)              AUTO_CONFIRM=true;                      shift   ;;
-    --ssh-key-from-github) SSH_KEY_GITHUB="$2";                    shift 2 ;;
-    --copy-ssh-key)        COPY_SSH_KEY="$2";                      shift 2 ;;
-    --log)                 LOG_FILE="$2";                          shift 2 ;;
-    --dry-run)             DRY_RUN=true;                           shift   ;;
-    -h|--help)
-      cat <<EOF
+  --host)
+    HOST="$2"
+    shift 2
+    ;;
+  --disk)
+    DISK="$2"
+    shift 2
+    ;;
+  --user)
+    USERNAME="$2"
+    PROMPT_USER=false
+    shift 2
+    ;;
+  --no-reboot)
+    NO_REBOOT=true
+    shift
+    ;;
+  --skip-format)
+    SKIP_FORMAT=true
+    shift
+    ;;
+  --update)
+    UPDATE=true
+    shift
+    ;;
+  --overwrite)
+    OVERWRITE=true
+    shift
+    ;;
+  -y | --yes)
+    AUTO_CONFIRM=true
+    shift
+    ;;
+  --ssh-key-from-github)
+    SSH_KEY_GITHUB="$2"
+    shift 2
+    ;;
+  --copy-ssh-key)
+    COPY_SSH_KEY="$2"
+    shift 2
+    ;;
+  --log)
+    LOG_FILE="$2"
+    shift 2
+    ;;
+  --dry-run)
+    DRY_RUN=true
+    shift
+    ;;
+  -h | --help)
+    cat <<EOF
 Usage: sudo bash install.sh [options]
 
   Without flags the installer is interactive and reads from /dev/tty.
@@ -143,14 +196,18 @@ Examples:
   curl -fsSL https://raw.githubusercontent.com/Ssnibles/NixConfig/HEAD/install.sh | sudo bash -s -- --host laptop --disk /dev/sda --user alice
   curl -fsSL https://raw.githubusercontent.com/Ssnibles/NixConfig/HEAD/install.sh | sudo bash -s -- --host desktop --skip-format --no-reboot
 EOF
-      exit 0 ;;
-    *) warn "Unknown argument: $1"; shift ;;
+    exit 0
+    ;;
+  *)
+    warn "Unknown argument: $1"
+    shift
+    ;;
   esac
 done
 
 # Interactive prompts for missing values
-[[ "$PROMPT_USER" == true ]] && ask USERNAME "  Enter username" "$USERNAME"
-[[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]*$ ]] || \
+[[ $PROMPT_USER == true ]] && ask USERNAME "  Enter username" "$USERNAME"
+[[ $USERNAME =~ ^[a-z_][a-z0-9_-]*$ ]] ||
   die "Invalid username '$USERNAME'. Use lowercase letters, digits, underscore, or hyphen, starting with a letter or underscore."
 
 # Logging
@@ -161,7 +218,7 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 # Cleanup trap
 cleanup() {
   local code=$?
-  if [[ $code -ne 0 && "$DRY_RUN" == false ]]; then
+  if [[ $code -ne 0 && $DRY_RUN == false ]]; then
     warn "Install failed (exit $code) -- cleaning up mounts..."
     umount -R "$MOUNT" 2>/dev/null || true
     swapoff -a 2>/dev/null || true
@@ -173,11 +230,11 @@ trap cleanup EXIT
 # Preflight
 echo -e "\n${BOLD}---  NixOS Bootstrap Installer  ---${NC}"
 [[ -d /nix/store ]] || die "This doesn't look like a NixOS live environment."
-[[ "$DRY_RUN" == true ]] && warn "DRY-RUN -- no disk changes will be made."
+[[ $DRY_RUN == true ]] && warn "DRY-RUN -- no disk changes will be made."
 
 require_cmd nix
 require_cmd nixos-generate-config
-if [[ "$SKIP_FORMAT" == false && "$DRY_RUN" == false ]]; then
+if [[ $SKIP_FORMAT == false && $DRY_RUN == false ]]; then
   for cmd in sgdisk wipefs mkfs.fat mkfs.ext4 partprobe; do require_cmd "$cmd"; done
 fi
 
@@ -196,41 +253,47 @@ success "Network OK"
 # 2 · DISK SELECTION
 step "Disk"
 
-if [[ "$SKIP_FORMAT" == true ]]; then
+if [[ $SKIP_FORMAT == true ]]; then
   info "--skip-format set: existing partitions will be mounted by label."
-  [[ -n "$DISK" ]] && { warn "Disk argument ignored in skip-format mode (labels are used)."; DISK=""; }
+  [[ -n $DISK ]] && {
+    warn "Disk argument ignored in skip-format mode (labels are used)."
+    DISK=""
+  }
 else
-  if [[ -z "$DISK" ]]; then
+  if [[ -z $DISK ]]; then
     echo "  Available block devices:"
-    lsblk -d -o NAME,SIZE,MODEL --noheadings | grep -v loop \
-      | awk '{name=$1; size=$2; $1=""; $2=""; sub(/^[[:space:]]+/, ""); printf "    /dev/%-12s %6s  %s\n", name, size, $0}'
+    lsblk -d -o NAME,SIZE,MODEL --noheadings | grep -v loop |
+      awk '{name=$1; size=$2; $1=""; $2=""; sub(/^[[:space:]]+/, ""); printf "    /dev/%-12s %6s  %s\n", name, size, $0}'
     echo
     ask DISK "  Enter disk (e.g., /dev/sda or /dev/nvme0n1)"
   fi
-  [[ -b "$DISK" ]] || die "Disk '$DISK' not found."
-  [[ "$(lsblk -dno TYPE "$DISK")" == "disk" ]] || \
+  [[ -b $DISK ]] || die "Disk '$DISK' not found."
+  [[ "$(lsblk -dno TYPE "$DISK")" == "disk" ]] ||
     die "Target '$DISK' is not a whole disk (type: $(lsblk -dno TYPE "$DISK"))."
 
   # NVMe-style names (ending in a digit) need a 'p' separator before the
   # partition number; SATA-style names do not.
-  [[ "$DISK" =~ [0-9]$ ]] && PART_PREFIX="p" || PART_PREFIX=""
+  [[ $DISK =~ [0-9]$ ]] && PART_PREFIX="p" || PART_PREFIX=""
   PART_EFI="${DISK}${PART_PREFIX}1"
   PART_ROOT="${DISK}${PART_PREFIX}2"
 
   warn "This will ERASE all data on ${DISK}!"
   echo "    $PART_EFI   -- 512 MiB EFI System Partition (FAT32)"
   echo "    $PART_ROOT  -- remainder, ext4 (root)"
-  if [[ "$DRY_RUN" == false && "$AUTO_CONFIRM" == false ]]; then
+  if [[ $DRY_RUN == false && $AUTO_CONFIRM == false ]]; then
     ask CONFIRM "  Type 'yes' to continue"
-    [[ "$CONFIRM" == "yes" ]] || { info "Aborted."; exit 0; }
+    [[ $CONFIRM == "yes" ]] || {
+      info "Aborted."
+      exit 0
+    }
   fi
 fi
 
 # 3 · PARTITIONING (UEFI + ext4)
 step "Partitioning"
-if [[ "$SKIP_FORMAT" == true ]]; then
+if [[ $SKIP_FORMAT == true ]]; then
   info "Skipping partitioning (using existing labels)."
-elif [[ "$DRY_RUN" == true ]]; then
+elif [[ $DRY_RUN == true ]]; then
   info "Dry-run: would wipe $DISK and create:"
   echo "    $PART_EFI   -- 512 MiB EFI System Partition (FAT32)"
   echo "    $PART_ROOT  -- remainder, ext4 (root)"
@@ -247,33 +310,33 @@ else
   wipefs -a "$DISK" --force
 
   info "Creating GPT partitions..."
-  sgdisk --new=1:0:+512M --typecode=1:ef00 --change-name=1:EFI "$DISK" \
-    || die "Failed to create EFI partition."
-  sgdisk --new=2:0:0 --typecode=2:8300 --change-name=2:nixos "$DISK" \
-    || die "Failed to create Root partition."
+  sgdisk --new=1:0:+512M --typecode=1:ef00 --change-name=1:EFI "$DISK" ||
+    die "Failed to create EFI partition."
+  sgdisk --new=2:0:0 --typecode=2:8300 --change-name=2:nixos "$DISK" ||
+    die "Failed to create Root partition."
 
   settle_disk "$DISK"
   sleep 2
-  [[ -b "$PART_ROOT" ]] || die "Partition $PART_ROOT did not appear after partitioning."
+  [[ -b $PART_ROOT ]] || die "Partition $PART_ROOT did not appear after partitioning."
 
   info "Cleaning residual signatures..."
   wipefs -a "$PART_EFI" --force >/dev/null 2>&1 || true
   wipefs -a "$PART_ROOT" --force >/dev/null 2>&1 || true
 
   info "Formatting partitions..."
-  mkfs.fat -F 32 -n EFI    "$PART_EFI"
-  mkfs.ext4 -F -L nixos    "$PART_ROOT"
+  mkfs.fat -F 32 -n EFI "$PART_EFI"
+  mkfs.ext4 -F -L nixos "$PART_ROOT"
 
   success "Disk partitioned and formatted successfully"
 fi
 
 # 4 · MOUNT
 step "Mounting"
-if [[ "$DRY_RUN" == false ]]; then
+if [[ $DRY_RUN == false ]]; then
   umount -R "$MOUNT" 2>/dev/null || true
   # Only scrub the mountpoint when we formatted the disk; in --skip-format mode
   # the user expects existing data to be preserved.
-  [[ "$SKIP_FORMAT" == false ]] && rm -rf "${MOUNT:?}"/* 2>/dev/null || true
+  [[ $SKIP_FORMAT == false ]] && rm -rf "${MOUNT:?}"/* 2>/dev/null || true
 
   settle_disk "${DISK:-}"
   info "Mounting root partition (label: nixos)..."
@@ -288,18 +351,18 @@ fi
 step "Cloning NixOS config"
 TARGET="$MOUNT/etc/nixos"
 HOME_TARGET="$MOUNT/home/$USERNAME/NixConfig"
-if [[ "$DRY_RUN" == false ]]; then
+if [[ $DRY_RUN == false ]]; then
   mkdir -p "$MOUNT/home/$USERNAME"
 
-  if [[ -e "$HOME_TARGET" || -L "$HOME_TARGET" ]]; then
-    if [[ "$OVERWRITE" == true ]]; then
+  if [[ -e $HOME_TARGET || -L $HOME_TARGET ]]; then
+    if [[ $OVERWRITE == true ]]; then
       info "--overwrite set: removing existing $HOME_TARGET..."
       rm -rf "$HOME_TARGET"
     else
       warn "Directory already exists: $HOME_TARGET"
       ask OVERWRITE_ANSWER "  Remove and re-clone" "N"
-      [[ "$OVERWRITE_ANSWER" =~ ^[Yy]([Ee][Ss])?$ ]] \
-        || die "Aborted: existing $HOME_TARGET kept."
+      [[ $OVERWRITE_ANSWER =~ ^[Yy]([Ee][Ss])?$ ]] ||
+        die "Aborted: existing $HOME_TARGET kept."
       info "Removing existing $HOME_TARGET..."
       rm -rf "$HOME_TARGET"
     fi
@@ -309,14 +372,14 @@ if [[ "$DRY_RUN" == false ]]; then
   run_git clone -b "$CONFIG_BRANCH" "$REPO_URL" "$HOME_TARGET"
 
   info "Configuring Git remote 'origin' to SSH ($SSH_REPO_URL)..."
-  run_git -C "$HOME_TARGET" remote set-url origin "$SSH_REPO_URL" || \
+  run_git -C "$HOME_TARGET" remote set-url origin "$SSH_REPO_URL" ||
     warn "Could not set Git remote URL to SSH."
 
   # Symlink /etc/nixos -> /home/$USERNAME/NixConfig (relative, so it resolves
   # correctly both under /mnt during install and at / after reboot).
   info "Creating symlink /etc/nixos -> /home/$USERNAME/NixConfig"
   mkdir -p "$MOUNT/etc"
-  if [[ -e "$TARGET" || -L "$TARGET" ]]; then
+  if [[ -e $TARGET || -L $TARGET ]]; then
     warn "Backing up existing $TARGET..."
     mv "$TARGET" "$TARGET.bak.$(date +%s)"
   fi
@@ -331,19 +394,19 @@ step "Hardware config and installer options"
 # The host is chosen here, after the clone, so the prompt can list the actual
 # host directories. Any name is accepted: a new one gets a minimal
 # configuration.nix and uses the shared defaults.
-if [[ -z "$HOST" ]]; then
+if [[ -z $HOST ]]; then
   echo "  Existing host configurations (or type a new name):"
-  if [[ -d "$HOME_TARGET/modules/hosts" ]]; then
-    find "$HOME_TARGET/modules/hosts" -mindepth 1 -maxdepth 1 -type d -printf '    %f\n' | sort
+  if [[ -d "$HOME_TARGET/hosts" ]]; then
+    find "$HOME_TARGET/hosts" -mindepth 1 -maxdepth 1 -type d -printf '    %f\n' | sort
   fi
   ask HOST "  Select host"
 fi
-[[ "$HOST" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]] || \
+[[ $HOST =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]] ||
   die "Invalid host name '$HOST'. Use letters, digits, or hyphens, starting with a letter or digit."
-if [[ "$DRY_RUN" == false && ! -f "$HOME_TARGET/modules/hosts/$HOST/configuration.nix" ]]; then
+if [[ $DRY_RUN == false && ! -f "$HOME_TARGET/hosts/$HOST/configuration.nix" ]]; then
   info "No configuration for '$HOST' yet; creating one with the shared defaults"
-  mkdir -p "$HOME_TARGET/modules/hosts/$HOST"
-  cat > "$HOME_TARGET/modules/hosts/$HOST/configuration.nix" <<'EOF'
+  mkdir -p "$HOME_TARGET/hosts/$HOST"
+  cat >"$HOME_TARGET/hosts/$HOST/configuration.nix" <<'EOF'
 # Generated by install.sh for a machine with no committed configuration.
 # Shared defaults apply. Add machine specific settings here; hardware comes
 # from _hardware-generated.nix and the username from _installer-options.nix,
@@ -353,26 +416,26 @@ if [[ "$DRY_RUN" == false && ! -f "$HOME_TARGET/modules/hosts/$HOST/configuratio
   nixos.hostRole = "generic";
 }
 EOF
-  run_git -C "$HOME_TARGET" add "modules/hosts/$HOST/configuration.nix" || \
+  run_git -C "$HOME_TARGET" add "hosts/$HOST/configuration.nix" ||
     warn "Could not stage host configuration; the flake may not see it."
 fi
 HOSTNAME="$HOST"
 info "Host: $HOSTNAME"
 
-if [[ "$DRY_RUN" == true ]]; then
+if [[ $DRY_RUN == true ]]; then
   info "Dry-run: would generate hardware config and installer options for host '$HOST'"
 else
-  HW_FILE="$TARGET/modules/hosts/$HOST/_hardware-generated.nix"
-  INSTALLER_FILE="$TARGET/modules/hosts/$HOST/_installer-options.nix"
+  HW_FILE="$TARGET/hosts/$HOST/_hardware-generated.nix"
+  INSTALLER_FILE="$TARGET/hosts/$HOST/_installer-options.nix"
   mkdir -p "$(dirname "$HW_FILE")"
 
   info "Generating hardware config for host '$HOST'..."
-  nixos-generate-config --root /mnt --show-hardware-config > "$HW_FILE" \
-    || die "nixos-generate-config failed."
+  nixos-generate-config --root /mnt --show-hardware-config >"$HW_FILE" ||
+    die "nixos-generate-config failed."
   success "Wrote $HW_FILE"
 
   info "Writing installer options (username)..."
-  cat > "$INSTALLER_FILE" <<EOF
+  cat >"$INSTALLER_FILE" <<EOF
 { lib, ... }:
 {
   username = lib.mkForce "$USERNAME";
@@ -383,22 +446,22 @@ EOF
   # Nix flakes only include files tracked by git. Stage the generated files so
   # the flake actually sees them during installation.
   info "Staging generated files for flake evaluation..."
-  run_git -C "$HOME_TARGET" add "modules/hosts/$HOST/_hardware-generated.nix" || \
+  run_git -C "$HOME_TARGET" add "hosts/$HOST/_hardware-generated.nix" ||
     warn "Could not stage hardware config; the flake may not see it."
-  run_git -C "$HOME_TARGET" add -f "modules/hosts/$HOST/_installer-options.nix" || \
+  run_git -C "$HOME_TARGET" add -f "hosts/$HOST/_installer-options.nix" ||
     warn "Could not stage installer options; the flake may not see them."
 fi
 
 # 7 · FLAKE VALIDATION & INSTALL
 step "Installing NixOS"
-if [[ "$DRY_RUN" == true ]]; then
+if [[ $DRY_RUN == true ]]; then
   info "Dry-run: would validate flake and run nixos-install --flake ${TARGET}#${HOST}"
 else
   info "Validating flake..."
   nix flake metadata "$TARGET" || die "Flake validation failed."
   success "Flake OK"
 
-  if [[ "$UPDATE" == true ]]; then
+  if [[ $UPDATE == true ]]; then
     info "Updating flake inputs..."
     nix flake update "$TARGET" || die "nix flake update failed."
   fi
@@ -410,7 +473,7 @@ fi
 
 # 8 · POST-INSTALL
 step "Post-install setup"
-if [[ "$DRY_RUN" == false ]]; then
+if [[ $DRY_RUN == false ]]; then
   echo
   info "Set a password for root:"
   until nixos-enter --root "$MOUNT" -- passwd root; do warn "Try again."; done
@@ -422,48 +485,51 @@ if [[ "$DRY_RUN" == false ]]; then
   success "Password set for ${USERNAME}"
 
   info "Fixing ownership of /home/${USERNAME}..."
-  nixos-enter --root "$MOUNT" -- chown -R "$USERNAME:users" "/home/$USERNAME" || \
+  nixos-enter --root "$MOUNT" -- chown -R "$USERNAME:users" "/home/$USERNAME" ||
     warn "Could not fix ownership. After reboot run: sudo chown -R $USERNAME:users /home/$USERNAME"
 
   # SSH keys -- local file takes precedence over GitHub import.
-  if [[ -n "$COPY_SSH_KEY" ]]; then
-    if [[ -f "$COPY_SSH_KEY" ]]; then
+  if [[ -n $COPY_SSH_KEY ]]; then
+    if [[ -f $COPY_SSH_KEY ]]; then
       install_ssh_keys "$COPY_SSH_KEY" "file"
     else
       warn "SSH key file not found: $COPY_SSH_KEY -- skipping."
     fi
   else
     GH_USER="$SSH_KEY_GITHUB"
-    [[ -z "$GH_USER" ]] && ask GH_USER "  Import SSH keys from GitHub? Enter username (or Enter to skip)"
-    [[ -n "$GH_USER" ]] && install_ssh_keys "$GH_USER" "github"
+    [[ -z $GH_USER ]] && ask GH_USER "  Import SSH keys from GitHub? Enter username (or Enter to skip)"
+    [[ -n $GH_USER ]] && install_ssh_keys "$GH_USER" "github"
   fi
 
   info "Copying install log to target..."
   mkdir -p "$MOUNT/var/log"
-  cp "$LOG_FILE" "$MOUNT/var/log/nixos-install.log" 2>/dev/null || \
+  cp "$LOG_FILE" "$MOUNT/var/log/nixos-install.log" 2>/dev/null ||
     warn "Could not copy install log to /var/log"
 fi
 
 # DONE
 echo -e "\n${BOLD}---  Summary  ---${NC}"
 echo -e "  ${GREEN}${BOLD}Installation complete!${NC}"
-if [[ "$DRY_RUN" == false && -n "$DISK" ]]; then
+if [[ $DRY_RUN == false && -n $DISK ]]; then
   lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$DISK" 2>/dev/null | sed 's/^/    /' || true
 fi
 echo
 info "Username:    $USERNAME"
 info "Hostname:    $HOSTNAME"
 info "Log file:    $LOG_FILE"
-[[ "$DRY_RUN" == false ]] && info "Target log:  /var/log/nixos-install.log"
+[[ $DRY_RUN == false ]] && info "Target log:  /var/log/nixos-install.log"
 echo
 echo -e "  ${BOLD}After reboot:${NC}"
 echo -e "  ${DIM}1. Log in as ${USERNAME}${NC}"
 echo -e "  ${DIM}2. Config is at ~/NixConfig (and /etc/nixos)${NC}"
 echo -e "  ${DIM}3. Rebuild:  sudo nixos-rebuild switch --flake ~/NixConfig#${HOST}${NC}"
 echo
-[[ "$DRY_RUN" == true ]] && { warn "Dry-run complete -- nothing was changed."; exit 0; }
+[[ $DRY_RUN == true ]] && {
+  warn "Dry-run complete -- nothing was changed."
+  exit 0
+}
 
-if [[ "$NO_REBOOT" == true ]]; then
+if [[ $NO_REBOOT == true ]]; then
   info "--no-reboot set; not rebooting."
   info "You can inspect the mounted system at $MOUNT"
   exit 0

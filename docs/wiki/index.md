@@ -39,12 +39,16 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 ### Media, Audio & Applications
 - **[Media, Document Viewer & Audio Stack](media-audio.md)**  
   High-performance media tools: MPV video player with Vulkan `gpu-next` pipeline and custom scripts (`modernz`, `thumbfast`), Zathura PDF reader with theme-aware dark mode and SyncTeX Neovim jumping, PipeWire low-latency audio with AutoEq equaliser sinks, the beets music library manager, the themed Fooyin library player, and `ytplay`.
+- **[Music Library Pipeline: Beets, microSD & Navidrome](music-library.md)**  
+  End-to-end path from `beet import` to the HiBy player and the server: FAT-safe filenames, the Opus conversion, the microSD copy, the local server copy, Navidrome settings (`PurgeMissing`, artwork cache), and the faults these rules prevent.
 - **[Fooyin Player & Theming Guide](fooyin.md)**  
   Fooyin module, palette-driven Qt theme, `.fyt` format, `FyTheme` storage, colour-role mapping, `Minimal` layout, layout state, library requirements, and troubleshooting.
 - **[Firefox & Sidebery Customisation](firefox.md)**  
   Guide for customising Firefox Developer Edition native UI (`userChrome.css`), Sidebery vertical tab bar (`userContent.css`), offline startpage WebExtension, and Helium browser alternative.
 - **[Gaming, Steam & DualSense Controllers](gaming.md)**  
   Gaming configuration on NixOS: Steam with Millennium UI skinning overlay, Gamescope sandboxed micro-compositor sessions, MangoHud performance overlay, and PlayStation 5 DualSense controller pairing via `dualsense-pair`.
+- **[FL Studio on Wine](flstudio.md)**  
+  Running the Windows DAW on NixOS: the `flstudio` wrapper and its prefix, installing from an Image-Line account, WineASIO into PipeWire's JACK server, the 256 sample graph period, MIDI, Windows plugins and sample libraries on the data volume, and the faults behind silence.
 - **[Frame Remote Desktop Client](frame.md)**  
   Nutanix Frame Desktop-as-a-Service client inside an isolated Ubuntu 24.04 Distrobox container: repacked `.deb` with a container-safe post-install script, host `frame` launcher, `frame://` SSO URL handling, audio passthrough, and USB device redirection.
 
@@ -74,6 +78,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **WRAMP Toolchain** | `modules/features/apps/wramp.nix` | `assets/setup_wramp.sh` | [wramp.md](wramp.md) |
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
 | **Fooyin Player** | `modules/features/apps/fooyin.nix` | `apps/fooyin/theme-writer.cpp`, `apps/fooyin/minimal.fyl`, `~/.config/fooyin`, `~/.local/state/fooyin` | [fooyin.md](fooyin.md) |
+| **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/navi/_snippets.nix` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
 | **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `apps/startpage/`, `vimiumrc` | [firefox.md](firefox.md) |
 | **Gaming & Minecraft** | `modules/features/apps/gaming.nix`, `apps/minecraft.nix` | `dualsense-pair/`, Prism Launcher, BedrockOnLinux | [gaming.md](gaming.md) |
 | **Frame Remote Desktop** | `modules/features/apps/frame.nix` | `assets/setup_frame.sh` | [frame.md](frame.md) |

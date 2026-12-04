@@ -6,18 +6,8 @@
     {
       pkgs,
       config,
-      lib,
       ...
     }:
-    let
-      # Packages allowed despite deprecation or security warnings.
-      permittedInsecure = [ ];
-
-      nixpkgsConfig = {
-        allowUnfree = true;
-        permittedInsecurePackages = permittedInsecure;
-      };
-    in
     {
       imports = [
         inputs.hjem.nixosModules.default
@@ -25,20 +15,19 @@
 
       config = {
         nixpkgs = {
-          config = nixpkgsConfig;
+          config = self.lib.nixpkgsConfig;
           overlays = [
-            inputs.millennium.overlays.default
             (_: prev: {
               # Extra channels for packages that need a newer or older release.
               # The system default is nixpkgs itself; see flake.nix.
               unstable = import inputs.nixpkgs-unstable {
                 inherit (prev.stdenv.hostPlatform) system;
-                config = nixpkgsConfig;
+                config = self.lib.nixpkgsConfig;
               };
               # Use pkgs.stable.<pkg> if a package breaks on unstable.
               stable = import inputs.nixpkgs-stable {
                 inherit (prev.stdenv.hostPlatform) system;
-                config = nixpkgsConfig;
+                config = self.lib.nixpkgsConfig;
               };
             })
             # nixpkgs builds sesh with Go 1.27, but its mock generation uses
@@ -60,11 +49,9 @@
           # cache.nixos.org is already the default, so only add extra caches.
           substituters = [
             "https://nix-community.cachix.org"
-            "https://sonora.cachix.org"
           ];
           trusted-public-keys = [
             "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-            "sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q="
           ];
           download-buffer-size = 524288000;
           auto-optimise-store = true;
@@ -109,20 +96,6 @@
 
           # Add ~/.local/bin to the session PATH for uv, cargo, and pipx tools.
           localBinInPath = true;
-        };
-
-        hjem.users.${config.username}.files = {
-          ".config/nixpkgs/config.nix" = {
-            clobber = true;
-            text = ''
-              {
-                allowUnfree = true;
-                permittedInsecurePackages = [
-                  ${lib.concatMapStringsSep "\n    " (pkg: ''"${pkg}"'') permittedInsecure}
-                ];
-              }
-            '';
-          };
         };
 
         # Local time and locale.

@@ -54,13 +54,7 @@ function M.search()
 	if ok and count and count.total and count.total > 0 then
 		local capped = count.incomplete == 1 and "+" or ""
 		local direction = kind == "/" and " FWD" or kind == "?" and " BWD" or ""
-		text = ("%%#StlSearch# %s %d/%d%s%s"):format(
-			icons.search,
-			count.current or 0,
-			count.total,
-			capped,
-			direction
-		)
+		text = ("%%#StlSearch# %s %d/%d%s%s"):format(icons.search, count.current or 0, count.total, capped, direction)
 	elseif typing then
 		text = ("%%#StlSearch# %s NO MATCH"):format(icons.search)
 	end

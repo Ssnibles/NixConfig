@@ -38,8 +38,8 @@ latest_tag() {
     --output /dev/null --write-out '%{url_effective}' \
     "https://github.com/$owner/$repo/releases/latest")" || return 1
   case "$url" in
-    */releases/tag/*) printf '%s\n' "${url##*/}" ;;
-    *) return 1 ;;
+  */releases/tag/*) printf '%s\n' "${url##*/}" ;;
+  *) return 1 ;;
   esac
 }
 
@@ -149,17 +149,17 @@ install_bundle() (
   fi
 
   install_app_icons "$app_id"
-  printf '%s\n' "$tag" > "$state_file"
+  printf '%s\n' "$tag" >"$state_file"
   log "installed $app_id $tag"
 )
 
 main() {
-  if (( $# == 0 )); then
+  if (($# == 0)); then
     log "no bundles configured"
     return 0
   fi
 
-  if (( $# % 5 != 0 )); then
+  if (($# % 5 != 0)); then
     error "internal error: bundle arguments are not in groups of five"
     return 2
   fi
@@ -174,7 +174,7 @@ main() {
   mkdir -p "$STATE_DIR"
 
   local failed=0
-  while (( $# > 0 )); do
+  while (($# > 0)); do
     install_bundle "$1" "$2" "$3" "$4" "$5" || failed=1
     shift 5
   done

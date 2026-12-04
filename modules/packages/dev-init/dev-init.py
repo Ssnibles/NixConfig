@@ -51,7 +51,12 @@ def language_files(language: str) -> dict[Path, str]:
 
 
 def planned_paths(language: str) -> set[Path]:
-    paths = {Path(".envrc"), Path(".gitignore"), Path("devenv.nix"), Path("devenv.yaml")}
+    paths = {
+        Path(".envrc"),
+        Path(".gitignore"),
+        Path("devenv.nix"),
+        Path("devenv.yaml"),
+    }
     paths.update(
         Path(".gitignore") if path.name == "gitignore" else path
         for path in language_files(language)
@@ -85,7 +90,9 @@ def write_project(target: Path, language: str, name: str) -> None:
                 handle.write("\n" + render(content, name, package).rstrip() + "\n")
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(render(content, name, package).rstrip() + "\n", encoding="utf-8")
+        path.write_text(
+            render(content, name, package).rstrip() + "\n", encoding="utf-8"
+        )
 
 
 def parse_args() -> argparse.Namespace:
@@ -93,7 +100,9 @@ def parse_args() -> argparse.Namespace:
         description="Create a devenv project for Python, Rust, Go, web, or C.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("path", nargs="?", help="Project directory (use . for the current directory)")
+    parser.add_argument(
+        "path", nargs="?", help="Project directory (use . for the current directory)"
+    )
     parser.add_argument(
         "-l",
         "--language",

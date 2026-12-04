@@ -11,7 +11,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 README="$REPO_ROOT/README.md"
 CHECK_ONLY=false
 
-if [[ "${1:-}" == "--check" ]]; then
+if [[ ${1:-} == "--check" ]]; then
   CHECK_ONLY=true
 fi
 
@@ -50,7 +50,8 @@ tree_listing() {
 }
 
 TREE_BODY=$(tree_listing "$REPO_ROOT" "" 4)
-export TREE_CONTENT=$(cat <<EOF
+export TREE_CONTENT=$(
+  cat <<EOF
 <!-- TREE:START -->
 \`\`\`
 $TREE_BODY
@@ -62,14 +63,14 @@ EOF
 # Detect features
 FEATURES=()
 for f in "$REPO_ROOT/modules/features"/*/; do
-  [[ -d "$f" ]] || continue
+  [[ -d $f ]] || continue
   FEATURES+=("$(basename "$f")")
 done
 
 # Detect packages
 PACKAGES=()
 for p in "$REPO_ROOT/modules/packages"/*/; do
-  [[ -d "$p" ]] || continue
+  [[ -d $p ]] || continue
   PACKAGES+=("$(basename "$p")")
 done
 
@@ -78,8 +79,8 @@ PACKAGES_STR=$(printf "%s, " "${PACKAGES[@]}" | sed 's/, $//')
 
 # Detect hosts
 HOSTS=()
-for h in "$REPO_ROOT/modules/hosts"/*/; do
-  [[ -d "$h" ]] || continue
+for h in "$REPO_ROOT/hosts"/*/; do
+  [[ -d $h ]] || continue
   HOSTS+=("$(basename "$h")")
 done
 
@@ -88,25 +89,26 @@ HOST_EDGES=""
 HOST_CLICKS=""
 i=0
 for h in "${HOSTS[@]}"; do
-  HOST_NODES+="        Host$i[\"nixosConfigurations.$h<br/>modules/hosts/$h/\"]"$'\n'
+  HOST_NODES+="        Host$i[\"nixosConfigurations.$h<br/>hosts/$h/\"]"$'\n'
   HOST_EDGES+="    Shared --> Host$i"$'\n'
-  HOST_CLICKS+="    click Host$i href \"modules/hosts/$h\" \"Open the $h host configuration\""$'\n'
+  HOST_CLICKS+="    click Host$i href \"hosts/$h\" \"Open the $h host configuration\""$'\n'
   i=$((i + 1))
 done
 
 # Build new Mermaid diagram
-export DIAGRAM_CONTENT=$(cat <<EOF
+export DIAGRAM_CONTENT=$(
+  cat <<EOF
 <!-- DIAGRAM:START -->
 \`\`\`mermaid
 flowchart TD
     subgraph Flake["flake.nix (Flake-Parts Entry Point)"]
-        Inputs["Inputs: nixpkgs (unstable default), stable, flake-parts, import-tree, hjem, nix-flatpak, nvf, mangowc, pi-agent..."]
+        Inputs["Inputs: nixpkgs (unstable default), stable, flake-parts, import-tree, hjem, nix-flatpak, neovim-nightly, mangowc, pi-agent..."]
     end
 
     Tree["inputs.import-tree ./modules<br/>(Filesystem Auto-Discovery)"]
     Flake --> Tree
 
-    subgraph Modules["Dendritic Modules Structure"]
+    subgraph Modules["Auto-imported Modules"]
         Core["modules/core/<br/>helpers, live-links, options, parts, devshell, templates"]
         Features["modules/features/<br/>${FEATURES_STR}"]
         Packages["modules/packages/<br/>${PACKAGES_STR}"]
@@ -116,7 +118,7 @@ flowchart TD
     Tree --> Features
     Tree --> Packages
 
-    subgraph Composition["Deferred Module Group"]
+    subgraph Composition["Composition"]
         Shared["flake.nixosModules.shared<br/>(Base OS, Shell, Audio, Networking, Desktop Apps)"]
     end
 
@@ -136,7 +138,7 @@ ${HOST_CLICKS}\`\`\`
 EOF
 )
 
-if [[ "$CHECK_ONLY" == true ]]; then
+if [[ $CHECK_ONLY == true ]]; then
   perl -0777 -e '
     my $readme = do { local $/; <> };
     my $diag = $ENV{"DIAGRAM_CONTENT"};

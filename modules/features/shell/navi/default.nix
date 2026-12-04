@@ -110,6 +110,7 @@ _: {
 
       snippetData = import ./_snippets.nix {
         inherit mk mkSuggestions;
+        repo = config.nixos.configRepo;
       };
       inherit (snippetData) core snippets;
 

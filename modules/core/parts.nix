@@ -1,5 +1,5 @@
 # Supported target systems.
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   systems = [
     "x86_64-linux"
@@ -12,10 +12,7 @@
     {
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
-        config = {
-          allowUnfree = true;
-          permittedInsecurePackages = [ ];
-        };
+        config = self.lib.nixpkgsConfig;
       };
     };
 }

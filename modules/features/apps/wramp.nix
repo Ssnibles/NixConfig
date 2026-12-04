@@ -12,7 +12,7 @@ _: {
       cfg = config.features.wramp;
 
       container = "wramp";
-      setupScript = "~/NixConfig/assets/setup_wramp.sh";
+      setupScript = "${config.nixos.configRepo}/assets/setup_wramp.sh";
 
       # Run each WRAMP tool inside the container. wsim launches the simulator.
       wramp-tools = [

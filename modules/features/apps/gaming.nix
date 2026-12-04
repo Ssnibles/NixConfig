@@ -6,6 +6,7 @@
       pkgs,
       lib,
       config,
+      inputs,
       ...
     }:
     let
@@ -16,6 +17,8 @@
       options.features.gaming.enable = lib.mkEnableOption "Steam, gamemode and controller support";
 
       config = lib.mkIf cfg.enable {
+        nixpkgs.overlays = [ inputs.millennium.overlays.default ];
+
         programs.steam = {
           enable = true;
           package = pkgs.millennium-steam;

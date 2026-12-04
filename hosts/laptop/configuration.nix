@@ -1,4 +1,4 @@
-# Laptop host settings.
+# Laptop host settings for the HP EliteBook 865 G9.
 # Power profiles, Wi-Fi workarounds, firmware pin, and DFU rules. Hardware comes
 # from _hardware-generated.nix.
 {
@@ -11,6 +11,7 @@
 
   features = {
     mangowc.local = true;
+    shikane.enable = true;
     wramp.enable = true;
   };
 
@@ -31,12 +32,21 @@
   # logs watchdog errors on every reboot, so block it.
   boot.blacklistedKernelModules = [ "sp5100_tco" ];
 
-  # Set the maximum PWM brightness for the HP EliteBook and disable panel
-  # self refresh and panel replay, which cause flicker on an external screen.
+  # Load the AMD GPU early for a clean handoff to the compositor.
+  hardware.amdgpu.initrd.enable = true;
+
+  # Disable panel self refresh and panel replay, which cause flicker on an
+  # external screen. Active P-state gives the Ryzen APU better power scaling.
   boot.kernelParams = [
     "amdgpu.dcdebugmask=0x40410"
+    "amd_pstate=active"
     "pcie_aspm.policy=powersupersave"
   ];
+
+  # If the panel goes white after a display reconfiguration, add
+  # "amdgpu.sg_display=0". If the touchpad is not detected, add the
+  # "synaptics_usb" kernel module. Both appear in the 845 G9 module in
+  # nixos-hardware and may apply to the 865 G9.
 
   swapDevices = [
     {

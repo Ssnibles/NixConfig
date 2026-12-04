@@ -1,5 +1,5 @@
 disabled = []
 ignore = [
   ".direnv",
-  "modules/hosts/*/_hardware-generated.nix",
+  "hosts/*/_hardware-generated.nix",
 ]
