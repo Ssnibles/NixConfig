@@ -27,6 +27,9 @@ Card {
   // Fill the card with the artwork and lay the content over it. The bento board
   // uses this, where the card is roughly square.
   property bool coverCard: false
+  // Narrow popover layout: art beside the details and the transport below, so
+  // the track title keeps the card width instead of sharing it with the buttons.
+  property bool compact: false
 
   readonly property bool hasPlayer: MediaService.hasPlayer
 
@@ -118,7 +121,7 @@ Card {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      spacing: Config.space2xs
+      spacing: Config.spaceXs
 
       Text {
         width: parent.width
@@ -217,10 +220,10 @@ Card {
     y: root.coverCard
       ? parent.height - height - root.contentPadding
       : (parent.height - height) / 2
-    spacing: root.coverCard ? Config.spaceXl : Config.spaceMd
+    spacing: root.coverCard ? Config.spaceXl : (root.compact ? Config.spaceLg : Config.spaceMd)
 
     RowLayout {
-      visible: !root.vertical
+      visible: !root.vertical && !root.compact
       width: parent.width
       spacing: Config.spaceMd
 
@@ -270,6 +273,21 @@ Card {
       }
     }
 
+    RowLayout {
+      visible: !root.vertical && root.compact
+      width: parent.width
+      spacing: Config.spaceLg
+
+      ArtTile {
+        Layout.alignment: Qt.AlignVCenter
+      }
+
+      TrackDetails {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignVCenter
+      }
+    }
+
     MediaProgressRow {
       width: parent.width
       // Always present while the card is: hiding it between tracks collapsed
@@ -285,6 +303,11 @@ Card {
       progress: MediaService.progress
       seekable: root.seekable && MediaService.canSeek
       onSeekRequested: function(v) { MediaService.seek(v) }
+    }
+
+    Controls {
+      visible: !root.vertical && root.compact && root.interactive
+      anchors.horizontalCenter: parent.horizontalCenter
     }
   }
 
