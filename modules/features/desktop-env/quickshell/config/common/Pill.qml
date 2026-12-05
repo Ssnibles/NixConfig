@@ -36,11 +36,11 @@ Rectangle {
   clip: true
   border.width: Config.borderWidth
   border.color: root.borderColour
-  scale: (root.clickable && root.pressed) ? 0.97 : 1.0
+  scale: !root.clickable ? 1.0 : (root.pressed ? Config.pressScale : (root.hovered ? Config.hoverScale : 1.0))
 
   Behavior on color { ColorAnimation { duration: Config.animNormalMs } }
   Behavior on border.color { ColorAnimation { duration: Config.animNormalMs } }
-  Behavior on scale { NumberAnimation { duration: Config.animFastMs; easing.type: Easing.OutCubic } }
+  Behavior on scale { NumberAnimation { duration: Config.animFastMs; easing.type: Easing.OutBack } }
 
   HoverHandler {
     id: _hoverHandler

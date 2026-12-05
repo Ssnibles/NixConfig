@@ -108,6 +108,7 @@ Card {
 
         LockStateRow {
           Layout.alignment: Qt.AlignHCenter
+          visible: root.errorMessage !== "" || root.authenticating
           errorMessage: root.errorMessage
           authenticating: root.authenticating
           textSize: Config.fontSizeMd
@@ -222,7 +223,7 @@ Card {
         // Reveal Password Toggle Button
         IconButton {
           Layout.alignment: Qt.AlignVCenter
-          buttonSize: Config.spaceXl + Config.spaceSm
+          buttonSize: Config.buttonSizeMd
           visible: root.enteredPassword.length > 0
           icon: root.revealPassword ? "󰈉" : "󰈈"
           baseColour: "transparent"
@@ -240,6 +241,7 @@ Card {
     Pill {
       visible: root.capsLockOn
       Layout.alignment: Qt.AlignHCenter
+      radius: Config.itemRadiusSm
       pillColour: Colours.bgSubtle
       border.color: Colours.yellow
       padding: Config.spaceMd

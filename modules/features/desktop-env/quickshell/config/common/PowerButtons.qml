@@ -36,12 +36,12 @@ RowLayout {
       required property var modelData
       Layout.fillWidth: true
       Layout.preferredWidth: 1
-      height: Config.space2xl + Config.spaceSm
+      height: Config.buttonSizeLg
       radius: root.buttonRadius
       color: hoverArea.containsMouse ? Colours.bgSubtle : Colours.bgRaised
       border.color: hoverArea.containsMouse ? buttonDelegate.modelData.hoverColour : Colours.border
       border.width: Config.borderWidth
-      scale: hoverArea.pressed ? 0.96 : (hoverArea.containsMouse ? 1.03 : 1.0)
+      scale: hoverArea.pressed ? Config.pressScale : (hoverArea.containsMouse ? Config.hoverScale : 1.0)
 
       Behavior on scale { NumberAnimation { duration: Config.animFastMs; easing.type: Easing.OutBack } }
       Behavior on color { ColorAnimation { duration: Config.animFastMs } }

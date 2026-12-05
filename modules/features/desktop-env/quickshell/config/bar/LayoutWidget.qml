@@ -41,7 +41,7 @@ Pill {
       color: Colours.fg
       font.family: Session.sansFont
       font.pixelSize: Config.fontSizeSm
-      font.weight: Font.Medium
+      font.bold: true
       anchors.verticalCenter: parent.verticalCenter
     }
   }

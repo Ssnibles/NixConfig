@@ -36,7 +36,7 @@ RowLayout {
   // idle background is the hover tint at zero alpha, so the fade in keeps the
   // same hue instead of passing through transparent black.
   component SideButton: IconButton {
-    buttonSize: Math.round((Config.spaceXl + Config.space2xs) * root.buttonScale)
+    buttonSize: Math.round(Config.buttonSizeSm * root.buttonScale)
     iconSize: Math.round(Config.iconSizeMd * root.buttonScale)
     radius: width / 2
     uiFont: root.uiFont
@@ -56,7 +56,7 @@ RowLayout {
 
   IconButton {
     Layout.alignment: Qt.AlignVCenter
-    buttonSize: Math.round((Config.spaceXl + Config.spaceSm) * root.buttonScale)
+    buttonSize: Math.round(Config.buttonSizeMd * root.buttonScale)
     radius: width / 2
     icon: root.isPlaying ? "󰏤" : "󰐊"
     iconSize: Math.round(Config.iconSizeLg * root.buttonScale)

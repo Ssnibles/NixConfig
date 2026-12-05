@@ -24,6 +24,7 @@ Flow {
     visible: Config.ccShowAudioMixer
     pillHeight: Config.pillHeightHorizontal
     padding: Config.pillPaddingHorizontal
+    radius: Config.itemRadiusSm
     baseColour: "transparent"
     hoverColour: Colours.bgSubtle
     hoverHighlight: true
@@ -68,6 +69,7 @@ Flow {
       readonly property bool isCurrent: AudioService.audioSink !== null && modelData.id === AudioService.audioSink.id
 
       pillHeight: Config.pillHeightHorizontal
+      radius: Config.itemRadiusSm
       baseColour: sinkChip.isCurrent ? Colours.bgSubtle : "transparent"
       hoverColour: Colours.bgSubtle
       // The current output is a status indicator, so it does not react to the

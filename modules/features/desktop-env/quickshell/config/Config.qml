@@ -60,27 +60,38 @@ Singleton {
     // radius follows the width.
     readonly property int scrollBarWidth: 10
 
-    // Shared pill, surface and animation tokens
+    // Shared pill, surface and animation tokens. Every clickable pill, chip
+    // and icon button uses the same hover growth and press squash.
     readonly property int pillHeightHorizontal: 26
     readonly property int pillHeightVertical: 30
     readonly property int pillPaddingHorizontal: 12
+    readonly property int buttonSizeSm: spaceXl + space2xs
+    readonly property int buttonSizeMd: spaceXl + spaceSm
+    readonly property int buttonSizeLg: space2xl + spaceSm
+    readonly property real hoverScale: 1.04
+    readonly property real pressScale: 0.94
     readonly property int animFastMs: 100
     readonly property int animNormalMs: 120
     readonly property int animSmoothMs: 150
+    // Full-screen panels share one entrance and exit pace. The slide is the
+    // small vertical rise a centred dialog makes as it fades in.
+    readonly property int overlayOpenMs: 250
+    readonly property int overlayCloseMs: 180
+    readonly property int overlaySlideOffset: spaceLg
 
     // Status bars
     readonly property int barHeight: 35
     readonly property int barWidth: 42
     // Default edge for the Niri side bar; $QS_BAR_SIDE overrides it.
     readonly property string barSide: "left"
-    readonly property int barHorizontalMargin: 16
-    readonly property int barLeftSpacing: 10
-    readonly property int barRightSpacing: 10
-    readonly property int barMarginTop: 10
-    readonly property int barMarginBottom: 10
-    readonly property int barMarginLeft: 4
-    readonly property int barMarginRight: 4
-    readonly property int barSpacing: 10
+    readonly property int barHorizontalMargin: spaceLg
+    readonly property int barLeftSpacing: spaceMd
+    readonly property int barRightSpacing: spaceMd
+    readonly property int barMarginTop: spaceMd
+    readonly property int barMarginBottom: spaceMd
+    readonly property int barMarginLeft: spaceXs
+    readonly property int barMarginRight: spaceXs
+    readonly property int barSpacing: spaceMd
     readonly property int minWorkspaces: 5
 
     // Which widgets the bar shows. Order is fixed in bar/bar.qml; the shared
@@ -106,15 +117,15 @@ Singleton {
     readonly property int windowTitleTooltipMaxWidth: 420
     readonly property int workspaceDotSize: 12
     readonly property int workspaceDotSizeFocused: 34
-    readonly property int workspaceDotSpacing: 6
+    readonly property int workspaceDotSpacing: spaceSm
 
     // Command centre
     // Layout: "sidebar" for the edge panel, "bento" for the centred
     // full-screen widget board.
     readonly property string commandCentreLayout: "bento"
     readonly property int commandCentreWidth: 500
-    readonly property int commandCentreRadius: 26
-    readonly property int commandCentreMargin: 16
+    readonly property int commandCentreRadius: spaceXl
+    readonly property int commandCentreMargin: spaceLg
     readonly property int commandCentreSlideOffset: 60
     // Bento panel size as a fraction of the screen, so the board keeps the same
     // proportions on every display. The screen margins clamp it inwards, so a
@@ -144,8 +155,6 @@ Singleton {
     readonly property string weatherLocation: "Tauranga"
     // Show the three-day forecast strip in the weather card.
     readonly property bool weatherShowForecast: true
-    readonly property int commandCentreAnimDuration: 250
-    readonly property int commandCentreCloseDuration: 180
     readonly property string commandCentreClockFormat: "HH:mm"
     readonly property string commandCentreDateFormat: "dddd, MMMM d"
     // Default edge; $QS_COMMAND_CENTRE_SIDE overrides it.
@@ -174,7 +183,7 @@ Singleton {
     readonly property bool alwaysShowMediaCard: true
     readonly property bool mediaShowPlayerBadge: true
     readonly property bool mediaAllowPlayerSwitch: true
-    readonly property int mediaPopupWidth: 320
+    readonly property int mediaPopupWidth: 360
     // Longest track label the bar media pill shows before eliding.
     readonly property int mediaBarTextMaxWidth: 200
     readonly property bool animateMediaIcon: false
@@ -183,6 +192,12 @@ Singleton {
 
     // Clock
     readonly property string timeFormat: "HH:mm"
+    // Month grid in the bar clock popup; the bento calendar sizes its own cells.
+    // The cell runs a little above the spacing scale so the 15px numbers keep
+    // a comfortable margin.
+    readonly property int calendarCellSize: 34
+    readonly property int calendarCellSpacing: spaceXs
+    readonly property int calendarContentPadding: spaceMd + space2xs
 
     // Popup and tooltip layer
     readonly property int popupGap: 42
@@ -195,9 +210,9 @@ Singleton {
       windowTitleTooltipMaxWidth,
       mediaPopupWidth,
       trayMenuWidth)
-    readonly property int popupRadius: 16
-    readonly property int popupContentMargins: 16
-    readonly property int popupContentSpacing: 6
+    readonly property int popupRadius: itemRadiusMd
+    readonly property int popupContentMargins: spaceLg
+    readonly property int popupContentSpacing: spaceSm
     readonly property int popupShowDelay: 150
     readonly property int popupFadeMs: 120
     // Entrance offset: the card slides this far out from the bar as it fades in.
@@ -213,8 +228,8 @@ Singleton {
     // "centre-left", "centre", "centre-right", "bottom-left",
     // "bottom-centre" (or "bottom"), "bottom-right".
     readonly property string notifPosition: "top-right"
-    readonly property int notifMarginX: 16
-    readonly property int notifMarginY: 16
+    readonly property int notifMarginX: spaceLg
+    readonly property int notifMarginY: spaceLg
     readonly property int notifTimeoutMs: 5000
     readonly property int notifTimeoutLowMs: 3000
     // 0 = persistent, do not auto-dismiss.
@@ -222,16 +237,16 @@ Singleton {
     readonly property int notifMaxVisible: 5
     readonly property int notifMaxHistory: 30
     readonly property int notifWidth: 320
-    readonly property int notifRadius: 16
-    readonly property int notifCardMargins: 16
-    readonly property int notifSpacing: 10
+    readonly property int notifRadius: itemRadiusMd
+    readonly property int notifCardMargins: spaceLg
+    readonly property int notifSpacing: spaceMd
     // Entry and reorder animation for toasts.
     readonly property int notifAnimMs: 250
     // Scale applied to a card on hover.
     readonly property real notifHoverScale: 1.01
     readonly property int notifIconSize: 40
     readonly property int notifMediaIconSize: 48
-    readonly property int notifIconRadius: 16
+    readonly property int notifIconRadius: itemRadiusMd
     readonly property int notifMaxLines: 5
     readonly property bool notifShowActions: true
     readonly property bool notifDismissOnAction: true
@@ -325,7 +340,7 @@ Singleton {
     readonly property string lockDateFormat: "dddd, MMMM d"
     readonly property int lockCardWidth: 440
     readonly property int lockAvatarSize: 64
-    readonly property int lockInputRadius: 16
+    readonly property int lockInputRadius: itemRadiusMd
     readonly property real lockBackgroundDimming: 0.8
     readonly property real lockBlurPercentage: 0.5
     // The lock surface keeps an opaque background, so this only fades the
@@ -334,8 +349,8 @@ Singleton {
     // Status pill cluster: "top-right" (default), "top-left", "bottom-right",
     // "bottom-left", or "split" / "corners". $QS_LOCK_STATUS_POS overrides it.
     readonly property string lockStatusPosition: "top-right"
-    readonly property int lockStatusMargin: 26
-    readonly property int lockStatusSpacing: 10
+    readonly property int lockStatusMargin: spaceXl
+    readonly property int lockStatusSpacing: spaceMd
 
     // Audio, microphone, brightness and OSD
     readonly property real volStep: 0.05
@@ -354,9 +369,9 @@ Singleton {
     // -1 = full pill capsule (osdHeight / 2).
     readonly property int osdRadius: -1
     // Distance the pill travels as it fades in.
-    readonly property int osdSlideOffset: 10
-    readonly property int osdMarginX: 26
-    readonly property int osdMarginY: 68
+    readonly property int osdSlideOffset: spaceMd
+    readonly property int osdMarginX: spaceXl
+    readonly property int osdMarginY: space3xl
 
     // Network and Bluetooth status menus
     readonly property int statusMenuWidth: 460
@@ -373,10 +388,11 @@ Singleton {
     readonly property string trayLeftClickAction: "focus"
     readonly property int trayIconSize: 15
     readonly property int trayButtonSize: 20
-    readonly property int traySpacing: 4
+    readonly property int traySpacing: spaceXs
     readonly property int traySidePillWidth: 34
     readonly property int trayMenuWidth: 240
-    readonly property bool trayShowAppIdInMenu: true
+    // Show the SNI ID under the app name, which helps when building trayHiddenApps.
+    readonly property bool trayShowAppIdInMenu: false
     readonly property bool trayAllowSessionHide: true
 
     // Screenshots

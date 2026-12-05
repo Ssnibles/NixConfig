@@ -26,7 +26,7 @@ RowLayout {
   spacing: Config.spaceMd
 
   IconButton {
-    buttonSize: Config.spaceXl + Config.spaceSm
+    buttonSize: Config.buttonSizeMd
     radius: Config.itemRadiusSm
     icon: rowRoot.icon
     baseColour: Colours.bgSubtle

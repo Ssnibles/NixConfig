@@ -9,12 +9,12 @@ Card {
   id: root
 
   property string uiFont: Session.monoFont
-  property int cellSize: Config.iconSizeXl
-  property int cellSpacing: Config.spaceXs
-  property int cellFontSize: Config.fontSizeXs
-  property int headerFontSize: Config.fontSizeMd
+  property int cellSize: Config.calendarCellSize
+  property int cellSpacing: Config.calendarCellSpacing
+  property int cellFontSize: Config.fontSizeLg
+  property int headerFontSize: Config.fontSizeLg
   property int contentSpacing: Config.spaceMd
-  property int contentPadding: Config.popupContentMargins
+  property int contentPadding: Config.calendarContentPadding
 
   // The header controls follow the header text so a larger calendar does not
   // leave the month title beside small buttons.

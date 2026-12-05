@@ -41,7 +41,7 @@ Item {
   // panel to finish fading out before taking the shot.
   Timer {
     id: screenshotTimer
-    interval: Config.commandCentreCloseDuration + Config.animFastMs
+    interval: Config.overlayCloseMs + Config.animFastMs
     onTriggered: SystemService.takeScreenshot()
   }
 

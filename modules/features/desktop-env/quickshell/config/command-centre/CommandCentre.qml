@@ -137,16 +137,16 @@ Scope {
         id: fadeInAnim
         PauseAnimation { duration: 1 }
         ParallelAnimation {
-          NumberAnimation { target: panel; property: "panelOpacity"; to: 1; duration: Config.commandCentreAnimDuration; easing.type: Easing.OutCubic }
-          NumberAnimation { target: panel; property: "panelSlide"; to: 0; duration: Config.commandCentreAnimDuration; easing.type: Easing.OutCubic }
+          NumberAnimation { target: panel; property: "panelOpacity"; to: 1; duration: Config.overlayOpenMs; easing.type: Easing.OutCubic }
+          NumberAnimation { target: panel; property: "panelSlide"; to: 0; duration: Config.overlayOpenMs; easing.type: Easing.OutCubic }
         }
       }
 
       SequentialAnimation {
         id: fadeOutAnim
         ParallelAnimation {
-          NumberAnimation { target: panel; property: "panelOpacity"; to: 0; duration: Config.commandCentreCloseDuration; easing.type: Easing.OutCubic }
-          NumberAnimation { target: panel; property: "panelSlide"; to: panel.slideDistance; duration: Config.commandCentreCloseDuration; easing.type: Easing.OutCubic }
+          NumberAnimation { target: panel; property: "panelOpacity"; to: 0; duration: Config.overlayCloseMs; easing.type: Easing.OutCubic }
+          NumberAnimation { target: panel; property: "panelSlide"; to: panel.slideDistance; duration: Config.overlayCloseMs; easing.type: Easing.OutCubic }
         }
         onFinished: {
           if (ccScope.closing) {

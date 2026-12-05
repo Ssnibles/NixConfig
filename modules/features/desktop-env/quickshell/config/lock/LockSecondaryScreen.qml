@@ -21,6 +21,7 @@ Column {
 
   Pill {
     anchors.horizontalCenter: parent.horizontalCenter
+    visible: root.errorMessage !== "" || root.authenticating || root.enteredLength > 0
     pillColour: Colours.bgRaised
     border.color: root.errorMessage !== "" ? Colours.red : (root.enteredLength > 0 ? Colours.accent : Colours.border)
     padding: Config.spaceMd

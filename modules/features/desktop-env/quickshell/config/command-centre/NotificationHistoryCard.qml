@@ -110,25 +110,10 @@ Card {
       Layout.fillHeight: true
       Layout.rightMargin: root.scrollBarInset
 
-      Row {
+      EmptyState {
         anchors.centerIn: parent
-        spacing: Config.spaceMd
-
-        Text {
-          text: "󰂜"
-          color: Colours.fgDim
-          font.family: Session.monoFont
-          font.pixelSize: Config.iconSizeXl
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        Text {
-          text: "No notifications"
-          color: Colours.fgDim
-          font.family: Session.sansFont
-          font.pixelSize: Config.fontSizeLg
-          anchors.verticalCenter: parent.verticalCenter
-        }
+        icon: "󰂜"
+        label: "No notifications"
       }
     }
 

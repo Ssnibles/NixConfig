@@ -32,27 +32,13 @@ Card {
         Layout.alignment: Qt.AlignTop
         spacing: Config.space2xs
 
-        RowLayout {
-          spacing: Config.spaceSm
-
-          Text {
-            text: ClockService.ccTimeStr
-            color: Colours.fg
-            font.family: Session.serifFont
-            font.letterSpacing: Config.displayLetterSpacing
-            font.pixelSize: Config.fontSize2xl
-            font.italic: true
-            Layout.alignment: Qt.AlignBaseline
-          }
-
-          // Small 12-hour companion to the 24-hour clock
-          Text {
-            text: ClockService.ccTime12Str
-            color: Colours.fgDim
-            font.family: Session.sansFont
-            font.pixelSize: Config.fontSizeMd
-            Layout.alignment: Qt.AlignBaseline
-          }
+        Text {
+          text: ClockService.ccTimeStr
+          color: Colours.fg
+          font.family: Session.serifFont
+          font.letterSpacing: Config.displayLetterSpacing
+          font.pixelSize: Config.fontSize2xl
+          font.italic: true
         }
 
         Text {

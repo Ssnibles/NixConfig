@@ -156,7 +156,7 @@ Card {
     anchors.rightMargin: Config.notifCardMargins
     anchors.top: parent.top
     anchors.topMargin: Config.notifCardMargins
-    spacing: Config.spaceXs
+    spacing: Config.spaceSm
 
     // Header Row: Title + Timestamp
     Row {

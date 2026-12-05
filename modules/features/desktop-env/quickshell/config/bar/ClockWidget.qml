@@ -60,9 +60,8 @@ Item {
     target: root
     icon: "\u{F017}"
     iconColour: Colours.accent
-    title: ClockService.ordinalDateStr
-    // Matches the default calendar grid plus the shared popup padding.
-    contentWidth: Config.popupContentMargins * 2 + Config.iconSizeXl * 7 + Config.spaceXs * 6
+    // Matches the default calendar grid plus its padding.
+    contentWidth: Config.calendarContentPadding * 2 + Config.calendarCellSize * 7 + Config.calendarCellSpacing * 6
     contentComponent: Component {
       CalendarPopup { uiFont: root.uiFont }
     }

@@ -136,7 +136,7 @@ Card {
     anchors.right: parent.right
     anchors.topMargin: Config.commandCentreCardPadding
     anchors.rightMargin: Config.commandCentreCardPadding
-    buttonSize: Config.spaceXl + Config.space2xs
+    buttonSize: Config.buttonSizeSm
     iconSize: Config.iconSizeSm
     icon: "󰑐"
     enabled: !WeatherService.loading

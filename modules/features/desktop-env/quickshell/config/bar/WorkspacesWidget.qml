@@ -58,7 +58,7 @@ Item {
         property: morphAnim.isForward ? "pillEnd" : "pillStart"
         from: morphAnim.isForward ? morphAnim.endFrom : morphAnim.startFrom
         to: morphAnim.isForward ? morphAnim.endTo : morphAnim.startTo
-        duration: 60
+        duration: Config.animFastMs
         easing.type: Easing.OutQuad
       }
       NumberAnimation {
@@ -68,7 +68,7 @@ Item {
         to: morphAnim.isForward
           ? (morphAnim.startFrom + (morphAnim.startTo - morphAnim.startFrom) * 0.2)
           : (morphAnim.endFrom + (morphAnim.endTo - morphAnim.endFrom) * 0.2)
-        duration: 60
+        duration: Config.animFastMs
         easing.type: Easing.OutQuad
       }
     }
@@ -79,7 +79,7 @@ Item {
         target: root
         property: morphAnim.isForward ? "pillStart" : "pillEnd"
         to: morphAnim.isForward ? morphAnim.startTo : morphAnim.endTo
-        duration: 100
+        duration: Config.animFastMs
         easing.type: Easing.OutBack
         easing.overshoot: 1.15
       }
@@ -87,7 +87,7 @@ Item {
         target: root
         property: morphAnim.isForward ? "pillEnd" : "pillStart"
         to: morphAnim.isForward ? morphAnim.endTo : morphAnim.startTo
-        duration: 100
+        duration: Config.animFastMs
         easing.type: Easing.OutCubic
       }
     }
@@ -190,19 +190,19 @@ Item {
 
         Behavior on x {
           enabled: root.horizontal
-          NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Config.animNormalMs; easing.type: Easing.OutCubic }
         }
         Behavior on y {
           enabled: !root.horizontal
-          NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Config.animNormalMs; easing.type: Easing.OutCubic }
         }
         Behavior on width {
           enabled: root.horizontal
-          NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Config.animNormalMs; easing.type: Easing.OutCubic }
         }
         Behavior on height {
           enabled: !root.horizontal
-          NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Config.animNormalMs; easing.type: Easing.OutCubic }
         }
 
         // Unfocused status indicator (circle) inside slot
@@ -215,10 +215,10 @@ Item {
           opacity: dotItem.isFocused ? 0.0 : 1.0
 
           Behavior on opacity {
-            NumberAnimation { duration: 180; easing.type: Easing.InOutQuad }
+            NumberAnimation { duration: Config.animSmoothMs; easing.type: Easing.InOutQuad }
           }
           Behavior on color {
-            ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }
+            ColorAnimation { duration: Config.animSmoothMs; easing.type: Easing.InOutQuad }
           }
         }
 

@@ -12,8 +12,9 @@ Pill {
   property string label: ""
 
   Layout.fillWidth: true
-  pillHeight: Config.spaceXl + Config.spaceSm
+  pillHeight: Config.buttonSizeMd
   padding: Config.pillPaddingHorizontal
+  radius: Config.itemRadiusSm
   baseColour: Colours.bgSubtle
   hoverColour: Colours.bgRaised
   hoverHighlight: true

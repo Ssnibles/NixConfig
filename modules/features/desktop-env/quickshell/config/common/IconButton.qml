@@ -9,7 +9,7 @@ Rectangle {
   property string icon: ""
   property string uiFont: Session.monoFont
   property int iconSize: Config.iconSizeMd
-  property int buttonSize: Config.spaceXl + Config.space2xs
+  property int buttonSize: Config.buttonSizeSm
 
   property color baseColour: "transparent"
   property color hoverColour: Colours.bgSubtle
@@ -18,7 +18,7 @@ Rectangle {
   property color iconColour: Colours.fg
   property color hoverIconColour: Colours.accent
   property color disabledIconColour: Colours.fgDim
-  property real hoverScale: 1.04
+  property real hoverScale: Config.hoverScale
 
   readonly property bool hovered: mouseArea.containsMouse
   readonly property bool pressed: mouseArea.pressed
@@ -37,7 +37,7 @@ Rectangle {
   // width from the alpha instead of comparing colour values.
   border.width: (root.borderColour.a > 0 || root.hoverBorderColour.a > 0) ? Config.borderWidth : 0
   border.color: (root.enabled && root.hovered) ? root.hoverBorderColour : root.borderColour
-  scale: !root.enabled ? 1.0 : (root.pressed ? 0.94 : (root.hovered ? root.hoverScale : 1.0))
+  scale: !root.enabled ? 1.0 : (root.pressed ? Config.pressScale : (root.hovered ? root.hoverScale : 1.0))
 
   Behavior on color { ColorAnimation { duration: Config.animFastMs } }
   Behavior on border.color { ColorAnimation { duration: Config.animFastMs } }

@@ -51,6 +51,9 @@ Pill {
       width: parent ? parent.width : Config.mediaPopupWidth
       cardColour: Colours.bg
       cardRadius: Config.popupRadius
+      compact: true
+      artSize: Config.space3xl - Config.spaceXs
+      detailSize: Config.fontSizeSm
     }
   }
 
