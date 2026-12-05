@@ -190,37 +190,29 @@ PanelWindow {
             { key: "output", label: "Output" }
           ]
 
-          delegate: Rectangle {
+          delegate: Pill {
             id: toolButton
 
             required property var modelData
 
             readonly property bool current: surface.overlay.tool === toolButton.modelData.key
 
-            width: toolText.implicitWidth + Config.spaceMd * 2
-            height: Config.pillHeightHorizontal
-            radius: height / 2
-            color: toolButton.current
-              ? Colours.accent
-              : (toolHover.hovered ? Colours.bgSubtle : "transparent")
+            pillHeight: Config.pillHeightHorizontal
+            padding: Config.spaceMd
+            radius: Config.itemRadiusSm
+            baseColour: toolButton.current ? Colours.accent : "transparent"
+            hoverColour: toolButton.current ? Colours.accent : Colours.bgSubtle
+            hoverHighlight: !toolButton.current
+            borderColour: "transparent"
+            clickable: true
+            onClicked: surface.overlay.setTool(toolButton.modelData.key)
 
             Text {
-              id: toolText
               anchors.centerIn: parent
               text: toolButton.modelData.label
               color: toolButton.current ? Colours.bg : Colours.fgMid
               font.family: Session.sansFont
               font.pixelSize: Config.fontSizeSm
-            }
-
-            HoverHandler {
-              id: toolHover
-            }
-
-            MouseArea {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              onClicked: surface.overlay.setTool(toolButton.modelData.key)
             }
           }
         }
