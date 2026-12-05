@@ -22,6 +22,7 @@
     sonora.enable = lib.mkDefault true;
     beets.enable = lib.mkDefault true;
     frame.enable = lib.mkDefault true;
+    sioyek.enable = lib.mkDefault true;
 
     piAgent = {
       enable = lib.mkDefault true;

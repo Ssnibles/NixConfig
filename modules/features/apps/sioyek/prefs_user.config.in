@@ -1,0 +1,82 @@
+# Sioyek settings ported from the Zathura config in media/zathurarc.in.
+# Colours arrive as three 0 to 1 floats from the module's placeholder map.
+# Zathura options Sioyek cannot express are noted in comments instead.
+
+# Zathura adjust-open best-fit. Sioyek always opens in a continuous column.
+startup_commands fit_to_page_width;toggle_custom_color
+
+# Zathura synctex-editor-command. %1 is the file, %2 the line.
+inverse_search_command nvr --remote-silent +%2 %1
+
+# Zathura scroll-step 50 pixels, approximated in inches.
+vertical_move_amount 0.5
+
+# Zathura scroll-full-overlap 0.1: move 90% of the screen and keep 10%.
+move_screen_ratio 0.9
+
+# Zathura font monospace 10.
+ui_font @mono@
+status_font @mono@
+font_size 10
+status_bar_font_size 10
+
+# Zathura render-loading false.
+should_draw_unrendered_pages 0
+
+# Zathura recolor, recolor-lightcolor, and recolor-darkcolor. Custom colour
+# mode maps the page onto the exact palette instead of an automatic inversion.
+custom_background_color @bg@
+custom_text_color @fg@
+custom_color_mode_empty_background_color @bg@
+custom_color_contrast 1.0
+
+# Zathura recolor-keephue.
+preserve_image_colors_in_dark_mode 1
+
+# Zathura default-bg and default-fg.
+background_color @bg@
+ui_text_color @fg@
+
+# Zathura statusbar-bg and statusbar-fg, plus the input bar, completion and
+# index colours. Sioyek stores ui_background_color and status_bar_color in one
+# variable, so the status bar, the menus and the index share a background.
+status_bar_color @bgRaised@
+status_bar_text_color @fg@
+ui_selected_background_color @accent@
+ui_selected_text_color @bg@
+
+# Zathura highlight-color and highlight-active-color.
+unselected_search_highlight_color @yellow@
+search_highlight_color @orange@
+
+# Zathura highlight-fg has no equivalent; the fill is translucent instead.
+text_highlight_color @accent@
+link_highlight_color @teal@
+synctex_highlight_color @orange@
+ruler_color @fgDim@
+ruler_marker_color @red@
+visual_mark_color @fg@ 0.1
+
+# Zathura page gaps.
+page_separator_width 1
+page_separator_color @border@
+
+# Zathura copy_filepath.
+new_command _copy_file_path @wl-copy@ %{file_path}
+
+# Memory. A cached page is a screen-sized texture, so keeping few of them
+# bounds the viewer on large documents. The search index and generated table
+# of contents are also skipped; Zathura does neither.
+num_cached_pages 3
+num_prerendered_next_slides 0
+num_prerendered_prev_slides 0
+prerendered_page_count 0
+rerender_overview 0
+super_fast_search 0
+create_table_of_contents_if_not_exists 0
+
+# No Sioyek equivalent: pages-per-row, scroll-page-aware,
+# selection-clipboard, window-title-home-tilde, statusbar-page-percent,
+# statusbar-home-tilde, link-zoom, abort-clear-search, zoom-min, zoom-max,
+# recolor-reverse-video, render-loading-fg, separate completion-group
+# colours, and the notification colours.
