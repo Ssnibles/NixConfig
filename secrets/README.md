@@ -46,6 +46,21 @@ The script stores it root-only at `/var/lib/sops-nix/key.txt` and prints the
 public key so it can be checked against `.sops.yaml`. A fresh install needs this
 before the first switch. `install.sh --sops-key <path>` does it during install.
 
+## Verify the key
+
+Run these on the host before the first switch or reboot. The first command must
+print the `shared` recipient from `.sops.yaml`; the second must print `ok`.
+
+```bash
+sudo age-keygen -y /var/lib/sops-nix/key.txt
+sudo sh -c 'SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt sops -d secrets/common.yaml >/dev/null && echo ok'
+```
+
+Do not skip this. Activation runs `sops-install-secrets`, and a missing or wrong
+key fails it. A failure in the initrd can stop activation before it creates
+`/run/current-system`, and the boot then fails with `Switch root target contains
+no usable init` instead of starting.
+
 ## Edit secrets
 
 ```bash

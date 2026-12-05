@@ -151,7 +151,7 @@ Feature modules declare their settings inside `flake.nixosModules.shared`, so fe
 - **Kernel & Performance Tuning**: Mainline Linux kernel (`linuxPackages_latest`) with CPU vulnerability mitigations disabled (`mitigations=off`), `nowatchdog`, zstd-compressed initrd, aggressive swappiness (`10`), and VFS cache pressure (`50`).
 - **Boot Error Notifier**: Custom daemon ([`journal-error-notify.nix`](modules/features/system/journal-error-notify.nix)) that scans boot logs for critical errors, filters out benign noise, and dispatches a desktop notification upon login.
 - **Automated Maintenance**: Fast builds via `nh os switch`, automatic store deduplication (`auto-optimise-store`), and automated garbage collection keeping the latest 3 generations / 30 days.
-- **Secrets Management**: `sops-nix` decrypts the encrypted files in `secrets/` at activation and exposes them under `/run/secrets`. The encrypted values are committed; the shared age key lives in a password manager and is installed on each host with `secrets/install-key.sh`. See [`secrets/README.md`](secrets/README.md) for the key setup.
+- **Secrets Management**: `sops-nix` decrypts the encrypted files in `secrets/` at activation and exposes them under `/run/secrets`. The encrypted values are committed; the shared age key lives in a password manager and is installed on each host with `secrets/install-key.sh`. See [`secrets/README.md`](secrets/README.md) for the key setup, and the **[Secrets Guide](docs/wiki/secrets.md)** for the verification steps that must pass before the first reboot.
 
 ### Networking, Mesh VPN & File Synchronisation
 

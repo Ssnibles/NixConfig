@@ -64,6 +64,10 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 - **[Flatpak & Sandboxed Applications](flatpak.md)**  
   Declarative Flatpak management via `nix-flatpak`: the Flathub remote, remote-backed apps such as Sober (Roblox), GitHub-release bundle tracking for Nuvio Desktop and Antra without Nix pins, activation-time installation, update behaviour, overrides, and troubleshooting.
 
+### System & Secrets
+- **[Declarative Secrets: sops-nix](secrets.md)**  
+  Encrypted values in `secrets/common.yaml`, decrypted at activation into `/run/secrets`: the recipient model, installing the shared age key on a host, the verification checks to run before the first reboot, and the boot error a missing key produces.
+
 ### Networking & Synchronisation
 - **[Networking, Tailscale, Syncthing & Atuin Synchronisation](networking-sync.md)**  
   Encrypted mesh networking with Tailscale, battery-optimised peer-to-peer folder synchronisation with Syncthing, Atuin shell history sync through the self-hosted server (including first-machine registration and per-machine login), systemd-resolved DNS-over-TLS, and iwd wireless configuration with Opportunistic Wireless Encryption.
@@ -88,6 +92,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/pet/snippet.toml` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
 | **Ebooks** | homeserver `nixos/modules/calibre-web.nix`, client `modules/features/system/syncthing.nix` | `~/.config/calibre`, Syncthing `calibre-6t9xk` | [ebooks.md](ebooks.md) |
 | **Backups** | homeserver `nixos/modules/backup.nix`, `restic.nix` | `/var/lib/restic/restic.env`, Backblaze B2 | [backups.md](backups.md) |
+| **Secrets** | `modules/features/system/sops.nix` | `.sops.yaml`, `secrets/common.yaml`, `/var/lib/sops-nix/key.txt` | [secrets.md](secrets.md) |
 | **ntfy** | homeserver `nixos/modules/ntfy.nix`, `web-services.nix`, `cloudflared.nix` | `/var/lib/secrets/ntfy.token`, sops token | [ntfy.md](ntfy.md) |
 | **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `apps/startpage/`, `vimiumrc` | [firefox.md](firefox.md) |
 | **Gaming & Minecraft** | `modules/features/apps/gaming.nix`, `apps/minecraft.nix` | `dualsense-pair/`, Prism Launcher | [gaming.md](gaming.md) |
