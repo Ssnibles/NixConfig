@@ -21,6 +21,11 @@ Scope {
   property var actions: []
   property int actionSelected: 0
   property var actionItem: null
+  // The panel outlives UiState.launcherVisible by one fade so it can close
+  // smoothly. panelOpen stays true for the whole fade, so toggling `closing`
+  // does not rebuild the window.
+  property bool closing: false
+  property bool panelOpen: false
 
   function open(): void {
     WmService.resolveTargetScreen(function(screen) {
@@ -30,6 +35,8 @@ Scope {
       // Re-sort with the latest recents even when the query was already empty.
       root.updateResults()
       root.refresh()
+      root.closing = false
+      root.panelOpen = true
       UiState.launcherVisible = true
     })
   }
@@ -47,6 +54,7 @@ Scope {
 
   function close(): void {
     root.closeActions()
+    if (UiState.launcherVisible) root.closing = true
     UiState.launcherVisible = false
   }
 
@@ -303,9 +311,10 @@ Scope {
   }
 
   Variants {
-    model: UiState.launcherVisible && UiState.targetScreen ? [ UiState.targetScreen ] : []
+    model: root.panelOpen && UiState.targetScreen ? [ UiState.targetScreen ] : []
 
     delegate: PanelWindow {
+      id: panel
       required property var modelData
       screen: modelData
 
@@ -320,6 +329,43 @@ Scope {
       exclusionMode: ExclusionMode.Ignore
       visible: true
 
+      property real panelOpacity: 0
+      property real panelSlide: Config.overlaySlideOffset
+
+      Component.onCompleted: {
+        if (root.closing) exitAnim.start()
+        else enterAnim.start()
+      }
+
+      Connections {
+        target: root
+        function onClosingChanged() {
+          if (root.closing) {
+            enterAnim.stop()
+            exitAnim.start()
+          } else if (root.panelOpen) {
+            exitAnim.stop()
+            enterAnim.restart()
+          }
+        }
+      }
+
+      ParallelAnimation {
+        id: enterAnim
+        NumberAnimation { target: panel; property: "panelOpacity"; to: 1; duration: Config.overlayOpenMs; easing.type: Easing.OutCubic }
+        NumberAnimation { target: panel; property: "panelSlide"; to: 0; duration: Config.overlayOpenMs; easing.type: Easing.OutCubic }
+      }
+
+      ParallelAnimation {
+        id: exitAnim
+        NumberAnimation { target: panel; property: "panelOpacity"; to: 0; duration: Config.overlayCloseMs; easing.type: Easing.OutCubic }
+        NumberAnimation { target: panel; property: "panelSlide"; to: Config.overlaySlideOffset; duration: Config.overlayCloseMs; easing.type: Easing.OutCubic }
+        onFinished: {
+          root.panelOpen = false
+          root.closing = false
+        }
+      }
+
       MouseArea {
         anchors.fill: parent
         onClicked: root.close()
@@ -330,6 +376,8 @@ Scope {
         height: Config.launcherHeight
         anchors.centerIn: parent
         cardRadius: Config.commandCentreRadius
+        opacity: panel.panelOpacity
+        transform: Translate { y: panel.panelSlide }
 
         MouseArea {
           anchors.fill: parent
@@ -444,7 +492,7 @@ Scope {
                 required property int index
 
                 width: list.width - resultsBar.gutter
-                height: row.modelData.kind === "calc" ? (root.results.length === 1 ? list.height : Config.space3xl + Config.iconSizeXl) : Config.space2xl
+                height: row.modelData.kind === "calc" ? (root.results.length === 1 ? list.height : Config.space3xl + Config.iconSizeXl) : Config.space2xl + Config.spaceSm
                 radius: Config.itemRadiusMd
                 color: (index === root.selected && !(row.modelData.kind === "calc" && root.results.length === 1)) ? Colours.bgSubtle : "transparent"
 
@@ -479,7 +527,7 @@ Scope {
 
                   ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Config.space2xs
+                    spacing: Config.spaceXs
 
                     Text {
                       Layout.fillWidth: true
@@ -513,7 +561,7 @@ Scope {
                     color: Colours.fg
                     font.family: Session.sansFont
                     font.pixelSize: root.results.length === 1 ? Config.fontSize3xl : Config.fontSize2xl
-                    font.weight: Font.DemiBold
+                    font.bold: true
                   }
 
                   Text {
@@ -556,7 +604,7 @@ Scope {
                 required property int index
 
                 width: actionList.width - actionsBar.gutter
-                height: Config.space2xl
+                height: Config.space2xl + Config.spaceSm
                 radius: Config.itemRadiusMd
                 color: index === root.actionSelected ? Colours.bgSubtle : "transparent"
 
@@ -577,7 +625,7 @@ Scope {
 
                   ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Config.space2xs
+                    spacing: Config.spaceXs
 
                     Text {
                       Layout.fillWidth: true
@@ -614,14 +662,10 @@ Scope {
               view: actionList
             }
 
-            Text {
+            EmptyState {
               anchors.centerIn: parent
               visible: !root.actionMenuVisible && root.results.length === 0
-              text: "No matches"
-              color: Colours.fgDim
-              font.family: Session.sansFont
-              font.pixelSize: Config.fontSizeSm
-              horizontalAlignment: Text.AlignHCenter
+              label: "No matches"
             }
           }
         }
