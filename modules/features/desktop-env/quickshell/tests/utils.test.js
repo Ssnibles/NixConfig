@@ -256,6 +256,11 @@ test('goToSource handles SystemTrayItem activate, titles, aliases, and image://i
   assert.ok(targets.includes('vesktop'))
   assert.ok(targets.includes('discord'))
   assert.ok(!targets.includes('chrome_status_icon_1'))
+
+  activated = false
+  const focusTargets = U.goToSource(trayItem, false)
+  assert.equal(activated, false)
+  assert.ok(focusTargets.includes('vesktop'))
 })
 
 test('cleanMenuText strips Qt mnemonics and preserves escaped ampersands', () => {

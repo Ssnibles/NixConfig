@@ -382,7 +382,7 @@ Singleton {
     // default (e.g. ["nm-applet", "blueman", "steam"]).
     readonly property var trayHiddenApps: ["nm-applet", "vicinae"]
     // Left-click behaviour on tray icons:
-    //   "focus"    = activate and focus the application window
+    //   "focus"    = raise the window, activating the app only when it has none
     //   "activate" = native StatusNotifierItem activate() only
     //   "menu"     = open the context menu on left-click too
     readonly property string trayLeftClickAction: "focus"

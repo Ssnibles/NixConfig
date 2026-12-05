@@ -86,14 +86,21 @@ Pill {
 
         property var _focusTargets: []
 
-        function focusApp() {
+        // Raises the app if it has a window and asks the item to open one if it
+        // has none. Calling activate() first would hide the window of items
+        // whose Activate toggles an already visible window. The menu passes
+        // invoke false because its Focus Application pill must not toggle.
+        function focusApp(invoke) {
           if (!trayDelegate.modelData) return
-          trayTip.closeNow()
-          trayDelegate._focusTargets = Utils.goToSource(trayDelegate.modelData)
-          if (trayDelegate._focusTargets && trayDelegate._focusTargets.length > 0) {
-            WindowFocuser.focus(trayDelegate._focusTargets)
+          var item = trayDelegate.modelData
+          trayDelegate._focusTargets = Utils.goToSource(item, false)
+          WindowFocuser.focus(trayDelegate._focusTargets, function() {
+            if (invoke === false) return
+            try {
+              if (!item.onlyMenu && typeof item.activate === "function") item.activate()
+            } catch (e) {}
             focusFollowUpTimer.restart()
-          }
+          })
         }
 
         Timer {
@@ -113,7 +120,7 @@ Pill {
           contentWidth: Config.trayMenuWidth
           contentComponent: Component {
             TrayMenu {
-              tooltip: trayTip
+              trayTarget: trayDelegate
             }
           }
         }
@@ -135,7 +142,6 @@ Pill {
               if (Config.trayLeftClickAction === "menu") {
                 trayTip.openNow()
               } else if (Config.trayLeftClickAction === "activate") {
-                trayTip.closeNow()
                 trayDelegate.modelData.activate()
               } else {
                 trayDelegate.focusApp()

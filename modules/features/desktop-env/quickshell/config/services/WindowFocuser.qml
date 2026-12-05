@@ -19,6 +19,8 @@ Singleton {
 
   // Patterns for the in-flight IPC query, in preference order.
   property var _pendingPatterns: []
+  // Runs when the in-flight query finds no window to raise.
+  property var _pendingMiss: null
 
   Process {
     id: listProc
@@ -38,8 +40,13 @@ Singleton {
     if (targets && targets.length > 0) focus(targets)
   }
 
-  function focus(patterns) {
-    if (!patterns || patterns.length === 0) return
+  // Raise the window matching `patterns`. `onMiss` runs when nothing matched,
+  // so the caller can ask the application to show its own window.
+  function focus(patterns, onMiss) {
+    if (!patterns || patterns.length === 0) {
+      if (onMiss) onMiss()
+      return
+    }
 
     // 1. Native foreign-toplevel path.
     var manager = typeof ToplevelManager !== "undefined" ? ToplevelManager : null
@@ -52,11 +59,12 @@ Singleton {
     }
 
     // 2. Compositor IPC fallback.
-    _focusViaIpc(patterns)
+    _focusViaIpc(patterns, onMiss)
   }
 
-  function _focusViaIpc(patterns) {
+  function _focusViaIpc(patterns, onMiss) {
     root._pendingPatterns = patterns
+    root._pendingMiss = onMiss || null
     var wm = Session.wm
     if (wm === "niri") listProc.exec(["niri", "msg", "--json", "windows"])
     else if (wm === "hyprland") listProc.exec(["hyprctl", "clients", "-j"])
@@ -65,8 +73,10 @@ Singleton {
 
   function _handleList(text) {
     var patterns = root._pendingPatterns
+    var onMiss = root._pendingMiss
     root._pendingPatterns = []
-    if (!patterns || patterns.length === 0 || !text) return
+    root._pendingMiss = null
+    if (!patterns || patterns.length === 0) return
 
     var wm = Session.wm
     var list = []
@@ -75,11 +85,12 @@ Singleton {
       if (wm === "niri" || wm === "hyprland") list = Array.isArray(data) ? data : []
       else list = (data && data.clients) ? data.clients : []
     } catch (e) {
+      if (onMiss) onMiss()
       return
     }
-
     var best = _bestMatch(list, wm, patterns)
     if (best) _activate(best, wm)
+    else if (onMiss) onMiss()
   }
 
   function _activate(win, wm) {

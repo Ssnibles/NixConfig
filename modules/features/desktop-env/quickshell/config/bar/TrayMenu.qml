@@ -6,13 +6,13 @@ import Quickshell.Widgets
 import "../Utils.js" as Utils
 import ".."
 
-// Tray context menu rendered inside the shared tooltip window. It reads its
-// own tooltip so the same component serves every tile.
+// Tray context menu rendered inside the shared tooltip window. The tile that
+// owns it supplies the item and the app title.
 
 Card {
   id: menuRoot
 
-  property var tooltip: null
+  property Item trayTarget: null
 
   width: parent ? parent.width : Config.trayMenuWidth
   height: menuCol.implicitHeight + Config.popupContentMargins * 2
@@ -28,7 +28,7 @@ Card {
     property color idleIconColour: Colours.fgMid
     property bool isBold: false
     property int textSize: Config.fontSizeSm
-    pillHeight: Config.pillHeightHorizontal
+    pillHeight: Config.buttonSizeSm
     radius: Config.itemRadiusSm
     baseColour: "transparent"
     hoverColour: Colours.bgSubtle
@@ -75,7 +75,7 @@ Card {
     readonly property bool hasSubmenu: !!(entryRoot.entry && entryRoot.entry.hasChildren)
 
     visible: entryRoot.entry !== null && !entryRoot.entry.isSeparator && entryRoot.label !== ""
-    pillHeight: Config.pillHeightHorizontal
+    pillHeight: Config.buttonSizeSm
     radius: Config.itemRadiusSm
     baseColour: "transparent"
     hoverColour: Colours.bgSubtle
@@ -127,17 +127,15 @@ Card {
     }
   }
 
-  readonly property var activeTip: menuRoot.tooltip
-  readonly property var activeDelegate: menuRoot.activeTip ? menuRoot.activeTip.target : null
-  readonly property var activeItem: menuRoot.activeDelegate ? menuRoot.activeDelegate.modelData : null
-  readonly property string appTitle: menuRoot.activeDelegate ? menuRoot.activeDelegate.appTitle : "Application"
-  readonly property string itemId: menuRoot.activeDelegate ? menuRoot.activeDelegate.itemId : ""
-  readonly property bool isHiddenItem: menuRoot.activeDelegate ? menuRoot.activeDelegate.isHiddenItem : false
+  readonly property var trayItem: menuRoot.trayTarget ? menuRoot.trayTarget.modelData : null
+  readonly property string appTitle: menuRoot.trayTarget ? menuRoot.trayTarget.appTitle : "Application"
+  readonly property string itemId: menuRoot.trayTarget ? menuRoot.trayTarget.itemId : ""
+  readonly property bool isHiddenItem: menuRoot.trayTarget ? menuRoot.trayTarget.isHiddenItem : false
 
   // Lazily opened only while the context menu is actually visible
   QsMenuOpener {
     id: rootMenuOpener
-    menu: (menuRoot.activeItem && menuRoot.activeItem.hasMenu) ? menuRoot.activeItem.menu : null
+    menu: (menuRoot.trayItem && menuRoot.trayItem.hasMenu) ? menuRoot.trayItem.menu : null
   }
 
   readonly property var menuEntries: (rootMenuOpener.children && rootMenuOpener.children.values)
@@ -156,17 +154,17 @@ Card {
     anchors.margins: Config.popupContentMargins
     spacing: Config.popupContentSpacing
 
-    // Header: Icon + App Name + optional description & SNI ID
+    // App icon, name and optional description.
     RowLayout {
       width: parent.width
-      spacing: Config.spaceSm
+      spacing: Config.spaceMd
 
       IconImage {
         Layout.preferredWidth: Config.iconSizeLg
         Layout.preferredHeight: Config.iconSizeLg
         implicitSize: Config.iconSizeLg
-        source: menuRoot.activeItem ? menuRoot.activeItem.icon : ""
-        Layout.alignment: Qt.AlignVCenter
+        source: menuRoot.trayItem ? menuRoot.trayItem.icon : ""
+        Layout.alignment: Qt.AlignTop | Qt.AlignLeft
       }
 
       Column {
@@ -184,9 +182,9 @@ Card {
         }
 
         Text {
-          visible: !!(menuRoot.activeItem && menuRoot.activeItem.tooltipDescription)
+          visible: !!(menuRoot.trayItem && menuRoot.trayItem.tooltipDescription)
           width: parent.width
-          text: menuRoot.activeItem ? menuRoot.activeItem.tooltipDescription : ""
+          text: menuRoot.trayItem ? menuRoot.trayItem.tooltipDescription : ""
           color: Colours.fgMid
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeXs
@@ -213,14 +211,14 @@ Card {
     ActionPill {
       id: focusAppPill
       width: parent.width
-      pillHeight: Config.spaceXl + Config.space2xs
+      pillHeight: Config.buttonSizeMd
       baseColour: Colours.bgSubtle
       hoverColour: Colours.bgRaised
       border.color: focusAppPill.hovered ? Colours.accent : Colours.border
       icon: "󰀻"
       label: "Focus Application"
       isBold: true
-      onClicked: if (menuRoot.activeDelegate) menuRoot.activeDelegate.focusApp()
+      onClicked: if (menuRoot.trayTarget) menuRoot.trayTarget.focusApp(false)
     }
 
     // App-provided DBusMenu Items
@@ -255,7 +253,6 @@ Card {
               entryCol.submenuOpen = !entryCol.submenuOpen
             } else {
               entryCol.modelData.triggered()
-              if (menuRoot.activeTip) menuRoot.activeTip.closeNow()
             }
           }
         }
@@ -278,14 +275,9 @@ Card {
               id: subEntryPill
               required property var modelData
               width: entryCol.width - Config.spaceLg
-              pillHeight: Config.pillHeightHorizontal
+              pillHeight: Config.buttonSizeSm
               entry: subEntryPill.modelData
-              onClicked: {
-                if (subEntryPill.modelData && subEntryPill.modelData.enabled) {
-                  subEntryPill.modelData.triggered()
-                  if (menuRoot.activeTip) menuRoot.activeTip.closeNow()
-                }
-              }
+              onClicked: if (subEntryPill.modelData && subEntryPill.modelData.enabled) subEntryPill.modelData.triggered()
             }
           }
         }
@@ -305,10 +297,7 @@ Card {
       label: menuRoot.isHiddenItem ? "Unhide in Tray" : "Hide from Tray"
       idleIconColour: Colours.fgDim
       textSize: Config.fontSizeXs
-      onClicked: {
-        if (menuRoot.activeItem) TrayService.toggleTrayItemHidden(menuRoot.activeItem)
-        if (menuRoot.activeTip) menuRoot.activeTip.closeNow()
-      }
+      onClicked: if (menuRoot.trayItem) TrayService.toggleTrayItemHidden(menuRoot.trayItem)
     }
 
     // Toggle showing the expand arrow for hidden tray items
@@ -319,10 +308,7 @@ Card {
       label: UiState.trayShowExpandButton ? "Hide Expand Arrow" : "Show Expand Arrow"
       idleIconColour: Colours.fgDim
       textSize: Config.fontSizeXs
-      onClicked: {
-        UiState.trayShowExpandButton = !UiState.trayShowExpandButton
-        if (menuRoot.activeTip) menuRoot.activeTip.closeNow()
-      }
+      onClicked: UiState.trayShowExpandButton = !UiState.trayShowExpandButton
     }
   }
 }

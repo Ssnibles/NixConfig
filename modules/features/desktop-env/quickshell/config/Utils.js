@@ -275,30 +275,36 @@ function batteryIcon(pct, charging, plugged, present) {
   return _batteryGlyphs[idx]
 }
 
-function goToSource(source) {
+// `invoke` defaults to true. Pass false to collect window targets only, which
+// the tray menu's Focus action uses so a tray icon cannot toggle its window off
+// before the focus runs.
+function goToSource(source, invoke) {
   if (!source) return []
 
-  // 1. If source is an MPRIS player or tray item with raise()/activate(), invoke it
-  try {
-    if (typeof source.raise === "function") {
-      source.raise()
-    }
-  } catch (e) {}
-  try {
-    if (typeof source.activate === "function" && !source.onlyMenu) {
-      source.activate()
-    }
-  } catch (e) {}
-
-  // 2. If source is a notification with actions, invoke the default action (without returning early)
   var notif = source.notification || (source.actions ? source : null)
-  if (notif && notif.actions) {
-    for (var a = 0; a < notif.actions.length; a++) {
-      if (notif.actions[a].identifier === "default") {
-        try {
-          notif.actions[a].invoke()
-        } catch (e) {}
-        break
+
+  if (invoke !== false) {
+    // 1. If source is an MPRIS player or tray item with raise()/activate(), invoke it
+    try {
+      if (typeof source.raise === "function") {
+        source.raise()
+      }
+    } catch (e) {}
+    try {
+      if (typeof source.activate === "function" && !source.onlyMenu) {
+        source.activate()
+      }
+    } catch (e) {}
+
+    // 2. If source is a notification with actions, invoke the default action (without returning early)
+    if (notif && notif.actions) {
+      for (var a = 0; a < notif.actions.length; a++) {
+        if (notif.actions[a].identifier === "default") {
+          try {
+            notif.actions[a].invoke()
+          } catch (e) {}
+          break
+        }
       }
     }
   }
