@@ -137,7 +137,7 @@ Singleton {
     readonly property real commandCentreBentoNotificationRatio: 0.325
     readonly property real commandCentreBentoSideRatio: 0.27
     // Opacity of the backdrop behind the bento panel.
-    readonly property real commandCentreBentoScrim: 0.55
+    readonly property real commandCentreBentoScrim: 0.75
     // Draw one raised surface behind the bento board so the cards read as a
     // single panel. Off, the cards float over the dimmed desktop.
     readonly property bool commandCentreBentoSurface: false
