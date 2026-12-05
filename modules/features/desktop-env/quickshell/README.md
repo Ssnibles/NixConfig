@@ -124,6 +124,23 @@ step for micro gaps. Nested spacing therefore keeps the same visual rhythm.
 | `itemRadiusMd` | `16` | Cards, popups, inputs and cover art |
 | `scrollBarWidth` | `10` | Overlay scrollbar width; the thumb is a full pill |
 
+| Token | Value | Typical use |
+| --- | --- | --- |
+| `pillHeightHorizontal` | `26` | Chips and pills on a horizontal bar |
+| `pillHeightVertical` | `30` | Pills on the vertical side bar |
+| `pillPaddingHorizontal` | `12` | Horizontal chip padding |
+| `buttonSizeSm` | `28` | Small icon buttons (menu headers, refresh) |
+| `buttonSizeMd` | `32` | Play and slider icons, wide menu actions |
+| `buttonSizeLg` | `48` | Power tiles |
+| `hoverScale` | `1.04` | Growth on hover for clickable pills, chips and icon buttons |
+| `pressScale` | `0.94` | Squash while a control is held |
+| `animFastMs` | `100` | Hover, press and small layout changes |
+| `animNormalMs` | `120` | Colour and state changes |
+| `animSmoothMs` | `150` | Sliding and fading controls |
+| `overlayOpenMs` | `250` | Full-screen panel entrance |
+| `overlayCloseMs` | `180` | Full-screen panel exit |
+| `overlaySlideOffset` | `16` | Vertical rise a centred dialog makes as it fades in |
+
 The display type steps follow the golden ratio from the body base: `13`, `21`,
 `34`, `55`, `89`. Small labels and timestamps stay compact at `11` and `12`.
 
@@ -174,6 +191,8 @@ The compositor (`Session.wm`) and everything derived from it (`barType`, `hasTop
 
 The network and Bluetooth pills open a centred status menu, sized by `statusMenuWidth` (460px) and `statusMenuHeight` (520px). The menu takes keyboard focus for the Wi-Fi password field; Escape or a click outside closes it.
 
+The bar clock calendar is sized by `calendarCellSize` (34px), `calendarCellSpacing` (4px) and `calendarContentPadding` (12px), and uses 15px day numbers with a 15px month title. The bento Command Centre passes its own cell size so the grid fills the side column.
+
 ### 3.3 Command Centre (`CommandCentre.qml`)
 
 Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the bar button.
@@ -187,7 +206,7 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | `commandCentreBentoHeightRatio` | `0.75` | Bento panel height as a fraction of the screen height; the board fills it |
 | `commandCentreBentoNotificationRatio` | `0.325` | Notification column width as a fraction of the board width |
 | `commandCentreBentoSideRatio` | `0.27` | Weather and calendar column width as a fraction of the board width |
-| `commandCentreBentoScrim` | `0.55` | Backdrop opacity behind the bento panel |
+| `commandCentreBentoScrim` | `0.75` | Backdrop opacity behind the bento panel |
 | `commandCentreBentoSurface` | `false` | Draw one raised surface behind the bento board so the cards sit on a single panel |
 | `commandCentreCardPadding` | `26` | Interior padding shared by every command centre card |
 | `commandCentreCardSpacing` | `26` | Gap between the blocks inside each command centre card |
@@ -207,6 +226,7 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | `mediaRotationDuration` | `4000` | Album art rotation duration (ms) |
 | `mediaSeekDebounceMs` | `200` | Seeking debounce delay (ms) |
 | `mediaBarTextMaxWidth` | `200` | Longest track label the bar media pill shows before eliding (px) |
+| `mediaPopupWidth` | `360` | Width of the bar media popover (px) |
 
 ### 3.4 Lock Screen (`LockScreen.qml`)
 | Property | Default | Purpose |
@@ -278,13 +298,13 @@ Visibility lives in `UiState.commandCentreVisible` and is driven by IPC or the b
 | Property | Default | Purpose |
 | --- | --- | --- |
 | `trayHiddenApps` | `["nm-applet", "vicinae"]` | Case-insensitive app IDs, titles or substrings hidden by default |
-| `trayLeftClickAction` | `"focus"` | `"focus"` (activate and focus the window), `"activate"` (SNI activate only) or `"menu"` |
+| `trayLeftClickAction` | `"focus"` | `"focus"` (raise the window, activating the app only when it has none), `"activate"` (SNI activate only) or `"menu"` |
 | `trayIconSize` | `15` | Tray icon size (px) |
 | `trayButtonSize` | `20` | Tray button hit area (px) |
 | `traySpacing` | `4` | Gap between tray buttons |
 | `traySidePillWidth` | `34` | Side bar tray pill width (px) |
 | `trayMenuWidth` | `240` | Width of the tray context menu |
-| `trayShowAppIdInMenu` | `true` | Show the SNI app ID in the menu header |
+| `trayShowAppIdInMenu` | `false` | Show the SNI app ID under the app name; useful when building `trayHiddenApps` |
 | `trayAllowSessionHide` | `true` | Allow hide/unhide actions in the tray menu |
 | `UiState.trayEnabled` | `true` | Runtime on/off (IPC `tray toggle`) |
 | `UiState.trayShowExpandButton` | `true` | Show the expand arrow when items are hidden |
@@ -432,7 +452,8 @@ Nothing here is configuration; it all resets when the shell restarts.
 
 #### `TrayMenu.qml`
 - **Role**: Tray context menu rendered inside the shared tooltip layer. Owns the DBusMenu entry pills and the hide/unhide actions.
-- **Wiring**: takes the `tooltip` it belongs to, so it reads the active tray item without going through the layer window.
+- **Wiring**: takes the tray tile as `trayTarget`, so it reads the item, app title and focus action directly.
+- **Staying open**: clicking a menu entry, focusing the app or toggling a local action does not dismiss the menu. It closes when the pointer leaves the card, using the shared tooltip grace period.
 - **Settling**: reports `ready` once the D-Bus layout has arrived. The layout is fetched after the card is created, so without this the header and local actions would show first and the entries would push them down a round trip later.
 
 #### `TooltipHost.qml`
@@ -515,8 +536,8 @@ Nothing here is configuration; it all resets when the shell restarts.
 ### 5.4 Widgets & UI Components
 
 #### `Pill.qml`
-- **Role**: Standardised rounded pill container for bar widgets and inline action pills.
-- **Properties**: `horizontal`, `padding`, `pillHeight`, `baseColour`, `hoverColour`, `borderColour`, `hoverHighlight`, `pillColour`, `clickable`, `acceptedButtons`, `shown`, `hovered`, `radius`; signals `clicked(var mouse)`, `wheel(var wheel)`. Includes built-in hover/border colour transitions, auto-sizing, and optional pointer click/scroll handling. `shown` is the visibility gate the bar uses to hide a widget without overriding the widget's own visibility rules.
+- **Role**: Standardised rounded pill container for bar widgets and inline action pills. The default radius is a full capsule, which suits bar status pills; chips inside cards, menus and footers set `radius: Config.itemRadiusSm` so they share the smaller corner.
+- **Properties**: `horizontal`, `padding`, `pillHeight`, `baseColour`, `hoverColour`, `borderColour`, `hoverHighlight`, `pillColour`, `clickable`, `acceptedButtons`, `shown`, `hovered`, `radius`; signals `clicked(var mouse)`, `wheel(var wheel)`. Includes built-in hover/border colour transitions, auto-sizing, and optional pointer click/scroll handling. Clickable pills grow by `Config.hoverScale` on hover and squash to `Config.pressScale` while pressed, matching `IconButton`. `shown` is the visibility gate the bar uses to hide a widget without overriding the widget's own visibility rules.
 
 #### `Divider.qml`
 - **Role**: 1px horizontal rule used to separate sections.
@@ -534,11 +555,18 @@ Nothing here is configuration; it all resets when the shell restarts.
 - **Role**: Read-only lock screen badge built on `StatusPill`, shared by the clustered and split layouts.
 
 #### `LockStateRow.qml`
-- **Role**: Lock state line shared by the primary and secondary lock layouts. An error wins, then the authenticating message, then the typed-character count, and the colour follows the same order.
+- **Role**: Lock state line shared by the primary and secondary lock layouts. An error wins, then the authenticating message, then the typed-character count, and the colour follows the same order. The line hides while idle, since the lock screen already says it is locked.
 - **Properties**: `errorMessage`, `authenticating`, `typedLength`, `showIcon`, `textSize`.
 
-#### `MenuHeader.qml` and `MenuFooterButton.qml`
-- **Role**: Header (icon, title, optional controls and the close button) and the wide footer button used by the network and Bluetooth status menus. Children declared on `MenuHeader` land between the title and the close button.
+#### `MenuActions.qml` and `MenuFooterButton.qml`
+- **Role**: Action row (caller controls plus the close button) and the wide footer button used by the network and Bluetooth status menus. Children declared on `MenuActions` sit to the left of the close button.
+
+#### `StatusMenuList.qml` and `StatusMenuRow.qml`
+- **Role**: List scaffold and row shared by the network and Bluetooth menus. The list owns the rows, the overlay scrollbar and its reserved gutter, and a centred `EmptyState`; the row owns the height, radius, hover fill and icon/title layout. Rows use `Config.itemRadiusSm`, like every other chip inside a card or menu.
+- **Properties**: `StatusMenuList` exposes `model`, `delegate`, `emptyText`, `contentAvailable` (set `false` to hide the rows and show the empty state, e.g. while Bluetooth is off) and `gutter`. `StatusMenuRow` exposes `icon`, `iconColour`, `label`, `labelBold`, a `clicked()` signal, and a default property for trailing detail texts such as battery or checkmarks.
+
+#### `EmptyState.qml`
+- **Role**: Centred icon and label for a list or panel with nothing to show. The icon is optional, so the network, Bluetooth, notification history and launcher empty states share one size and colour.
 
 #### `ControlSliderRow.qml`
 - **Role**: Icon, slider, and percentage row used by the Command Centre controls.
@@ -605,7 +633,8 @@ Nothing here is configuration; it all resets when the shell restarts.
 
 #### `MediaCard.qml`
 - **Role**: Shared MPRIS media card used by the Command Centre, the bar media popover and the lock screen.
-- **Properties**: `showWhenIdle`, `seekable`, `interactive`, `cardColour`, `cardRadius`, `contentPadding`, `coverCard`. Renders album art (with fallback), track/artist text, interactive multi-player switcher pill (`MediaService.cyclePlayer`), `PlaybackControls` and `MediaProgressRow`.
+- **Properties**: `showWhenIdle`, `seekable`, `interactive`, `vertical`, `compact`, `artSize`, `titleSize`, `detailSize`, `contentPadding`, `coverCard`. Renders album art (with fallback), track/artist text, interactive multi-player switcher pill (`MediaService.cyclePlayer`), `PlaybackControls` and `MediaProgressRow`.
+- **Compact popover**: with `compact` on, the artwork sits beside the details and the transport moves to a row below the seek bar, so the title keeps the full card width. The bar popover uses it; the sidebar and lock screen keep the single-row layout.
 - **Cover card**: with `coverCard` on, the artwork fills the card behind the content, masked to the card corners, with a vertical scrim so the text and controls stay readable. The content sits at the foot of the card with generous gaps, leaving the artwork the upper part, and the playback buttons scale up by half again. Title, artist, seek bar, time labels, skip-button hover and the player badge take their colours from `MediaColours`, and the badge moves to the top corner of the card; the play button is filled with the artwork accent and the inactive track and badge surface use an opaque tint of the cover hue. The seek bar stays visible whenever the card is, so a track change does not collapse the layout while the new length arrives. The bento uses it, since its media card is roughly square; the popover and sidebar keep the row layout.
 
 #### `PlaybackControls.qml`
@@ -630,15 +659,15 @@ Nothing here is configuration; it all resets when the shell restarts.
 
 #### Standard Bar Widgets
 - **`ClockWidget.qml`**: Time/date stack ingested from `ClockService` with click-to-popup calendar (`CalendarPopup.qml`).
-- **`CalendarPopup.qml`**: Month calendar with previous/next/current controls. Used by the clock popup and as a full-size card in the bento Command Centre; `cellSize`, `cellSpacing`, `cellFontSize`, `headerFontSize`, `contentSpacing` and `contentPadding` control the size, and the header controls follow `headerFontSize`. `fittedCellSize(availableWidth, availableHeight)` returns the largest square cell that fits a card of that size, which is how the bento shares its column with the weather and system cards. Today is marked with accent colour, bold and italic text rather than a filled cell. It always draws six week rows, filling the leading and trailing cells with the neighbouring month's days, so its height stays the same in every month.
+- **`CalendarPopup.qml`**: Month calendar with previous/next/current controls. Used by the clock popup and as a full-size card in the bento Command Centre; `cellSize`, `cellSpacing`, `cellFontSize`, `headerFontSize`, `contentSpacing` and `contentPadding` control the size, and the header controls follow `headerFontSize`. `fittedCellSize(availableWidth, availableHeight)` returns the largest square cell that fits a card of that size, which is how the bento shares its column with the weather and system cards. Today is marked with a filled accent tile, with the number in the card background colour. It always draws six week rows, filling the leading and trailing cells with the neighbouring month's days, so its height stays the same in every month.
 - **`WindowTitleWidget.qml`**: Active window title ingested from `WmService`.
 - **`WorkspacesWidget.qml`**: Interactive workspace indicators connected to `WmService`.
 - **`LayoutWidget.qml`**: Tiling layout selector connected to `WmService` (auto-shown on MangoWC). The option list lives in `LayoutPopup.qml`.
-- **`SystemTrayWidget.qml`**: StatusNotifierItem (SNI) system tray pill supporting left-click activate, right-click menu (rendered by `TrayMenu.qml`), scroll, and hover tooltips. Automatically hides when no tray items are registered.
+- **`SystemTrayWidget.qml`**: StatusNotifierItem (SNI) system tray pill supporting left-click focus, right-click menu (rendered by `TrayMenu.qml`), scroll, and hover tooltips. Focus raises a running window and only falls back to the item's `activate()` when there is no window, so items that toggle on activate cannot hide themselves. The menu stays open while the pointer is over it, and `Focus Application` raises the app without closing it. Automatically hides when no tray items are registered.
 - **`MediaWidget.qml`**: MPRIS playback bar button ingested from `MediaService`.
 - **`NetworkWidget.qml`**: Network connection monitor displaying Wi-Fi SSID and signal strength. Left-click opens the network menu; right-click launches `nmtui`. Set `interactive: false` to render it as a read-only `StatusPill` (used on the lock screen).
 - **`BluetoothWidget.qml`**: Bluetooth adapter status and device indicator. Left-click opens the Bluetooth menu; right-click launches `blueman-manager`.
-- **`StatusMenu.qml`**: Focusable centred overlay host for `NetworkMenu.qml` and `BluetoothMenu.qml`. Escape or a click outside closes it, and the card takes keyboard focus so the Wi-Fi password field works. Both menus share `MenuHeader.qml` and `MenuFooterButton.qml`.
+- **`StatusMenu.qml`**: Focusable centred overlay host for `NetworkMenu.qml` and `BluetoothMenu.qml`. Escape or a click outside closes it, and the card takes keyboard focus so the Wi-Fi password field works. It fades and rises like the other full-screen panels, and the panel outlives `UiState.statusMenu` by one exit animation, so the menu it was showing is remembered locally. Both menus share `MenuActions.qml`, `MenuFooterButton.qml`, `StatusMenuList.qml` and `StatusMenuRow.qml`.
 - **`NetworkMenu.qml`**: Wi-Fi list showing signal strength, security and connected state. Known or open networks connect on click; a new secured network reveals a password field. The footer opens `nmtui` for anything else.
 - **`BluetoothMenu.qml`**: Paired device list with connect/disconnect, battery level and an adapter power toggle. The footer opens `blueman-manager` for pairing new devices.
 - **`BatteryWidget.qml`**: Laptop battery charge state and status indicator powered by UPower. Auto-hides on desktop systems without batteries. Set `interactive: false` to render it as a read-only `StatusPill` (used on the lock screen).

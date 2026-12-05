@@ -28,12 +28,15 @@ modules/features/desktop-env/quickshell/
     │   ├── Pill.qml
     │   ├── StatusPill.qml
     │   ├── Divider.qml
+    │   ├── EmptyState.qml
     │   ├── IconButton.qml
     │   ├── MenuFooterButton.qml
-    │   ├── MenuHeader.qml
+    │   ├── MenuActions.qml
     │   ├── RoundedImage.qml
     │   ├── CoverArt.qml
     │   ├── SliderControl.qml
+    │   ├── StatusMenuList.qml
+    │   ├── StatusMenuRow.qml
     │   ├── ThinScrollBar.qml
     │   ├── Tooltip.qml
     │   ├── TooltipCard.qml
