@@ -33,6 +33,14 @@ _: {
         lib.replaceStrings (builtins.attrNames replacements) (builtins.attrValues replacements) (
           builtins.readFile file
         );
+
+      # GTK4's default GSK renderer leaves pages blank on MangoWC until
+      # Zathura restarts. The GL renderer keeps rendering correctly.
+      zathura = pkgs.zathura.overrideAttrs (old: {
+        buildCommand = (old.buildCommand or "") + ''
+          wrapProgram $out/bin/zathura --set GSK_RENDERER gl
+        '';
+      });
     in
     {
       config = {
