@@ -6,7 +6,6 @@
       pkgs,
       lib,
       config,
-      inputs,
       ...
     }:
     let
@@ -23,7 +22,9 @@
 
         programs.steam = {
           enable = true;
-          package = inputs.millennium.packages.${pkgs.stdenv.hostPlatform.system}.millennium-steam;
+          # nixpkgs carries the wrapper: Millennium's libraries plus the
+          # libXtst.so.6 bootstrap link that Steam loads at startup.
+          package = pkgs.steamWithMillennium;
           gamescopeSession.enable = true;
           remotePlay.openFirewall = true;
         };

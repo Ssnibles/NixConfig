@@ -278,7 +278,7 @@ For stylesheet architecture, Sidebery selectors, and browser policies, refer to 
 
 For Steam skinning, Gamescope launch parameters, and controller pairing, refer to the **[Gaming & DualSense Guide](docs/wiki/gaming.md)**:
 
-- **Steam & Millennium**: Steam client integrated with the Millennium skinning framework overlay for custom modern CSS themes and community plugins.
+- **Steam & Millennium**: Steam client wrapped by nixpkgs' `steamWithMillennium` for custom modern CSS themes and community plugins.
 - **Gamescope Micro-Compositor**: Isolated sandboxed gaming sessions supporting resolution scaling, AMD FSR upscaling, and refresh rate limiting.
 - **GameMode & MangoHud**: Automatic CPU performance governor tuning via GameMode daemon and real-time on-screen telemetry overlay via MangoHud.
 - **PlayStation 5 DualSense Controllers**: Full kernel driver support via `hid-playstation` and a custom Bluetooth pairing CLI utility ([`dualsense-pair`](modules/packages/dualsense-pair/dualsense-pair.sh)).

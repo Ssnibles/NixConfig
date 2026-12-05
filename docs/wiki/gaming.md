@@ -11,7 +11,7 @@ The gaming stack configured in `modules/features/apps/gaming.nix` provides a hig
 | Component | Role | Highlights |
 | :--- | :--- | :--- |
 | **Steam** | Primary Game Launcher | Bundled with Millennium skinning framework and proton compatibility tools |
-| **Millennium** | Steam UI Theming Engine | Declarative overlay enabling custom modern skins and community plugins |
+| **Millennium** | Steam UI Theming Engine | Injected into Steam by `steamWithMillennium`, enabling custom modern skins and community plugins |
 | **Gamescope** | Micro-Compositor | Sandboxed gaming session, integer and FSR upscaling, refresh rate locking |
 | **GameMode** | System Performance Daemon | Dynamically sets CPU governor to performance and elevates process scheduling |
 | **MangoHud** | Telemetry Overlay | Real-time on-screen display for FPS, frame times, CPU/GPU temperatures |
@@ -23,12 +23,10 @@ The gaming stack configured in `modules/features/apps/gaming.nix` provides a hig
 
 ## Steam & Millennium UI Skinning
 
-Steam is installed through NixOS options with the **Millennium** framework overlay (`github:SteamClientHomebrew/Millennium`):
+Steam comes from nixpkgs' `steamWithMillennium` wrapper. It bundles the Millennium libraries and links `libmillennium_bootstrap_x64.so` into `~/.local/share/Steam/steamrt64/libXtst.so.6`, which is where the client loads it at startup:
 
 ```nix
-nixpkgs.overlays = [
-  inputs.millennium.overlays.default
-];
+programs.steam.package = pkgs.steamWithMillennium;
 ```
 
 ### What Millennium Enables

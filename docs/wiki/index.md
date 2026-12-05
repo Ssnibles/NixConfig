@@ -54,7 +54,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 - **[Firefox & Sidebery Customisation](firefox.md)**  
   Guide for customising Firefox Developer Edition native UI (`userChrome.css`), Sidebery vertical tab bar (`userContent.css`), offline startpage WebExtension, and Helium browser alternative.
 - **[Gaming, Steam & DualSense Controllers](gaming.md)**  
-  Gaming configuration on NixOS: Steam with Millennium UI skinning overlay, Gamescope sandboxed micro-compositor sessions, MangoHud performance overlay, and PlayStation 5 DualSense controller pairing via `dualsense-pair`.
+  Gaming configuration on NixOS: Steam with Millennium UI skinning, Gamescope sandboxed micro-compositor sessions, MangoHud performance overlay, and PlayStation 5 DualSense controller pairing via `dualsense-pair`.
 - **[FL Studio on Wine](flstudio.md)**  
   Running the Windows DAW on NixOS: the `flstudio` wrapper and its prefix, installing from an Image-Line account, WineASIO into PipeWire's JACK server, the 256 sample graph period, MIDI, Windows plugins and sample libraries on the data volume, and the faults behind silence.
 - **[Frame Remote Desktop Client](frame.md)**  
