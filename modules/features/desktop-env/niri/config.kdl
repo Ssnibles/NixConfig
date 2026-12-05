@@ -130,7 +130,7 @@ binds {
     // Application Launchers
     Mod+Return hotkey-overlay-title="Open Kitty" { spawn "kitty" "--single-instance"; }
     Mod+Space hotkey-overlay-title="Toggle vicinae" { spawn "vicinae" "toggle"; }
-    Mod+V hotkey-overlay-title="Clipboard History" { spawn "vicinae" "cmd" "launch" "clipboard:history"; }
+    Mod+V hotkey-overlay-title="Clipboard History" { spawn "vicinae" "deeplink" "vicinae://launch/clipboard/history?toggle=true"; }
     Mod+D hotkey-overlay-title="Toggle Command Centre" { spawn "quickshell" "ipc" "call" "command-centre" "toggle"; }
     Mod+Shift+Space hotkey-overlay-title="Toggle Launcher" { spawn "quickshell" "ipc" "call" "launcher" "toggle"; }
     Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "quickshell" "ipc" "call" "lockscreen" "lock"; }

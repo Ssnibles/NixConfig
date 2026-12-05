@@ -171,7 +171,7 @@ For compositor keybindings, trackpad gestures, screenshots, and multi-monitor se
 - **Niri (Scrollable Infinite Strip)**: Infinite horizontal strip tiling compositor with Quickshell vertical sidebar integration.
 - **Hyprland (Dynamic Workstation Compositor)**: Dynamic tiling compositor configured through [`hyprland.lua`](modules/features/desktop-env/hyprland/hyprland.lua) with theme palette integration.
 - **Shikane Dynamic Display Daemon**: Multi-monitor profile daemon ([`shikane/default.nix`](modules/features/desktop-env/shikane/default.nix)) automatically detecting displays and adjusting layouts between laptop-only, dual-screen, and external monitors.
-- **Vicinae Application Launcher**: Fast layer-shell launcher daemon ([`vicinae/default.nix`](modules/features/desktop-env/vicinae/default.nix)) running as a systemd user service with theme styling and integrated fuzzy clipboard history search (`cliphist`).
+- **Vicinae Application Launcher**: Fast layer-shell launcher daemon ([`vicinae/default.nix`](modules/features/desktop-env/vicinae/default.nix)) running as a systemd user service with theme styling and its native clipboard history picker.
 
 ### Quickshell Desktop Shell
 

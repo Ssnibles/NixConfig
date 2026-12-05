@@ -35,7 +35,7 @@ Mango expands `$name` and `${name}` in option values and bind keys, so `variable
 #### Application Launching & Shell Controls
 - **`SUPER + Return`**: Launch Kitty terminal in shared single-instance mode (`kitty --single-instance`)
 - **`SUPER + Space`**: Toggle Vicinae application launcher (`vicinae toggle`)
-- **`SUPER + v`**: Open Vicinae clipboard history manager (`vicinae cmd launch clipboard:history`)
+- **`SUPER + Shift + v`**: Open the Vicinae clipboard picker, or close it if it is already open (`vicinae deeplink 'vicinae://launch/clipboard/history?toggle=true'`)
 - **`SUPER + d`**: Toggle Quickshell Command Centre dashboard
 - **`SUPER + Shift + Space`**: Toggle the Quickshell launcher
 - **`SUPER + Alt + L`**: Lock screen via Quickshell lockscreen
@@ -155,6 +155,8 @@ Application launching is handled by **Vicinae** (`modules/features/desktop-env/v
 - **Instant Launch**: Pressing **`SUPER + Space`** executes `vicinae toggle`, instantly raising the layer-shell overlay without process startup latency.
 - **Theme Matching**: The launcher theme (`~/.local/share/vicinae/themes/nixconfig.toml`) is generated declaratively with background, border, and accent colours from the active theme.
 - **Central Clipboard History Manager**: Vicinae manages all clipboard operations via its native `clipboard` extension:
-  - **Global Hotkey**: Pressing **`SUPER + v`** in any compositor (MangoWC, Hyprland, Niri) invokes `vicinae cmd launch clipboard:history`, instantly focusing the clipboard picker.
+  - **Global Hotkey**: Pressing **`SUPER + Shift + v`** in any compositor (MangoWC, Hyprland, Niri) opens the picker with `vicinae deeplink 'vicinae://launch/clipboard/history?toggle=true'`. The deeplink enters the command directly on the running server, and `toggle=true` closes the picker on a second press. Vicinae only shows the window once the picker view is built, so the first press has a short delay before the card appears.
   - **Search & Pinned Favorites**: `clipboard:history` is pinned to `"favorites"` in `~/.config/vicinae/settings.json`, making recent copies accessible immediately when opening the launcher with `SUPER + Space`.
-  - **Script Fallback**: `vicinae-clipboard-history` remains available in `~/.local/share/vicinae/scripts/` to query `cliphist` via `vicinae dmenu`.
+  - **Single Picker**: The native `clipboard` extension is the only history. The former `cliphist` watchers and the `vicinae-clipboard-history` dmenu script are gone, so no second `cliphist` database or extra clipboard reader competes with it.
+- **Input Server**: Pasting needs a synthetic keypress, so `vicinae-input-server` opens `/dev/uinput`, which NixOS leaves root-only. It runs through a `security.wrappers` entry with `cap_dac_override+ep`, and the service sets `VICINAE_INPUT_SERVER_BIN=/run/wrappers/bin/vicinae-input-server`. Without that wrapper the server reports no injection capability and silently falls back to copy.
+- **Return Key**: Enter runs the command's default action, which is Paste once injection works: the entry is copied, the window closes and the paste key goes to the previous window. Vicinae sends `Ctrl+Shift+V` to terminals and `Ctrl+V` to everything else.
