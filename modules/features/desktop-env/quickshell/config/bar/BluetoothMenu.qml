@@ -11,14 +11,11 @@ ColumnLayout {
   anchors.margins: Config.spaceLg
   spacing: Config.spaceLg
 
-  MenuHeader {
-    icon: BluetoothService.btIcon
-    iconColour: BluetoothService.btColour
-    title: "Bluetooth"
-
+  MenuActions {
     Pill {
       pillHeight: Config.pillHeightHorizontal
       padding: Config.pillPaddingHorizontal
+      radius: Config.itemRadiusSm
       baseColour: BluetoothService.btPowered ? Colours.bgSubtle : "transparent"
       hoverColour: Colours.bgSubtle
       border.color: BluetoothService.btPowered ? Colours.accent : Colours.border
@@ -36,89 +33,37 @@ ColumnLayout {
     }
   }
 
-  Item {
-    Layout.fillWidth: true
-    Layout.fillHeight: true
+  StatusMenuList {
+    id: deviceList
+    model: BluetoothService.btDevices
+    contentAvailable: BluetoothService.btPowered
+    emptyText: BluetoothService.btPowered ? "No paired devices" : "Bluetooth is off"
 
-    ListView {
-      id: deviceList
-      anchors.fill: parent
-      visible: count > 0 && BluetoothService.btPowered
-      clip: true
-      spacing: Config.spaceSm
-      model: BluetoothService.btDevices
+    delegate: StatusMenuRow {
+      required property var modelData
 
-      delegate: Rectangle {
-        id: deviceRow
-        required property var modelData
+      width: deviceList.width - deviceList.gutter
+      icon: "󰂯"
+      iconColour: modelData.connected ? Colours.accent : Colours.fgMid
+      label: modelData.deviceName || modelData.name || modelData.address
+      labelBold: modelData.connected
+      onClicked: BluetoothService.toggleBtDevice(modelData)
 
-        width: deviceList.width - deviceBar.gutter
-        height: Config.space2xl + Config.spaceMd
-        radius: Config.itemRadiusSm
-        color: rowMouse.containsMouse ? Colours.bgSubtle : "transparent"
-
-        RowLayout {
-          anchors.fill: parent
-          anchors.leftMargin: Config.spaceLg
-          anchors.rightMargin: Config.spaceLg
-          spacing: Config.spaceMd
-
-          Text {
-            text: "󰂯"
-            color: deviceRow.modelData.connected ? Colours.accent : Colours.fgMid
-            font.family: Session.monoFont
-            font.pixelSize: Config.fontSizeMd
-          }
-
-          Text {
-            Layout.fillWidth: true
-            text: deviceRow.modelData.deviceName || deviceRow.modelData.name || deviceRow.modelData.address
-            color: Colours.fg
-            font.family: Session.sansFont
-            font.pixelSize: Config.fontSizeMd
-            font.bold: deviceRow.modelData.connected
-            elide: Text.ElideRight
-          }
-
-          Text {
-            visible: deviceRow.modelData.batteryAvailable
-            text: BluetoothService.deviceBattery(deviceRow.modelData)
-            color: Colours.fgDim
-            font.family: Session.sansFont
-            font.pixelSize: Config.fontSizeXs
-          }
-
-          Text {
-            visible: deviceRow.modelData.connected
-            text: "󰄬"
-            color: Colours.accent
-            font.family: Session.monoFont
-            font.pixelSize: Config.iconSizeSm
-          }
-        }
-
-        MouseArea {
-          id: rowMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: BluetoothService.toggleBtDevice(deviceRow.modelData)
-        }
+      Text {
+        visible: modelData.batteryAvailable
+        text: BluetoothService.deviceBattery(modelData)
+        color: Colours.fgDim
+        font.family: Session.sansFont
+        font.pixelSize: Config.fontSizeXs
       }
-    }
 
-    ThinScrollBar {
-      id: deviceBar
-      view: deviceList
-    }
-
-    Text {
-      anchors.centerIn: parent
-      visible: deviceList.count === 0 || !BluetoothService.btPowered
-      text: BluetoothService.btPowered ? "No paired devices" : "Bluetooth is off"
-      color: Colours.fgDim
-      font.family: Session.sansFont
-      font.pixelSize: Config.fontSizeSm
+      Text {
+        visible: modelData.connected
+        text: "󰄬"
+        color: Colours.accent
+        font.family: Session.monoFont
+        font.pixelSize: Config.iconSizeSm
+      }
     }
   }
 

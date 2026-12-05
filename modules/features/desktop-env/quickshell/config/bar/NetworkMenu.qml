@@ -51,102 +51,45 @@ ColumnLayout {
     UiState.closeStatusMenu()
   }
 
-  MenuHeader {
-    icon: "󰤨"
-    iconColour: Colours.accent
-    title: "Network"
-
+  MenuActions {
     IconButton {
-      buttonSize: Config.spaceXl + Config.space2xs
+      buttonSize: Config.buttonSizeSm
       iconSize: Config.iconSizeSm
       icon: "󰑐"
       onClicked: NetworkService.scanWifi()
     }
   }
 
-  Item {
-    Layout.fillWidth: true
-    Layout.fillHeight: true
+  StatusMenuList {
+    id: networkList
+    model: NetworkService.wifiNetworks
+    emptyText: NetworkService.wifiAvailable ? "No networks found" : "Wi-Fi unavailable"
 
-    ListView {
-      id: networkList
-      anchors.fill: parent
-      visible: count > 0
-      clip: true
-      spacing: Config.spaceSm
-      model: NetworkService.wifiNetworks
+    delegate: StatusMenuRow {
+      required property var modelData
 
-      delegate: Rectangle {
-        id: networkRow
-        required property var modelData
+      width: networkList.width - networkList.gutter
+      icon: Utils.wifiSignalIcon(modelData.signalStrength)
+      iconColour: modelData.connected ? Colours.accent : Colours.fgMid
+      label: modelData.name
+      labelBold: modelData.connected
+      onClicked: root.selectNetwork(modelData)
 
-        width: networkList.width - networkBar.gutter
-        height: Config.space2xl + Config.spaceMd
-        radius: Config.itemRadiusSm
-        color: rowMouse.containsMouse ? Colours.bgSubtle : "transparent"
-
-        RowLayout {
-          anchors.fill: parent
-          anchors.leftMargin: Config.spaceLg
-          anchors.rightMargin: Config.spaceLg
-          spacing: Config.spaceMd
-
-          Text {
-            text: Utils.wifiSignalIcon(networkRow.modelData.signalStrength)
-            color: networkRow.modelData.connected ? Colours.accent : Colours.fgMid
-            font.family: Session.monoFont
-            font.pixelSize: Config.fontSizeMd
-          }
-
-          Text {
-            Layout.fillWidth: true
-            text: networkRow.modelData.name
-            color: Colours.fg
-            font.family: Session.sansFont
-            font.pixelSize: Config.fontSizeMd
-            font.bold: networkRow.modelData.connected
-            elide: Text.ElideRight
-          }
-
-          Text {
-            visible: NetworkService.isSecured(networkRow.modelData)
-            text: "󰌾"
-            color: Colours.fgDim
-            font.family: Session.monoFont
-            font.pixelSize: Config.iconSizeSm
-          }
-
-          Text {
-            visible: networkRow.modelData.connected
-            text: "󰄬"
-            color: Colours.accent
-            font.family: Session.monoFont
-            font.pixelSize: Config.iconSizeSm
-          }
-        }
-
-        MouseArea {
-          id: rowMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: root.selectNetwork(networkRow.modelData)
-        }
+      Text {
+        visible: NetworkService.isSecured(modelData)
+        text: "󰌾"
+        color: Colours.fgDim
+        font.family: Session.monoFont
+        font.pixelSize: Config.iconSizeSm
       }
-    }
 
-    ThinScrollBar {
-      id: networkBar
-      view: networkList
-    }
-
-    Text {
-      anchors.centerIn: parent
-      visible: networkList.count === 0
-      text: NetworkService.wifiAvailable ? "No networks found" : "Wi-Fi unavailable"
-      color: Colours.fgDim
-      font.family: Session.sansFont
-      font.pixelSize: Config.fontSizeSm
+      Text {
+        visible: modelData.connected
+        text: "󰄬"
+        color: Colours.accent
+        font.family: Session.monoFont
+        font.pixelSize: Config.iconSizeSm
+      }
     }
   }
 
@@ -215,7 +158,7 @@ ColumnLayout {
       }
 
       IconButton {
-        buttonSize: Config.spaceXl + Config.space2xs
+        buttonSize: Config.buttonSizeSm
         radius: Config.itemRadiusSm
         icon: "󰄬"
         iconColour: Colours.accent
@@ -224,7 +167,7 @@ ColumnLayout {
       }
 
       IconButton {
-        buttonSize: Config.spaceXl + Config.space2xs
+        buttonSize: Config.buttonSizeSm
         radius: Config.itemRadiusSm
         icon: "󰅖"
         Layout.alignment: Qt.AlignVCenter

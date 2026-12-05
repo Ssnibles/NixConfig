@@ -25,38 +25,6 @@ Card {
     anchors.margins: Config.popupContentMargins
     spacing: Config.popupContentSpacing
 
-    Row {
-      spacing: Config.spaceSm
-
-      Text {
-        text: "󰕰"
-        color: Colours.accent
-        font.family: Session.monoFont
-        font.pixelSize: Config.fontSizeLg
-        anchors.verticalCenter: parent.verticalCenter
-      }
-
-      Column {
-        Text {
-          text: "Layout Selection"
-          color: Colours.fg
-          font.family: Session.sansFont
-          font.pixelSize: Config.fontSizeMd
-          font.weight: Font.Bold
-        }
-        Text {
-          text: "MangoWC Window Tiling Mode"
-          color: Colours.fgDim
-          font.family: Session.sansFont
-          font.pixelSize: Config.fontSizeXs
-        }
-      }
-    }
-
-    Divider {
-      width: parent.width
-    }
-
     Repeater {
       model: WmService.availableLayouts
 
@@ -66,7 +34,7 @@ Card {
         readonly property bool isCurrent: layoutOption.modelData.symbol === root.currentName
 
         width: contentCol.width
-        height: Config.spaceXl + Config.space2xs
+        height: Config.buttonSizeMd
         radius: Config.itemRadiusSm
         color: layoutOption.isCurrent
           ? Colours.accent
@@ -97,7 +65,7 @@ Card {
               color: layoutOption.isCurrent ? Colours.bg : Colours.fg
               font.family: Session.sansFont
               font.pixelSize: Config.fontSizeSm
-              font.weight: layoutOption.isCurrent ? Font.Bold : Font.Normal
+              font.bold: layoutOption.isCurrent
               anchors.verticalCenter: parent.verticalCenter
             }
           }

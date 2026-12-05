@@ -34,10 +34,11 @@ BluetoothWidget 1.0 common/BluetoothWidget.qml
 Card 1.0 common/Card.qml
 CoverArt 1.0 common/CoverArt.qml
 Divider 1.0 common/Divider.qml
+EmptyState 1.0 common/EmptyState.qml
 IconButton 1.0 common/IconButton.qml
 LogitechWidget 1.0 common/LogitechWidget.qml
 MenuFooterButton 1.0 common/MenuFooterButton.qml
-MenuHeader 1.0 common/MenuHeader.qml
+MenuActions 1.0 common/MenuActions.qml
 MediaCard 1.0 common/MediaCard.qml
 MediaProgressRow 1.0 common/MediaProgressRow.qml
 NetworkWidget 1.0 common/NetworkWidget.qml
@@ -47,6 +48,8 @@ PlaybackControls 1.0 common/PlaybackControls.qml
 PowerButtons 1.0 common/PowerButtons.qml
 RoundedImage 1.0 common/RoundedImage.qml
 SliderControl 1.0 common/SliderControl.qml
+StatusMenuList 1.0 common/StatusMenuList.qml
+StatusMenuRow 1.0 common/StatusMenuRow.qml
 StatusPill 1.0 common/StatusPill.qml
 ThinScrollBar 1.0 common/ThinScrollBar.qml
 Tooltip 1.0 common/Tooltip.qml
