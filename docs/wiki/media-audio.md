@@ -16,15 +16,12 @@ The media stack is optimised for hardware acceleration, low latency, and aesthet
 | **Audio Server** | **PipeWire** | Low-latency audio with WirePlumber, ALSA, PulseAudio, and JACK support | `modules/features/system/pipewire.nix` |
 | **Equaliser** | **PipeWire `param_eq`** | AutoEq curves per device, parsed natively with no extra packages | `modules/features/system/pipewire.nix` |
 | **Streaming CLI** | **ytplay** | Terminal command for direct YouTube playback in MPV | `modules/features/system/base.nix` |
-| **Spotify** | **Spicetify & spotatui** | Themed desktop Spotify client and terminal TUI | `modules/features/apps/spotify.nix` & `media.nix` |
-| **Spotifast** | **Flatpak bundle** | Native Rust Spotify client (`rocks.spotifast.Spotifast`) installed from a GitHub-release `.flatpak` bundle tracked at the latest release | `modules/features/system/flatpak/` |
 | **Nuvio Desktop** | **Flatpak bundle** | Stremio-addon media player (`com.nuvio.media.desktop`) installed from a GitHub-release `.flatpak` bundle tracked at the latest release | `modules/features/system/flatpak/` |
 | **Antra** | **Flatpak bundle** | Music library builder (`io.github.anandprtp.Antra`) that tags and files tracks into artist and album folders, installed from a GitHub-release `.flatpak` bundle tracked at the latest release | `modules/features/system/flatpak/` |
 | **Music Library** | **Beets** | Tags imports from MusicBrainz, files them into `Artist/Album/Track Title`, and fills in cover art, lyrics, genres, and ReplayGain | `modules/features/apps/beets.nix` |
-| **Music Player** | **Fooyin** | Customisable Qt player with a palette-matched theme, track list, album cover grid, and artwork and metadata sidebar | `modules/features/apps/fooyin.nix` |
-| **Streaming Client** | **Sonora** | Native Rust client for streaming services and local files, built from the upstream flake and substituted from its own binary cache | `modules/features/apps/sonora.nix` |
+| **Music Player** | **Sonora** | Native Rust client for streaming services and local files, built from the upstream flake and substituted from its own binary cache | `modules/features/apps/sonora.nix` |
 
-> **Spotifast**, **Nuvio Desktop** and **Antra** are delivered as sandboxed Flatpaks rather than Nix packages because they are not published on Flathub. Installation, GitHub-release tracking, and updates are covered in the [Flatpak & Sandboxed Applications Guide](flatpak.md).
+> **Nuvio Desktop** and **Antra** are delivered as sandboxed Flatpaks rather than Nix packages because they are not published on Flathub. Installation, GitHub-release tracking, and updates are covered in the [Flatpak & Sandboxed Applications Guide](flatpak.md).
 
 ---
 
@@ -187,16 +184,6 @@ AutoEq also publishes Jaytiss and Super Review measurements for the Aria 2, so t
 4. Run `nixos-rebuild switch`, then run `pipewire-eq on` if a manual profile is active.
 
 The filter list is read when the chain is created, so a rebuild is required. Bands, gain and Q all come straight from the file.
-
----
-
-## Fooyin music player
-
-fooyin is the graphical library player. The module is [`modules/features/apps/fooyin.nix`](../../modules/features/apps/fooyin.nix) and is enabled by default through `features.fooyin.enable`.
-
-The interface uses the active desktop palette and the `Minimal` layout: a track list, an album cover grid, artwork with selection info, and a full-width seekbar above the bottom transport row. The album grid only includes tracks that belong to a fooyin library, so add the music folder from **Settings > Library** first.
-
-For the palette role mapping, `.fyt` theme format, `FyTheme` storage, layout state, and troubleshooting, see the **[Fooyin Player & Theming Guide](fooyin.md)**.
 
 ---
 

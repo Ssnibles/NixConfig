@@ -13,16 +13,16 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
   Modular QML desktop shell architecture: singletons (`Colours.qml`, `Config.qml`, `WmService.qml`, `AudioService.qml`, `BrightnessService.qml`, `NetworkService.qml`, `BatteryService.qml`, `LogitechService.qml`, `BluetoothService.qml`, `TrayService.qml`, `SystemService.qml`, `ClockService.qml`, `NotificationService.qml`, `MediaService.qml`), unified status bar (`bar.qml`), Command Centre dashboard, session lock screen, and notification daemon.
 - **[QML Component Testing](qml-testing.md)**  
   Throwaway-shell workflow for changing one Quickshell component without restarting the live shell: a copied config, a minimal `shell.qml`, `qs -p`, screenshots and pixel measurement, `qmllint` with the shell's own import paths, and the traps that make a test instance lie to you.
-- **[Terminal Workflow: Kitty, Tmux, Yazi & Navi](terminal-workflow.md)**  
-  Terminal stack optimisations: Kitty in single-instance shared GPU memory mode, Tmux multiplexer with Sesh and floating popups, Yazi file manager, Navi fuzzy cheatsheet picker (`Ctrl+P`), Fish shell with cached FZF directory indexing, and synced Atuin history.
+- **[Terminal Workflow: Kitty, Tmux, Yazi & Pet](terminal-workflow.md)**  
+  Terminal stack optimisations: Kitty in single-instance shared GPU memory mode, Tmux multiplexer with Sesh and floating popups, Yazi file manager, Pet fuzzy snippet picker (`Ctrl+P`), Fish shell with cached FZF directory indexing, and synced Atuin history.
 - **[Zellij Workspace Multiplexer](zellij.md)**  
   Locked-mode Zellij with a backtick leader: KDL template files, keymap preset, palette theme, tab template and swap layouts, the `zjbar` status bar and `zjcmd` command and session palette, and the plugin permission seeding that keeps rebuilds prompt-free.
 
 ### Developer Toolchains & Editors
-- **[Developer Environments](devenv.md)**
-  `dev-init` project templates for Python, Rust, Go, web, and C, plus the NixConfig devenv shell, Fish entry, and flake checks.
+- **[Development Shells](dev-shells.md)**
+  One flake `devShell` per toolchain in `modules/devshells/`, and one flake template per shell in `templates/`: the per-project `flake.nix`, the `mkDevShell` override helper, the `dev-init` wrapper, the shared environment, how to add a shell and template, the repository shell, and the checks.
 - **[Declarative Neovim & Lua Plugins](neovim.md)**  
-  Declarative Neovim built from the nightly overlay and customised via modular Lua files in `modules/features/nvim-src/`. Covers language servers (`qmlls` and `zls` wrappers), Blink.cmp, Conform formatters, Gitsigns, Oil image pasting, and floating `jjui` integration.
+  Declarative Neovim built from the nightly overlay and customised via modular Lua files in `modules/features/nvim-src/`. Covers language servers (`qmlls` and `zls` wrappers), Blink.cmp, Conform formatters, Gitsigns, the Oil and neo-tree file views, and floating `jjui` integration.
 - **[Jujutsu (jj) Cheat Sheet](jujutsu.md)**  
   Complete reference for the Git-compatible Jujutsu VCS: Git vs jj mental models, daily workflows, bookmarks, remote push/pull flows, history rewriting, conflict resolution, and shell aliases.
 
@@ -38,11 +38,9 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 
 ### Media, Audio & Applications
 - **[Media, Document Viewer & Audio Stack](media-audio.md)**  
-  High-performance media tools: MPV video player with Vulkan `gpu-next` pipeline and custom scripts (`modernz`, `thumbfast`), Zathura PDF reader with theme-aware dark mode and SyncTeX Neovim jumping, PipeWire low-latency audio with AutoEq equaliser sinks, the beets music library manager, the themed Fooyin library player, and `ytplay`.
+  High-performance media tools: MPV video player with Vulkan `gpu-next` pipeline and custom scripts (`modernz`, `thumbfast`), Zathura PDF reader with theme-aware dark mode and SyncTeX Neovim jumping, PipeWire low-latency audio with AutoEq equaliser sinks, the beets music library manager, the Sonora player, and `ytplay`.
 - **[Music Library Pipeline: Beets, microSD & Navidrome](music-library.md)**  
   End-to-end path from `beet import` to the HiBy player and the server: FAT-safe filenames, the Opus conversion, the microSD copy, the local server copy, Navidrome settings (`PurgeMissing`, artwork cache), and the faults these rules prevent.
-- **[Fooyin Player & Theming Guide](fooyin.md)**  
-  Fooyin module, palette-driven Qt theme, `.fyt` format, `FyTheme` storage, colour-role mapping, `Minimal` layout, layout state, library requirements, and troubleshooting.
 - **[Firefox & Sidebery Customisation](firefox.md)**  
   Guide for customising Firefox Developer Edition native UI (`userChrome.css`), Sidebery vertical tab bar (`userContent.css`), offline startpage WebExtension, and Helium browser alternative.
 - **[Gaming, Steam & DualSense Controllers](gaming.md)**  
@@ -54,7 +52,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 
 ### Application Packaging & Sandboxing
 - **[Flatpak & Sandboxed Applications](flatpak.md)**  
-  Declarative Flatpak management via `nix-flatpak`: the Flathub remote, remote-backed apps such as Sober (Roblox), GitHub-release bundle tracking for Nuvio Desktop, Spotifast and Antra without Nix pins, activation-time installation, update behaviour, overrides, and troubleshooting.
+  Declarative Flatpak management via `nix-flatpak`: the Flathub remote, remote-backed apps such as Sober (Roblox), GitHub-release bundle tracking for Nuvio Desktop and Antra without Nix pins, activation-time installation, update behaviour, overrides, and troubleshooting.
 
 ### Networking & Synchronisation
 - **[Networking, Tailscale, Syncthing & Atuin Synchronisation](networking-sync.md)**  
@@ -69,18 +67,17 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **Compositors** | `modules/features/desktop-env/` | `mangowc/`, `niri/`, `hyprland/`, `shikane/`, `vicinae/` | [compositors.md](compositors.md) |
 | **Quickshell UI** | `modules/features/desktop-env/quickshell/` | `modules/features/desktop-env/quickshell/config/` | [quickshell.md](quickshell.md) |
 | **Live Link Registry** | `modules/core/live-links.nix` | Declarative symlink engine with `contents = true` | [neovim.md](neovim.md) / [quickshell.md](quickshell.md) |
-| **Terminal & Multiplexers** | `modules/features/apps/kitty.nix`, `modules/features/shell/` | `modules/features/shell/navi/`, `tmux.nix`, `zellij.nix`, `zellij-plugin/` | [terminal-workflow.md](terminal-workflow.md) |
-| **Developer Environments** | `modules/core/devshell.nix`, `modules/core/checks.nix` | `modules/packages/dev-init/`, `modules/packages/boilerplate/` | [devenv.md](devenv.md) |
+| **Terminal & Multiplexers** | `modules/features/apps/kitty.nix`, `modules/features/shell/` | `modules/features/shell/pet/`, `tmux.nix`, `zellij.nix`, `zellij-plugin/` | [terminal-workflow.md](terminal-workflow.md) |
+| **Development Shells** | `modules/devshells/`, `modules/core/checks.nix`, `modules/core/templates.nix` | `templates/`, `modules/packages/dev-init/`, `modules/packages/boilerplate/` | [dev-shells.md](dev-shells.md) |
 | **Declarative Neovim** | `modules/features/apps/neovim.nix` | `modules/features/nvim-src/` | [neovim.md](neovim.md) |
 | **Jujutsu (jj)** | `modules/features/shell/cli.nix` | `~/.config/jj/config.toml` | [jujutsu.md](jujutsu.md) |
 | **Pi Agent & Hermes** | `modules/features/apps/pi-agent.nix`, `hermes.nix` | `pi-agent/skills/`, `~/.hermes/config.yaml`, `pi.nix` | [ai-tools.md](ai-tools.md) |
 | **ESP32 & Arduino** | `modules/features/apps/development.nix` | `templates/esp32-arduino/` | [esp32-arduino.md](esp32-arduino.md) |
 | **WRAMP Toolchain** | `modules/features/apps/wramp.nix` | `assets/setup_wramp.sh` | [wramp.md](wramp.md) |
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
-| **Fooyin Player** | `modules/features/apps/fooyin.nix` | `apps/fooyin/theme-writer.cpp`, `apps/fooyin/minimal.fyl`, `~/.config/fooyin`, `~/.local/state/fooyin` | [fooyin.md](fooyin.md) |
-| **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/navi/_snippets.nix` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
+| **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/pet/_snippets.nix` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
 | **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `apps/startpage/`, `vimiumrc` | [firefox.md](firefox.md) |
-| **Gaming & Minecraft** | `modules/features/apps/gaming.nix`, `apps/minecraft.nix` | `dualsense-pair/`, Prism Launcher, BedrockOnLinux | [gaming.md](gaming.md) |
+| **Gaming & Minecraft** | `modules/features/apps/gaming.nix`, `apps/minecraft.nix` | `dualsense-pair/`, Prism Launcher | [gaming.md](gaming.md) |
 | **Frame Remote Desktop** | `modules/features/apps/frame.nix` | `assets/setup_frame.sh` | [frame.md](frame.md) |
 | **Flatpak & Sandboxed Apps** | `modules/features/system/flatpak/` | `nix-flatpak`, Flathub remote | [flatpak.md](flatpak.md) |
 | **Tailscale, Syncthing & Atuin** | `modules/features/system/tailscale.nix`, `syncthing.nix`, `modules/features/shell/atuin.nix` | Tailscale client, Syncthing service, Atuin server at `atuin.ssnibles.xyz` | [networking-sync.md](networking-sync.md) |

@@ -65,9 +65,8 @@ User environments and dotfiles are managed declaratively using **[hjem](https://
   - [Typography](#typography)
   - [Wallpapers](#wallpapers)
 - [Custom Flake Packages](#custom-flake-packages)
-- [Flake Templates & Developer Shell](#flake-templates--developer-shell)
-  - [Developer Shell (`nix develop`)](#developer-shell-nix-develop)
-  - [ESP32 Arduino Template (`esp32-arduino`)](#esp32-arduino-template-esp32-arduino)
+- [Flake Templates & Development Shells](#flake-templates--development-shells)
+  - [Development Shells](#development-shells)
   - [Generic Dendritic Template (`generic`)](#generic-dendritic-template-generic)
 - [Scaffolding with `boilerplate`](#scaffolding-with-boilerplate)
 - [Initialising Language Projects with `dev-init`](#initialising-language-projects-with-dev-init)
@@ -100,12 +99,14 @@ flowchart TD
     Flake --> Tree
 
     subgraph Modules["Auto-imported Modules"]
-        Core["modules/core/<br/>helpers, live-links, options, parts, devshell, templates"]
+        Core["modules/core/<br/>helpers, live-links, options, parts, templates"]
+        DevShells["modules/devshells/<br/>c, default, esp32, go, nix, node, python, rust, zig"]
         Features["modules/features/<br/>apps, desktop-env, nvim-src, shell, system"]
         Packages["modules/packages/<br/>boilerplate, dev-init, dualsense-pair, grim, html-server, instrument-serif, maple-mono, plsfail, qs-screenshot, sf-pro, tuxedo, uni-notes"]
     end
 
     Tree --> Core
+    Tree --> DevShells
     Tree --> Features
     Tree --> Packages
 
@@ -114,6 +115,7 @@ flowchart TD
     end
 
     Core --> Composition
+    DevShells --> Composition
     Features --> Composition
     Packages --> Composition
 
@@ -126,6 +128,7 @@ flowchart TD
     Shared --> Host1
 
     click Core href "modules/core" "Open core modules"
+    click DevShells href "modules/devshells" "Open development shells"
     click Features href "modules/features" "Open features modules"
     click Packages href "modules/packages" "Open custom packages"
     click Host0 href "hosts/desktop" "Open the desktop host configuration"
@@ -184,15 +187,15 @@ For architecture diagrams, singletons, widgets, and IPC commands, refer to the *
 
 ### Terminal, Shell & Multiplexer
 
-For single-instance terminal performance, Tmux session management, Yazi openers, and Navi shortcuts, refer to the **[Terminal Workflow Guide](docs/wiki/terminal-workflow.md)**:
+For single-instance terminal performance, Tmux session management, Yazi openers, and Pet snippets, refer to the **[Terminal Workflow Guide](docs/wiki/terminal-workflow.md)**:
 
 - **Kitty in Single-Instance Mode**: GPU-accelerated terminal emulator ([`kitty.nix`](modules/features/apps/kitty.nix)) running in shared server mode (`kitty --single-instance`), drastically reducing per-window RAM by sharing GPU texture caches. Features Maple Mono font, capped scrollback, and dynamic theme palette colours.
 - **Foot Terminal Alternative**: Lightweight Wayland terminal emulator ([`modules/features/apps/foot.nix`](modules/features/apps/foot.nix)) pre-configured with theme palette integration.
-- **Tmux Multiplexer & Sesh**: Advanced terminal multiplexer ([`tmux.nix`](modules/features/shell/tmux.nix)) with backtick prefix, running as a systemd user daemon:
+- **Tmux Multiplexer & Sesh**: Advanced terminal multiplexer ([`tmux.nix`](modules/features/shell/tmux.nix)) with backtick prefix, running as a systemd user daemon. Kept in the tree but disabled by default (`features.tmux.enable`); Zellij is the multiplexer the hosts currently run:
   - Sesh session manager (`Prefix + K`) with interactive FZF filtering across sessions, configs, and Git repos.
   - Floating interactive window picker (`Prefix + o`) with live pane preview.
   - Native floating Jujutsu TUI popup (`Prefix + g`).
-  - Floating Navi cheatsheet popup (`Prefix + Ctrl-g`) that pastes the chosen cheat, unexecuted, into the current pane.
+  - Floating Pet snippet popup (`Prefix + Ctrl-g`) that pastes the chosen command, unexecuted, into the current pane.
   - Floating scratchpad terminal (`Prefix + P` via floax).
   - Resurrect store path sanitiser (`tmux-resurrect-save`) stripping transient Nix store hashes from saved sessions so sessions restore reliably across updates.
   - Alt-passthrough mode (`Prefix + a`) for Neovim line shifting.
@@ -201,7 +204,7 @@ For single-instance terminal performance, Tmux session management, Yazi openers,
   - `zjcmd`: floating command palette (`leader :`) and session picker (`leader S`) with fuzzy filtering and argument prompts.
   - Plugin permissions are seeded per store path in `~/.cache/zellij/permissions.kdl`, so a rebuild does not prompt again.
 - **Yazi File Manager**: Async terminal file manager themed from the active palette ([`yazi.nix`](modules/features/apps/yazi.nix)), with custom image and text openers, hidden entries off by default (`Space` selects, `R` renames in Neovim), and Neovim directory opening.
-- **Navi Cheatsheet Manager**: Interactive cheatsheet fuzzy search bound to `Ctrl + P` in Fish (`navi-pick`) with an fzf preview pane showing the command and tags. Also available in a floating tmux popup via `Prefix + Ctrl-g`, which pastes the chosen cheat unexecuted into the invoking pane (works over SSH). The library is declared in Nix (`modules/features/shell/navi/default.nix`) and rendered to per-topic `.cheat` files under `~/.config/navi/cheats/`, covering NixOS, Git/GitHub, Jujutsu, Tmux, files, system, MangoWC, and on-demand tools.
+- **Pet Snippet Manager**: Interactive snippet fuzzy search bound to `Ctrl + P` in Fish (`pet-select`), with parameter forms and an FZF picker. Also available in a floating tmux popup via `Prefix + Ctrl-g`, which pastes the chosen command unexecuted into the invoking pane (works over SSH). The library is declared in Nix (`modules/features/shell/pet/_snippets.nix`) and rendered to `~/.config/pet/snippets.d/declarative.toml`, covering NixOS, Git/GitHub, Jujutsu, Tmux, files, system, MangoWC, and on-demand tools.
 - **Fish Shell 4+ & Cached FZF Traversal**: Fast Fish shell with a custom caching engine (`__fzf_cache_fd`) caching `fd` traversal in `$XDG_RUNTIME_DIR/fzf_fd_cache` for 5 minutes with atomic file replacement.
 - **Atuin History Sync**: Shell history synced to the self-hosted server at `atuin.ssnibles.xyz` ([`atuin.nix`](modules/features/shell/atuin.nix)), with Up bound to the synced history search.
 - **Modern Coreutils**: Interactive aliases map the familiar names onto Rust rewrites: `ls`/`tree` to eza, `cat` to bat, `grep` to ripgrep, `find` to fd, `du` to dust, `df` to duf, `ps` to procs, `diff` to difftastic, `xxd` to hexyl, `man` to tldr (with a real man page fallback), and `ping` to gping. `sd`, `ouch`, and `viddy` are installed under their own names. Scripts are untouched because the aliases only exist in interactive shells.
@@ -218,8 +221,8 @@ For language server wrappers, completion, DAP, and `:GenerateCompileFlags`, refe
   - `zls`: Wrapped with Wayland, wlroots, libxkbcommon, and libinput system headers for Wayland compositor development.
   - `vtsls`: Configured for TypeScript/JavaScript tooling.
 - **C/C++ Tooling & `:GenerateCompileFlags`**: Custom command generating project-local `compile_flags.txt` from active Nix shell flags (`CPATH`, `pkg-config`) for Clangd autocomplete.
-- **Rust Toolchain**: `rustc`, `cargo`, `rust-analyzer`, `rustfmt`, `clippy`, plus `bacon`, `cargo-nextest`, `cargo-edit`, `cargo-expand`, `cargo-outdated`, `cargo-audit`, `cargo-deny`, `sccache` and `sea-orm-cli` installed system-wide from [`development.nix`](modules/features/apps/development.nix). `sccache` only takes effect once `RUSTC_WRAPPER=sccache` is exported.
-- **Neovim Plugins**: Blink.cmp completion, Treesitter, FZF-Lua, Oil with clipboard image pasting (`OilPasteImage` / `<leader>p`), Gitsigns with diagnostic collision prevention, Grug-far find/replace, Flash jump motions, Rustaceanvim, Tiny Inline Diagnostics, and a built-in statusline replacing zline.
+- **Rust Toolchain**: `rustc`, `cargo`, `rust-analyzer`, `rustfmt`, and `clippy` come from the Neovim wrapper, so editing works without a system toolchain. Compilers and cargo subcommands (`bacon`, `cargo-nextest`, `cargo-edit`, `cargo-expand`, `cargo-outdated`, `cargo-audit`, `cargo-deny`, `sccache`, `sea-orm-cli`) live in the [development shells](docs/wiki/dev-shells.md) instead of [`development.nix`](modules/features/apps/development.nix). `sccache` only takes effect once `RUSTC_WRAPPER=sccache` is exported.
+- **Neovim Plugins**: Blink.cmp completion, Treesitter, FZF-Lua, Oil with clipboard image pasting (`OilPasteImage` / `<leader>p`), a neo-tree sidebar (`<leader>E`), Gitsigns with diagnostic collision prevention, Grug-far find/replace, Flash jump motions, Rustaceanvim, Tiny Inline Diagnostics, and a built-in statusline replacing zline.
 - **SyncTeX Inverse Search**: Bidirectional sync between Zathura PDF reader and Neovim source lines powered by `neovim-remote` (`nvr`).
 - **Floating Jujutsu TUI (`<leader>gg`)**: Direct invocation of `jjui` inside a centred Neovim floating modal.
 
@@ -258,10 +261,9 @@ For hardware acceleration parameters, Modernz theming, SyncTeX setup, and audio 
 - **FL Studio on Wine**: Windows DAW ([`flstudio.nix`](modules/features/apps/flstudio.nix)) running in a pinned `wine-staging` prefix with WineASIO into PipeWire's JACK server, a 256 sample graph period for playable latency, and an `flstudio` wrapper that owns the prefix, the ASIO registration and the winetricks verbs. See the **[FL Studio Guide](docs/wiki/flstudio.md)** for the install steps, audio and MIDI setup, and troubleshooting.
 - **YouTube Playback CLI (`ytplay`)**: Dedicated CLI utility for playing YouTube videos or music directly into MPV.
 - **Music Library (`beets`)**: Tags imports from MusicBrainz and files them into `Artist/Album/Track Title`, with automatic cover art, lyrics, genre, and ReplayGain tagging ([`beets.nix`](modules/features/apps/beets.nix)). FAT-safe filenames keep the library copyable to the microSD card in the HiBy player and to the Navidrome server with identical names. See the **[Music Library Pipeline Guide](docs/wiki/music-library.md)** for the naming rules, the card workflow, and the Navidrome settings.
-- **Fooyin Music Player**: Customisable Qt library player ([`fooyin.nix`](modules/features/apps/fooyin.nix)) with a palette-matched theme, a track list, an album cover grid, and an artwork and metadata sidebar. See the **[Fooyin Player & Theming Guide](docs/wiki/fooyin.md)** for the theme format and colour-role mapping.
 - **Sonora Music Client**: Native Rust streaming and local-file player ([`sonora.nix`](modules/features/apps/sonora.nix)) built from the upstream flake and substituted from `sonora.cachix.org`, so the Rust tree is downloaded rather than compiled.
 - **Nuvio Desktop**: Stremio-addon media player (`com.nuvio.media.desktop`) delivered as a sandboxed Flatpak bundle tracked from GitHub releases — see the [Flatpak Guide](docs/wiki/flatpak.md).
-- **Image Viewing & Spotify**: `imv` image viewer, desktop Spotify enhanced with Spicetify, `spotatui` Spotify terminal UI, the native **Spotifast** Flatpak client, and the **Antra** music library builder Flatpak.
+- **Image Viewing**: `imv` image viewer and the **Antra** music library builder Flatpak.
 
 ### Browsers & Web Tools
 
@@ -280,7 +282,7 @@ For Steam skinning, Gamescope launch parameters, and controller pairing, refer t
 - **GameMode & MangoHud**: Automatic CPU performance governor tuning via GameMode daemon and real-time on-screen telemetry overlay via MangoHud.
 - **PlayStation 5 DualSense Controllers**: Full kernel driver support via `hid-playstation` and a custom Bluetooth pairing CLI utility ([`dualsense-pair`](modules/packages/dualsense-pair/dualsense-pair.sh)).
 - **Sober (Roblox)**: Community-built Roblox client (`org.vinegarhq.Sober`) installed from Flathub as a sandboxed app — see the [Flatpak Guide](docs/wiki/flatpak.md).
-- **Minecraft Java & Bedrock**: Java Edition via PrismLauncher (multi-instance, modded, per-instance Java) with a Temurin 21 JDK, and Bedrock Edition via [BedrockOnLinux](https://github.com/Wyze3306/BedrockOnLinux), which runs the Windows GDK build under Wine with native Xbox sign-in ([`minecraft.nix`](modules/features/apps/minecraft.nix)).
+- **Minecraft Java**: Java Edition via PrismLauncher (multi-instance, modded, per-instance Java) with a Temurin 21 JDK ([`minecraft.nix`](modules/features/apps/minecraft.nix)).
 
 ### Flatpak & Sandboxed Applications
 
@@ -289,7 +291,6 @@ For declarative app management, GitHub-release bundle tracking, and update behav
 - **Declarative Flatpak Management**: The Flathub remote and application set are declared in [`flatpak/default.nix`](modules/features/system/flatpak/default.nix) through the [nix-flatpak](https://github.com/gmodena/nix-flatpak) module (NixOS core only provides `services.flatpak.enable`). A `flatpak-managed-install` oneshot handles remote-backed apps, while a `flatpak-bundles` oneshot tracks GitHub-release bundles without Nix pins.
 - **Sober (Roblox)**: Roblox client for Linux (`org.vinegarhq.Sober`) from Flathub, refreshed daily so it tracks the live Roblox version.
 - **Nuvio Desktop**: Stremio-addon media player (`com.nuvio.media.desktop`) — not published on Flathub, so it is installed from the latest GitHub release `.flatpak` bundle and verified against the release checksums.
-- **Spotifast**: Native Rust Spotify client (`rocks.spotifast.Spotifast`) — not published on Flathub, so it is installed from the latest GitHub release `.flatpak` bundle and verified against the release checksums.
 - **Antra**: Music library builder (`io.github.anandprtp.Antra`) — not published on Flathub, so it is installed from the latest GitHub release `.flatpak` bundle. Upstream publishes no checksum file, so this bundle is the one entry that skips verification.
 
 ### Remote Desktop & Cloud Workstations
@@ -324,12 +325,11 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   └── wiki/
 │       ├── ai-tools.md
 │       ├── compositors.md
-│       ├── devenv.md
+│       ├── dev-shells.md
 │       ├── esp32-arduino.md
 │       ├── firefox.md
 │       ├── flatpak.md
 │       ├── flstudio.md
-│       ├── fooyin.md
 │       ├── frame.md
 │       ├── gaming.md
 │       ├── index.md
@@ -361,13 +361,26 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 ├── modules/
 │   ├── core/
 │   │   ├── checks.nix
-│   │   ├── devshell.nix
 │   │   ├── formatting.nix
 │   │   ├── helpers.nix
 │   │   ├── live-links.nix
 │   │   ├── options.nix
 │   │   ├── parts.nix
 │   │   └── templates.nix
+│   ├── devshells/
+│   │   ├── _esp32-scripts.nix
+│   │   ├── _mk-shell.nix
+│   │   ├── _options.nix
+│   │   ├── c.nix
+│   │   ├── default.nix
+│   │   ├── esp32.nix
+│   │   ├── go.nix
+│   │   ├── nix.nix
+│   │   ├── node.nix
+│   │   ├── python.nix
+│   │   ├── repo.nix
+│   │   ├── rust.nix
+│   │   └── zig.nix
 │   ├── features/
 │   │   ├── apps/
 │   │   │   ├── beets.nix
@@ -377,8 +390,6 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   │   ├── firefox/
 │   │   │   ├── flstudio.nix
 │   │   │   ├── foot.nix
-│   │   │   ├── fooyin/
-│   │   │   ├── fooyin.nix
 │   │   │   ├── frame.nix
 │   │   │   ├── gaming.nix
 │   │   │   ├── helium/
@@ -391,8 +402,6 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   │   ├── pi-agent/
 │   │   │   ├── pi-agent.nix
 │   │   │   ├── sonora.nix
-│   │   │   ├── spicetify-theme/
-│   │   │   ├── spotify.nix
 │   │   │   ├── startpage/
 │   │   │   ├── wramp.nix
 │   │   │   ├── yazi/
@@ -416,7 +425,7 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   ├── shell/
 │   │   │   ├── atuin.nix
 │   │   │   ├── cli.nix
-│   │   │   ├── navi/
+│   │   │   ├── pet/
 │   │   │   ├── shell.nix
 │   │   │   ├── tmux/
 │   │   │   ├── tmux.nix
@@ -446,7 +455,6 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   │   ├── boilerplate.py
 │   │   │   └── default.nix
 │   │   ├── dev-init/
-│   │   │   ├── _templates/
 │   │   │   ├── default.nix
 │   │   │   └── dev-init.py
 │   │   ├── dualsense-pair/
@@ -489,18 +497,33 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   └── README.md
 ├── statix.toml
 ├── templates/
-│   ├── esp32-arduino/
-│   │   ├── README.md
+│   ├── c/
+│   │   ├── CMakeLists.txt
+│   │   ├── flake.nix
+│   │   └── src/
+│   │       └── main.c
+│   ├── esp32/
 │   │   ├── arduino-cli.yaml
-│   │   ├── flake.lock
 │   │   ├── flake.nix
 │   │   └── src/
 │   │       └── src.ino
-│   └── generic/
-│       ├── flake.nix
-│       └── modules/
-│           ├── hello.nix
-│           └── parts.nix
+│   ├── generic/
+│   │   ├── flake.nix
+│   │   └── modules/
+│   │       ├── hello.nix
+│   │       └── parts.nix
+│   ├── go/
+│   │   └── flake.nix
+│   ├── nix/
+│   │   └── flake.nix
+│   ├── node/
+│   │   └── flake.nix
+│   ├── python/
+│   │   └── flake.nix
+│   ├── rust/
+│   │   └── flake.nix
+│   └── zig/
+│       └── flake.nix
 └── todo.txt
 ```
 <!-- TREE:END -->
@@ -523,8 +546,8 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 | **Inference Strategy** | Dedicated GPU or homeserver offload | Zero local inference (homeserver Ollama over Tailscale) |
 | **Networking & Sync** | Tailscale mesh VPN, Syncthing (Documents) | Tailscale mesh VPN, Syncthing (battery-optimised) |
 | **Peripheral Stack** | OpenLogi (Logitech HID++ GUI and background agent), DualSense PS5 driver | DFU / OpenOCD / Meshtastic serial udev permissions |
-| **Audio & Media** | Low-latency PipeWire, Amberol, MPV, Spotify | Low-latency PipeWire, MPV, Spotify |
-| **Flatpak & Sandboxed Apps** | Flathub, Sober (Roblox), Nuvio Desktop, Spotifast, Antra | Flathub, Sober (Roblox), Nuvio Desktop, Spotifast, Antra |
+| **Audio & Media** | Low-latency PipeWire, MPV, Sonora | Low-latency PipeWire, MPV, Sonora |
+| **Flatpak & Sandboxed Apps** | Flathub, Sober (Roblox), Nuvio Desktop, Antra | Flathub, Sober (Roblox), Nuvio Desktop, Antra |
 
 ---
 
@@ -536,18 +559,17 @@ Comprehensive documentation, architecture references, and step-by-step workflow 
 | :--- | :--- | :--- |
 | **Wayland Compositors** | [compositors.md](docs/wiki/compositors.md) | Configuration guide for MangoWC (layouts, binds, OCR screenshot helper), Niri, Hyprland, Shikane display daemon, and Vicinae launcher |
 | **Quickshell UI** | [quickshell.md](docs/wiki/quickshell.md) | Quickshell QML framework architecture, status bar widgets, multi-compositor routing, Command Centre, Lock Screen, and notification daemon |
-| **Terminal Workflow** | [terminal-workflow.md](docs/wiki/terminal-workflow.md) | Kitty single-instance server mode, Tmux multiplexer with Sesh and floating popups, Yazi file manager, Navi fuzzy cheats (`Ctrl+P`), modern coreutils aliases, Fish shell, and synced Atuin history |
+| **Terminal Workflow** | [terminal-workflow.md](docs/wiki/terminal-workflow.md) | Kitty single-instance server mode, Tmux multiplexer with Sesh and floating popups, Yazi file manager, Pet fuzzy snippets (`Ctrl+P`), modern coreutils aliases, Fish shell, and synced Atuin history |
 | **Declarative Neovim** | [neovim.md](docs/wiki/neovim.md) | Nightly Neovim wrapped by Nix, modular Lua in `nvim-src/`, language servers (`qmlls`, `zls`), Blink.cmp, formatters, and `:GenerateCompileFlags` |
 | **AI Development Tools** | [ai-tools.md](docs/wiki/ai-tools.md) | Pi coding agent harness (`pi.nix`) with safety extensions and Bubblewrap jail, Hermes AI agent with homeserver Ollama inference offloading |
 | **Jujutsu Version Control** | [jujutsu.md](docs/wiki/jujutsu.md) | Quick reference for the Jujutsu VCS: Git vs jj mental models, daily workflow, bookmarks, pushing/pulling, conflict resolution, and shell aliases |
 | **Networking & Sync** | [networking-sync.md](docs/wiki/networking-sync.md) | Tailscale mesh VPN, battery-optimised peer-to-peer folder synchronisation with Syncthing, Atuin history sync and enrolment, systemd-resolved DNS-over-TLS, and iwd Wi-Fi |
-| **Media & Audio Stack** | [media-audio.md](docs/wiki/media-audio.md) | MPV with Vulkan `gpu-next` pipeline and custom scripts, Zathura PDF reader with dark mode and SyncTeX Neovim jumping, PipeWire audio, `ytplay`, beets, and the themed Fooyin player |
-| **Fooyin Player & Theming** | [fooyin.md](docs/wiki/fooyin.md) | Fooyin module, `FyTheme` model, `.fyt` format, Qt palette role mapping, `Minimal` layout, layout state, library setup, and troubleshooting |
+| **Media & Audio Stack** | [media-audio.md](docs/wiki/media-audio.md) | MPV with Vulkan `gpu-next` pipeline and custom scripts, Zathura PDF reader with dark mode and SyncTeX Neovim jumping, PipeWire audio, `ytplay`, beets, and the Sonora player |
 | **Firefox & Helium** | [firefox.md](docs/wiki/firefox.md) | Custom `userChrome.css` styling, Sidebery vertical tab bar setup, startpage WebExtension, live CSS debugging, and Helium browser alternative |
 | **ESP32 & Arduino** | [esp32-arduino.md](docs/wiki/esp32-arduino.md) | ESP32 toolchains, `arduino-cli`, `esptool`, Neovim Clangd LSP compilation database generation (`esp-gen-lsp`), and project templates |
 | **WRAMP Toolchain** | [wramp.md](docs/wiki/wramp.md) | Distrobox Ubuntu 22.04 container with `wasm`/`wlink`/`wobj`, the `wcc` compiler, the `wsim` Mono GUI simulator, `remote`/`down`, `trim`, WRAMPmon, and host launcher wrappers |
 | **Gaming & Controllers** | [gaming.md](docs/wiki/gaming.md) | Steam with Millennium skinning, Gamescope composited sessions, MangoHud overlay, and DualSense PS5 controller pairing via `dualsense-pair` |
-| **Flatpak & Sandboxed Apps** | [flatpak.md](docs/wiki/flatpak.md) | Declarative Flatpak via nix-flatpak: Flathub remote, remote-backed apps such as Sober, GitHub-release bundle tracking for Nuvio Desktop, Spotifast and Antra, update behaviour, and troubleshooting |
+| **Flatpak & Sandboxed Apps** | [flatpak.md](docs/wiki/flatpak.md) | Declarative Flatpak via nix-flatpak: Flathub remote, remote-backed apps such as Sober, GitHub-release bundle tracking for Nuvio Desktop and Antra, update behaviour, and troubleshooting |
 | **Frame Remote Desktop** | [frame.md](docs/wiki/frame.md) | Nutanix Frame Desktop-as-a-Service client in an Ubuntu 24.04 Distrobox container: repacked `.deb`, host `frame` launcher, `frame://` SSO URL handling, audio passthrough, and USB redirection |
 
 ---
@@ -675,10 +697,11 @@ reboot
 
 ### Local development checkouts
 
-The `mangowc-local` and `ytplay` inputs default to the public `Ssnibles` forks, so a fresh clone evaluates and installs anywhere. When `~/mango` or `~/ytplay` exists, `build.sh` and the `nixup` fish function add `--override-input` for them, so local commits are used. The Mango runtime wrapper additionally prefers `~/mango/result` for uncommitted iteration. To do the same by hand:
+The `mangowc-local`, `ytplay` and `pet` inputs default to the public `Ssnibles` forks, so a fresh clone evaluates and installs anywhere. When `~/mango`, `~/ytplay` or `~/Projects/pet` exists, `build.sh` and the `nixup` fish function add `--override-input` for them, so local commits are used. The Mango runtime wrapper additionally prefers `~/mango/result` for uncommitted iteration. To do the same by hand:
 
 ```bash
 nh os switch -- --override-input mangowc-local "git+file://$HOME/mango"
+nh os switch -- --override-input pet "git+file://$HOME/Projects/pet"
 ```
 
 ### Rebuild Tool (`build.sh`)
@@ -789,7 +812,7 @@ Whenever compositors declare `wallpaper-destinations = [ "Pictures/wallpaper" ];
 This repository exports custom packages under `self.packages.${system}`:
 
 - **`boilerplate`**: Python CLI utility for rapid scaffolding of layers, features, hosts, and packages.
-- **`dev-init`**: Creates ready-to-use devenv projects for Python, Rust, Go, web, and C. See [Developer Environments](docs/wiki/devenv.md).
+- **`dev-init`**: Scaffolds a project from a development-shell flake template in [`templates/`](templates/). It wraps `nix flake new` or `nix flake init`, points the project at the local checkout, and writes `flake.lock`. See [Development Shells](docs/wiki/dev-shells.md).
 - **`dualsense-pair`**: Bluetooth helper script to scan, pair, trust, and configure Sony PlayStation 5 DualSense controllers. See [Gaming Guide](docs/wiki/gaming.md).
 - **`html-server`**: High-performance Go web server with live reloading for quick local HTML/CSS previews.
 - **`instrument-serif`**: Custom font derivation packaging Google's Instrument Serif.
@@ -800,59 +823,85 @@ This repository exports custom packages under `self.packages.${system}`:
 
 ---
 
-## Flake Templates & Developer Shell
+## Flake Templates & Development Shells
 
-### Developer Shell (`nix develop`)
+### Development Shells
 
-Enter the development environment for this repository:
+Every toolchain is a plain flake `devShell` declared in [`modules/devshells/`](modules/devshells/). Each project gets a small flake from a template in [`templates/`](templates/), so the toolchain is pinned per project without copying it. The shells use the same `nixpkgs` as the hosts, so they share the system glibc and compiler and build from cache.
 
 ```bash
-# Enter the developer shell
-nix develop
+# Ad-hoc, from anywhere
+nix develop ~/NixConfig#rust
 
-# Or use devenv directly
-devenv shell
-
-# Or automatically load with direnv:
+# A Rust project with its own flake and lockfile
+cargo new my-app
+cd my-app
+dev-init . -l rust
 direnv allow
+
+# A C project, using the starter files in the template
+dev-init my-c-project -l c
+
+# The repository's own shell
+cd ~/NixConfig
+nix develop
 ```
 
-**Included tools**:
+| Shell | Provides | First command |
+| :--- | :--- | :--- |
+| `default` | Repository tooling: Nix, Rust, Python, Node, Wayland headers, pre-commit hook | `nix flake check` |
+| `nix` | `nixfmt`, `statix`, `deadnix`, `nil`, `nix-tree` | `nix flake check` |
+| `rust` | `rustc`, `cargo`, `clippy`, `rustfmt`, `rust-analyzer` and the cargo subcommands | `cargo run` |
+| `go` | `go`, `gopls`, `delve`, `gotools`, `go-tools` | `go run .` |
+| `python` | `python3`, `uv`, `ruff`, `basedpyright` | `uv run python main.py` |
+| `node` | `nodejs`, `pnpm`, `typescript`, `typescript-language-server`, `prettier` | `pnpm dev` |
+| `c` | `gcc`, `cmake`, `ninja`, `gdb`, `clang-tools`, `ccls`, `valgrind` | `cmake -S . -B build && cmake --build build` |
+| `zig` | `zig`, `zls` | `zig build run` |
+| `esp32` | `arduino-cli`, `esptool`, `picocom`, clangd, and the `esp-*` helpers | `esp-compile` |
 
-- **Nix**: `treefmt`, `nixfmt`, `statix`, `deadnix`, and `nil`
-- **Rust**: `rustc`, `cargo`, `rust-analyzer`, `clippy`, and `rustfmt`
-- **Shell**: Fish, entered automatically
-- **Scaffolding**: `boilerplate` and `dev-init`
+**Adding a shell** is two files: the shell definition and a template directory. Neither needs to be registered:
 
-The pre-commit hook is installed when the shell starts, so the first `git commit` after `nix develop` runs the same checks.
+```nix
+# modules/devshells/ruby.nix
+_: {
+  perSystem = _: {
+    shells.ruby = pkgs: {
+      description = "Ruby with bundler and ruby-lsp";
+      run = "bundle exec ruby main.rb";
+      packages = with pkgs; [ ruby bundler ruby-lsp ];
+    };
+  };
+}
+```
+
+```text
+templates/ruby/flake.nix
+templates/ruby/.envrc
+```
+
+The template flake calls `nixconfig.lib.mkDevShell` with `shell = "ruby";`. `modules/core/templates.nix` discovers every directory with an `.envrc`, so `dev-init`, `nix flake new`, and `nix flake init` all see it automatically.
+
+The builder in [`default.nix`](modules/devshells/default.nix) adds `LANG=C.UTF-8`, a `LOCALE_ARCHIVE`, and `SSL_CERT_FILE` to every shell, which Python, Node, and prebuilt binaries need. The `default` shell composes the language entries rather than repeating them. The project flake selects the shell; `mkDevShell` can also override a package or add one for a single project:
+
+```nix
+# In a project flake
+devShells.${system}.default = nixconfig.lib.mkDevShell {
+  inherit system;
+  shell = "node";
+  overrides = final: prev: { nodejs = prev.nodejs_22; };
+  extraPackages = pkgs: [ pkgs.wasm-pack ];
+};
+```
+
+`nix flake check` builds every shell as a check, so a broken toolchain fails CI. See the [Development Shells Guide](docs/wiki/dev-shells.md) for the field reference and the migration steps.
+
+The pre-commit hook is installed when the repository shell starts, so the first `git commit` after `nix develop` runs the same checks.
 
 ### Formatting and hooks
 
 `nix fmt` runs treefmt across Nix, Lua, Python, and shell files. The same wrapper is installed as a pre-commit hook, so `git commit` formats and checks the staged files locally. `nix flake check` runs the treefmt and pre-commit checks too, which keeps the workflow usable when GitHub Actions is unavailable.
 
 Generated host files such as `_hardware-generated.nix` and `_installer-options.nix` are excluded from formatting.
-
-### ESP32 Arduino Template (`esp32-arduino`)
-
-Initialise an embedded microcontroller project anywhere:
-
-```bash
-mkdir my-project && cd my-project
-nix flake init -t github:Ssnibles/NixConfig#esp32-arduino
-direnv allow
-
-# Initialise Espressif board core & indices
-esp-init
-
-# Build and flash sketch
-esp-compile
-esp-upload
-
-# Generate LSP compile flags for Neovim / Clangd autocompletion
-esp-gen-lsp
-```
-
-See the [ESP32 & Arduino Guide](docs/wiki/esp32-arduino.md) for full microcontroller workflows.
 
 ### Generic Dendritic Template (`generic`)
 
@@ -892,33 +941,61 @@ boilerplate package custom-tool -t stdenv  # stdenvNoCC derivation
 
 ## Initialising Language Projects with `dev-init`
 
-The `dev-init` command creates a complete devenv project outside this repository, including a starter source tree and a short README:
+`dev-init` scaffolds a project from a shell template. The project gets `flake.nix`, `.envrc` and, after `nix flake lock`, `flake.lock`. The flake pins NixConfig and selects one shell; the toolchain itself stays in this repository. The templates for Rust, Python, Node, Go, Zig, and Nix are flake-only, so let the language's own scaffolder create the source files first. The `c` and `esp32` templates include a starter project.
 
 ```bash
-# List the supported languages
+# Rust: create the package first
+cargo new my-app
+cd my-app
+dev-init . -l rust
+
+# C: the template includes starter files
+dev-init my-c-project -l c
+```
+
+It is a thin wrapper around the standard commands:
+
+```bash
+nix flake init -t ~/NixConfig#rust   # inside an existing project
+nix flake lock
+```
+
+By default it points the project at the local checkout. `--remote` keeps `github:Ssnibles/NixConfig`. Either way, `nix flake update nixconfig` moves the pin. The generated flake uses `nixconfig.lib.mkDevShell`, so you can add `overrides` or `extraPackages` to it without editing the shared shell. See the [Development Shells Guide](docs/wiki/dev-shells.md).
+
+```bash
+# List the shells and their first command
 dev-init --list
 
-# Create a Python project
-dev-init my-app -l python
-
-# Create a Rust, Go, web, or C project
-dev-init my-app -l rust
-dev-init my-app -l go
-dev-init my-app -l web
-dev-init my-app -l c
+# Rust: let Cargo create the package first
+cargo new my-app
+cd my-app
+dev-init . -l rust
+direnv allow
+cargo run
 ```
 
-Each project has a `devenv.yaml`, `devenv.nix`, `.envrc`, `.gitignore`, and language starter files. Enter it with direnv and devenv:
+The shells are `c`, `esp32`, `go`, `nix`, `node`, `python`, `rust`, and `zig`, taken from [`modules/devshells/`](modules/devshells/). A new shell and template appear in `dev-init --list` automatically.
+
+An embedded project uses the same command:
 
 ```bash
-cd my-app
+dev-init blink -l esp32
+cd blink
 direnv allow
-devenv shell
+esp-init        # once, to fetch the ESP32 core
+esp-compile
+esp-upload
+esp-monitor
+esp-gen-lsp    # compile_commands.json for clangd
 ```
 
-Use `--dry-run` to preview the files, `--git` to run `git init`, and `--force` to add files to a non-empty directory. Existing files are never overwritten.
+The ESP32 board index and cores live inside the project, so the core version is part of the project. See the [ESP32 & Arduino Guide](docs/wiki/esp32-arduino.md) for board targets and flashing.
 
-See the [Developer Environments Guide](docs/wiki/devenv.md) for the full command list and template details.
+Use `--dry-run` to preview the commands, `--git` to run `git init`, `--no-lock` to skip the lock, and `-c/--config` to point at a checkout other than `~/NixConfig`. Existing files are never overwritten, so it is safe to run in an existing project.
+
+Language boilerplate comes from the language's own scaffolder: `cargo new`, `uv init`, `pnpm create vite`, `go mod init`, or `zig init`. The `c` and `esp32` templates include a small starter project because those languages have no standard scaffolder.
+
+See the [Development Shells Guide](docs/wiki/dev-shells.md) for the command reference, the shell fields, and how to add a shell.
 
 ---
 
