@@ -1,6 +1,6 @@
-# AI Development Tools: Pi Coding Agent & Hermes
+# AI Development Tools: Pi Coding Agent
 
-This guide details the AI development tooling configured in NixConfig, including the Pi terminal coding agent harness, the Hermes AI agent with local homeserver Ollama offloading, and developer CLI assistants.
+This guide details the AI development tooling configured in NixConfig, including the Pi terminal coding agent harness and developer CLI assistants.
 
 ---
 
@@ -11,7 +11,6 @@ The configuration integrates autonomous and interactive AI coding tools designed
 | Tool | Primary Purpose | Host Execution & Backend | Nix Module Location |
 | :--- | :--- | :--- | :--- |
 | **Pi Coding Agent** | Terminal AI pair programmer & tool harness | Local CLI (`pi.nix`), Bubblewrap sandboxing option | `modules/features/apps/pi-agent.nix` |
-| **Hermes AI Agent** | Autonomous multi-step agent & tool calling | Tailscale remote inference (`qwen2.5:7b` via homeserver Ollama) | `modules/features/apps/hermes.nix` |
 | **Antigravity CLI** | AI assistant CLI | Local binary (`antigravity-cli`) | `modules/features/apps/development.nix` |
 | **OpenCode** | Terminal AI assistant | Local binary (`opencode`) | `modules/features/apps/development.nix` |
 
@@ -101,85 +100,6 @@ pi "refactor error handling in src/main.rs"
 
 ---
 
-## Hermes AI Agent & Homeserver Ollama Offloading
-
-Hermes is an autonomous agent framework developed by Nous Research, packaged and integrated in `modules/features/apps/hermes.nix`.
-
-> [!NOTE]
-> In the active configuration, Hermes is **disabled** (`features.hermes.enable = false`) across all hosts in favour of the **Pi Coding Agent**, which handles all pair-programming and refactoring workflows. The module remains available for on-demand use if remote Ollama agent invocation is needed.
-
-### Battery-Saving Architecture
-
-Running local large language models (LLMs) on a laptop rapidly drains battery and generates heavy thermal throttling. To solve this, NixConfig configures Hermes to offload inference to an Ollama instance running on the local homeserver:
-
-1. **Local Wrappers**: NixOS installs `hermes` and `hermes-agent` wrapper scripts that execute `uvx --from hermes-agent` using system Python 3 and `uv`.
-2. **Homeserver Tailscale Link**: Hermes connects over the encrypted Tailscale mesh network directly to the homeserver IP (`100.124.73.101:11434`).
-3. **Dedicated Model**: Configured for `qwen2.5:7b` (Qwen 2.5 Coder 7B) with an expanded context window of 65,536 tokens (`ollama_num_ctx: 65536`).
-4. **Zero Local Daemon Overhead**: `services.ollama.enable = false` ensures no local GPU or CPU inference daemons idle in the background.
-
-```mermaid
-flowchart LR
-    subgraph Client["Workstation / Laptop (Client)"]
-        direction TB
-        CLI["CLI: hermes / hermes-agent"]
-        Config["~/.hermes/config.yaml"]
-        Env["OPENAI_BASE_URL & OLLAMA_HOST"]
-        Battery["Zero Local Inference Overhead<br/>Preserves Battery & CPU/GPU"]
-        CLI --- Config --- Env --- Battery
-    end
-
-    subgraph Network["Encrypted WireGuard Mesh"]
-        Tailnet["Tailscale Mesh VPN<br/>(100.124.73.101:11434)"]
-    end
-
-    subgraph Server["Homeserver (Remote Inference Host)"]
-        direction TB
-        Ollama["Ollama Service Daemon (Port 11434)"]
-        Model["Model: qwen2.5:7b (Qwen 2.5 Coder)"]
-        Context["Context Window: 65,536 tokens"]
-        Compute["High-RAM / Dedicated Compute"]
-        Ollama --- Model --- Context --- Compute
-    end
-
-    Client == "Encrypted API Requests" ==> Tailnet == "Forwarded to Daemon" ==> Server
-```
-
-### Declarative Config Generation
-
-Managed declaratively via Hjem (`hjem.users."${config.username}".files.".hermes/config.yaml"`):
-
-```yaml
-# Hermes Agent Configuration - Managed via NixOS
-model:
-  default: "qwen2.5:7b"
-  provider: "custom"
-  base_url: "http://100.124.73.101:11434/v1"
-  api_mode: "chat_completions"
-  context_length: 65536
-  ollama_num_ctx: 65536
-```
-
-### Environment Variables
-
-Session environment variables exported globally:
-- `HERMES_API_TIMEOUT = "1800"`: Extends timeout to 30 minutes for multi-step tasks.
-- `OPENAI_BASE_URL = "http://100.124.73.101:11434/v1"`: Standard OpenAI-compatible API endpoint pointing to the homeserver.
-- `OLLAMA_HOST = "100.124.73.101:11434"`: Ollama CLI remote host target.
-
-### Usage
-
-```bash
-# Launch interactive Hermes agent
-hermes
-
-# Run an autonomous task with tool execution
-hermes-agent "search for unused imports in modules/ and report findings"
-
-# Check homeserver Ollama models via CLI client
-ollama list
-```
-
----
 
 ## Antigravity CLI & OpenCode
 

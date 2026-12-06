@@ -39,9 +39,8 @@ Key settings applied:
 
 ### Inter-Service Integration
 
-Tailscale acts as the secure backbone for multiple services in this configuration:
-1. **Hermes AI Inference**: The Hermes agent routes inference requests to the homeserver Ollama daemon over Tailscale (`100.124.73.101:11434`), see [AI Tools Guide](ai-tools.md).
-2. **Remote SSH & Administration**: Connect to remote hosts directly by Tailscale hostname or IP without port forwarding.
+Tailscale acts as the secure backbone for remote administration:
+- **Remote SSH & Administration**: Connect to remote hosts directly by Tailscale hostname or IP without port forwarding.
 
 ### Useful Commands
 

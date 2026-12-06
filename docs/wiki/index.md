@@ -27,8 +27,8 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
   Complete reference for the Git-compatible Jujutsu VCS: Git vs jj mental models, daily workflows, bookmarks, remote push/pull flows, history rewriting, conflict resolution, and shell aliases.
 
 ### Artificial Intelligence & Autonomous Agents
-- **[AI Development Tools: Pi Coding Agent & Hermes](ai-tools.md)**  
-  Terminal AI workflows: Pi coding agent harness (`pi.nix`) with prompt extensions and Bubblewrap sandboxing (`jail.nix`), and Hermes AI agent configured with remote homeserver Ollama inference offloading over Tailscale.
+- **[AI Development Tools: Pi Coding Agent](ai-tools.md)**  
+  Terminal AI workflows: Pi coding agent harness (`pi.nix`) with prompt extensions, plan mode and Bubblewrap sandboxing (`jail.nix`).
 
 ### Hardware, Embedded & Engineering
 - **[ESP32 & Arduino Development](esp32-arduino.md)**  
@@ -71,7 +71,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **Development Shells** | `modules/devshells/`, `modules/core/checks.nix`, `modules/core/templates.nix` | `templates/`, `modules/packages/dev-init/`, `modules/packages/boilerplate/` | [dev-shells.md](dev-shells.md) |
 | **Declarative Neovim** | `modules/features/apps/neovim.nix` | `modules/features/nvim-src/` | [neovim.md](neovim.md) |
 | **Jujutsu (jj)** | `modules/features/shell/cli.nix` | `~/.config/jj/config.toml` | [jujutsu.md](jujutsu.md) |
-| **Pi Agent & Hermes** | `modules/features/apps/pi-agent.nix`, `hermes.nix` | `pi-agent/skills/`, `~/.hermes/config.yaml`, `pi.nix` | [ai-tools.md](ai-tools.md) |
+| **Pi Agent** | `modules/features/apps/pi-agent.nix` | `pi-agent/skills/`, `pi.nix` | [ai-tools.md](ai-tools.md) |
 | **ESP32 & Arduino** | `modules/features/apps/development.nix` | `templates/esp32-arduino/` | [esp32-arduino.md](esp32-arduino.md) |
 | **WRAMP Toolchain** | `modules/features/apps/wramp.nix` | `assets/setup_wramp.sh` | [wramp.md](wramp.md) |
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
