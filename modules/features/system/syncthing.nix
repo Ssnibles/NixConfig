@@ -47,6 +47,12 @@ _: {
                 path = "${home}/Documents";
                 devices = [ "homeserver" ];
               };
+              "Calibre Library" = {
+                id = "calibre-6t9xk";
+                path = "${home}/Calibre Library";
+                type = "sendonly";
+                devices = [ "homeserver" ];
+              };
             };
 
             options = {
