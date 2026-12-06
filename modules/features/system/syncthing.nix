@@ -49,7 +49,7 @@ _: {
               };
               "Calibre Library" = {
                 id = "calibre-6t9xk";
-                path = "${home}/Calibre Library";
+                path = "${home}/data/Media/Calibre Library";
                 type = "sendonly";
                 devices = [ "homeserver" ];
               };
