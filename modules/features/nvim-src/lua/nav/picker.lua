@@ -20,7 +20,7 @@ fzf.setup({
 			title = false,
 		},
 	},
-	-- Search line at the bottom, matching the navi picker.
+	-- Search line at the bottom, matching the pet picker.
 	fzf_opts = { ["--layout"] = "default" },
 	helptags = { previewer = false },
 	keymaps = { previewer = false },

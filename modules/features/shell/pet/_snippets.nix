@@ -1,6 +1,7 @@
+# Snippets use pet's <name=default> placeholder syntax. Each attribute
+# below becomes a tag group; pet shows the tags and searches them.
 {
   mk,
-  mkSuggestions,
   repo,
 }:
 {
@@ -27,7 +28,8 @@
     ])
   ];
 
-  # Everything else is grouped by topic; each attr becomes cheats/<name>.cheat.
+  # Everything else is grouped by topic. Pet only needs the tags; the group
+  # names keep this file readable.
   snippets = {
     nix = [
       (mk "Nix flake update single input" "cd ${repo} && nix flake update <input=nixpkgs-unstable>" [
@@ -534,7 +536,7 @@
           "flash"
         ]
       )
-      (mkSuggestions [ "$ command: echo '<package>'" ] "Run a package on-demand with args (nix shell)"
+      (mk "Run a package on-demand with args (nix shell)"
         "nix shell nixpkgs#<package=dust> -c <command> <args=./>"
         [
           "on-demand"

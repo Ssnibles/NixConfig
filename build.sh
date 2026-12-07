@@ -182,6 +182,7 @@ cd "$REPO_ROOT"
 OVERRIDES=()
 [[ -d "$HOME/mango/.git" ]] && OVERRIDES+=(--override-input mangowc-local "git+file://$HOME/mango")
 [[ -d "$HOME/ytplay/.git" ]] && OVERRIDES+=(--override-input ytplay "git+file://$HOME/ytplay")
+[[ -d "$HOME/Projects/pet/.git" ]] && OVERRIDES+=(--override-input pet "git+file://$HOME/Projects/pet")
 
 # Version control: prefer jj, otherwise require a git work tree.
 USE_JJ=false

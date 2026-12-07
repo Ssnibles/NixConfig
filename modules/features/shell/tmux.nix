@@ -1,19 +1,24 @@
 # Tmux setup.
-# Plugins, session management, window picking, and a user service.
+# Plugins, session management, window picking, and a user service. Off by
+# default; Zellij is the multiplexer the hosts run.
 _: {
   flake.nixosModules.shared =
     {
       pkgs,
+      lib,
       config,
+      inputs,
       ...
     }:
     let
+      cfg = config.features.tmux;
       c = config.theme.colours;
+      pet = inputs.pet.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      scripts = import ./tmux/_scripts.nix { inherit pkgs c; };
+      scripts = import ./tmux/_scripts.nix { inherit pkgs c pet; };
       inherit (scripts)
         tmuxJjuiPopup
-        tmuxNaviPopup
+        tmuxPetPopup
         tmuxResurrectSave
         tmuxSeshKiller
         tmuxSeshPicker
@@ -32,7 +37,9 @@ _: {
 
     in
     {
-      config = {
+      options.features.tmux.enable = lib.mkEnableOption "the tmux multiplexer, its plugins and the session helpers";
+
+      config = lib.mkIf cfg.enable {
         environment.systemPackages = [
           pkgs.sesh
           tmuxWindowPicker
@@ -41,7 +48,7 @@ _: {
           tmuxSeshKiller
           tmuxYaziPopup
           tmuxJjuiPopup
-          tmuxNaviPopup
+          tmuxPetPopup
           pkgs.tmuxPlugins.yank
           pkgs.tmuxPlugins.resurrect
           pkgs.tmuxPlugins.extrakto

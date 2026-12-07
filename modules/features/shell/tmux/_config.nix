@@ -7,7 +7,7 @@
 let
   inherit (scripts)
     tmuxJjuiPopup
-    tmuxNaviPopup
+    tmuxPetPopup
     tmuxPathFormatter
     tmuxResurrectSave
     tmuxSeshPicker
@@ -83,8 +83,8 @@ in
 
   bind-key o display-popup -E -w 75% -h 65% "${tmuxWindowPicker}/bin/tmux-window-picker"
 
-  # Navi cheatsheet popup. Prefix and Ctrl-g.
-  bind-key C-g display-popup -E -w 80% -h 70% -d "#{pane_current_path}" "${tmuxNaviPopup}/bin/tmux-navi-popup #{pane_id}"
+  # Pet snippet popup. Prefix and Ctrl-g.
+  bind-key C-g display-popup -E -w 80% -h 70% -d "#{pane_current_path}" "${tmuxPetPopup}/bin/tmux-pet-popup #{pane_id}"
   bind-key N command-prompt -p "New Session Name:" "if-shell -F '%1' 'new-session -A -s \"%1\"'"
 
   # Smart command mode and the tmux-fzf launcher.

@@ -45,7 +45,7 @@
           self.packages.${pkgs.stdenv.hostPlatform.system}.qs-screenshot
 
           # Restart helper. A script rather than an inline command because
-          # keybinds and navi entries run through `sh -c`, so their own command
+          # keybinds and pet entries run through `sh -c`, so their own command
           # line holds "quickshell" and pkill would kill the wrapper first.
           (writeShellScriptBin "qs-restart" ''
             set -eu

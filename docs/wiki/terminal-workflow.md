@@ -1,6 +1,6 @@
-# Terminal Workflow: Kitty, Tmux, Yazi, Navi & Shell Environment
+# Terminal Workflow: Kitty, Tmux, Yazi, Pet & Shell Environment
 
-This guide documents the terminal environment in NixConfig, covering the Kitty terminal emulator, Tmux multiplexer, Yazi file manager, Navi cheatsheet picker, and the Fish shell with Starship prompt and synced Atuin history.
+This guide documents the terminal environment in NixConfig, covering the Kitty terminal emulator, Tmux multiplexer, Yazi file manager, Pet snippet manager, and the Fish shell with Starship prompt and synced Atuin history.
 
 ---
 
@@ -12,10 +12,10 @@ The terminal environment is engineered for low latency, memory efficiency, and f
 | :--- | :--- | :--- | :--- |
 | **Terminal** | **Kitty** | Single-instance server mode, shared GPU sprite cache, Maple Mono font | `modules/features/apps/kitty.nix` |
 | **Alternative** | **Foot** | Lightweight Wayland native terminal | `modules/features/apps/foot.nix` |
-| **Multiplexer** | **Tmux** | Backtick prefix, Sesh session picker, resurrect path sanitiser, floating popups | `modules/features/shell/tmux.nix` |
+| **Multiplexer (Off)** | **Tmux** | Backtick prefix, Sesh session picker, resurrect path sanitiser, floating popups. Enabled with `features.tmux.enable` | `modules/features/shell/tmux.nix` |
 | **Multiplexer (Alt)** | **Zellij** | Locked mode with a backtick leader, custom Rust WASI status bar (`zjbar`) and command palette (`zjcmd`), seeded plugin permissions | `modules/features/shell/zellij.nix` |
 | **File Manager** | **Yazi** | Async Rust file manager, palette-themed, image previews, Neovim bulk rename | `modules/features/apps/yazi.nix` |
-| **Cheatsheets** | **Navi** | Fuzzy command cheatsheet insertion bound to `Ctrl+P` | `modules/features/shell/navi/default.nix` |
+| **Snippets** | **Pet** | Fuzzy command snippet insertion bound to `Ctrl+P` | `modules/features/shell/pet/default.nix` |
 | **Coreutils** | **eza, bat, ripgrep, fd** | `ls`, `cat`, `grep`, and `find` mapped to Rust tools; GNU originals stay reachable | `modules/features/shell/shell.nix` |
 | **Shell** | **Fish 4+** | 5-minute cached FZF search (`__fzf_cache_fd`), Starship prompt | `modules/features/shell/shell.nix` |
 | **History** | **Atuin** | Synced history on the self-hosted server, Up-arrow search | `modules/features/shell/atuin.nix` |
@@ -80,6 +80,8 @@ By default, opening multiple terminal windows typically spawns separate processe
 ## Tmux Multiplexer & Session Management
 
 Tmux is managed via `modules/features/shell/tmux.nix` and runs as an automated systemd user daemon (`tmux.service`), keeping sessions alive across graphical logout or compositor restarts.
+
+The module is kept but off by default. Set `features.tmux.enable = true` on a host to install the package, the plugins, the popup helpers and the user service again. Zellij is the multiplexer the hosts currently run.
 
 ### Core Configuration
 
@@ -214,57 +216,73 @@ scrolloff         = 5
 
 ---
 
-## Navi Cheatsheet Manager
+## Pet Snippet Manager
 
-Navi is a command-line cheatsheet picker (an actively maintained Rust alternative to the now-idle `pet`) configured in `modules/features/shell/navi/default.nix`.
+Pet is the command-line snippet manager configured in
+`modules/features/shell/pet/default.nix`.
 
 ### Fish Interactive Picker (`Ctrl + P`)
 
-Pressing `Ctrl + P` in any interactive Fish session opens navi's FZF picker. Selecting a cheat inserts the command into the active prompt line for editing or immediate execution, then asks for each `<variable>`. A default is offered as a one-entry suggestion list: press Enter to keep it, or type to replace it. Variables without a default start with an empty query.
+`Ctrl + P` runs `pet-select`, which captures `pet search`. Selecting a snippet
+with parameters opens the form; `enter` runs the command with its output on the
+terminal, and `alt+enter` puts the filled command on the current prompt line.
+The form previews the command as you type, `left`/`right` cycles alternative
+defaults, and `esc` cancels. With no parameters, the command runs directly.
 
-Each row shows the command, then its tags, then the description, so the thing you are choosing leads the line. fzf searches all three fields, so a tag or a word from the description still filters the list, and `--no-hscroll` keeps rows aligned instead of scrolling to a match in the hidden tail. The picker runs full screen with the search line pinned to the bottom, and fzf's border, padding and margin are dropped so it sits flush in the pane. The preview sits on the right and wraps the full command to the pane width, with the description in dim text below it; `Ctrl-/` toggles the preview. The variable prompt is a second fzf run: `finder.overrides_var` drops `--select-1` (otherwise a lone suggestion is accepted without asking), hides the empty result list, and removes the preview border so the snippet, the filled variables and the input line read as one form.
+The picker is fzf and follows the global `FZF_DEFAULT_OPTS`; pet adds
+`--layout=reverse`, `--cycle` and `--no-scrollbar`. `Color = true` styles the
+description and tags. The line format is `[$description]: $command $tags`, so
+fzf searches all three fields.
 
 ### Tmux Popup (`Prefix + Ctrl-g`)
 
-`Prefix + Ctrl-g` (bound in `modules/features/shell/tmux.nix`) opens the same picker in a floating `tmux display-popup` and pastes the chosen cheat — unexecuted — into the pane that opened the popup for in-place editing. Because it shells out to navi rather than the shell widget, it works from any pane, including remote SSH sessions and from inside editors.
+`Prefix + Ctrl-g` opens `pet search` in a floating `tmux display-popup` and
+pastes the chosen command, unexecuted, into the pane that opened the popup. It
+works from any pane, including remote SSH sessions and editors.
 
-### Declarative Cheatsheet Library (`~/.config/navi/`)
+### Declarative Snippet Library
 
-The library is **declared in Nix**, not edited with an editor. `modules/features/shell/navi/_snippets.nix` defines every cheat as typed Nix data and renders it to navi `.cheat` files under `~/.config/navi/cheats/` (`core`, `nix`, `git`, `jj`, `tmux`, `files`, `system`, `mango`, `on-demand`); `~/.config/navi/config.yaml` points navi at that directory. The generated files are read-only store symlinks, so add or change cheats in the Nix module and rebuild.
+The library is declared in Nix. `modules/features/shell/pet/_snippets.nix`
+defines every snippet as typed Nix data and renders it to
+`~/.config/pet/snippets.d/declarative.toml`, a read-only store symlink. Add or
+change snippets there and rebuild. `pet new` writes to the writable
+`~/.config/pet/snippet.toml`, so ad-hoc snippets do not need a rebuild. The
+generated config is also read-only; change settings in the module.
 
-Placeholders use navi's `<name>` syntax; a default is supplied by a following `$ name: echo 'default'` suggestion line. Defaults that were themselves shell commands, such as `$(git branch --show-current)`, become `$ name: git branch --show-current` so navi evaluates them for suggestions.
+Placeholders use pet's `<name>` and `<name=default>` syntax. A repeated
+placeholder reuses the same value.
 
-Representative cheats by category:
+Representative snippets by tag:
 - **Nix / NixOS**:
   - `nh os switch` - Fast system switch
-  - `nh clean all --keep <n>` (default `10`) - Garbage collect, keeping the last N generations
-  - `cd ~/NixConfig && nix flake update <input>` (default `nixpkgs-unstable`) - Update a single input
+  - `nh clean all --keep <n=10>` - Garbage collect, keeping the last N generations
+  - `cd ~/NixConfig && nix flake update <input=nixpkgs-unstable>` - Update a single input
   - `cd ~/NixConfig && nix flake check` - Validate the flake
-  - `cd ~/NixConfig && nix why-depends .#nixosConfigurations.$(hostname).config.system.build.toplevel 'nixpkgs#<pkg>'` - Check dependency chain
-  - `nix-locate --whole-name bin/<name>` (default `neovim`) - Find which package provides a binary (nix-index)
+  - `cd ~/NixConfig && nix why-depends .#nixosConfigurations.$(hostname).config.system.build.toplevel 'nixpkgs#<package=neovim>'` - Check dependency chain
+  - `nix-locate --whole-name bin/<name=neovim>` - Find which package provides a binary (nix-index)
 - **Git & GitHub**:
-  - `gh pr create --fill --base <base>` (default `main`) - Open PR with auto-filled description
-  - `gh pr checkout <number>` (default `1`) - Check out a pull request
-  - `git blame -L <start>,<end> <file>` - Locate line origin
-  - `git commit --fixup=<target> && git rebase -i --autosquash <base>` - Fixup + autosquash
+  - `gh pr create --fill --base <base=main>` - Open PR with auto-filled description
+  - `gh pr checkout <number=1>` - Check out a pull request
+  - `git blame -L <start=1>,<end=1> <file=path/to/file>` - Locate line origin
+  - `git commit --fixup=<target=HEAD~1> && git rebase -i --autosquash <base=main>` - Fixup + autosquash
 - **Jujutsu (`jj`)**:
   - `jj new 'trunk()'` - Start work on top of trunk
-  - `jj describe -m '<message>'` - Describe the current change
+  - `jj describe -m '<message=WIP>'` - Describe the current change
   - `jj undo` - Undo the last operation
 - **Tmux**:
   - `tmux attach -t $(tmux list-sessions -F '#{session_name}' | fzf)` - Fuzzy session attach
   - `sesh picker` - Sesh session picker
-  - `tmux capture-pane -t <pane> -p -S -<lines> > <output>` - Capture pane scrollback
+  - `tmux capture-pane -t <pane=0> -p -S -<lines=500> > <output=pane.txt>` - Capture pane scrollback
 - **Files & System**:
-  - `rg -n --hidden --glob '!.git' '<query>' <path>` - Search codebase
+  - `rg -n --hidden --glob '!.git' '<query=TODO|FIXME|HACK>' <path=.>` - Search codebase
   - `rg --files | fzf | xargs -r nvim` - Fuzzy-open a file in Neovim
-  - `yazi <dir>` - Open Yazi in a directory
-  - `zip -r <output> <target>` / `unzip <archive> -d <dest>` - Create and extract zip archives (plus `unzip -l` to list and single-member extraction)
-  - `python3 -m http.server <port> --bind 127.0.0.1 -d <dir>` - Local file server
+  - `yazi <dir=.>` - Open Yazi in a directory
+  - `zip -r <output=archive.zip> <target=.>` / `unzip <archive=archive.zip> -d <dest=.>` - Create and extract zip archives (plus `unzip -l` to list and single-member extraction)
+  - `python3 -m http.server <port=8080> --bind 127.0.0.1 -d <dir=.>` - Local file server
   - `mmsg get all-clients | jq` - Inspect MangoWC Wayland clients
 - **On-demand tools**:
-  - `nix shell nixpkgs#<package> -c <command> <args>` - Grab a package and run it with arguments; `<command>` defaults to the package name (e.g. `nix shell nixpkgs#dust -c dust ./`)
-  - `nix run nixpkgs#<package> -- <args>` - Run a package's default command without installing it
+  - `nix shell nixpkgs#<package=dust> -c <command> <args=./>` - Grab a package and run it with arguments; `<command>` is filled in separately (for example `nix shell nixpkgs#dust -c dust ./`)
+  - `nix run nixpkgs#<package=dust> -- <args=./>` - Run a package's default command without installing it
 
 ---
 
@@ -287,7 +305,7 @@ NixConfig implements a custom caching function `__fzf_cache_fd`:
 
 - **`z <query>`**: Direct frecency jump (no UI).
 - **`zi`**: Interactive picker — `zoxide query --interactive` pipes zoxide's ranked directory history into `fzf`, then `cd`s to the selection. Because it drives `fzf` directly, it inherits the themed `FZF_DEFAULT_OPTS` (rounded border, eza long-view preview for directories). Pass a query to pre-filter, e.g. `zi nix`.
-- **`Alt + Z`**: Keybinding that runs `zi` from the command line without typing it (bound in both default and insert modes), mirroring the existing `Ctrl + P` cheatsheet picker.
+- **`Alt + Z`**: Keybinding that runs `zi` from the command line without typing it (bound in both default and insert modes), mirroring the existing `Ctrl + P` snippet picker.
 
 ### Custom Functions & Aliases
 

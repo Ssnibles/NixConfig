@@ -1,4 +1,8 @@
-{ pkgs, c }:
+{
+  pkgs,
+  c,
+  pet,
+}:
 rec {
   tmuxWindowPicker = pkgs.writeShellScriptBin "tmux-window-picker" ''
     set -euo pipefail
@@ -149,17 +153,17 @@ rec {
     ${pkgs.tmux}/bin/tmux kill-session -t popup-jjui 2>/dev/null || true
   '';
 
-  # Show the cheatsheet in a popup, then paste the chosen command into the
+  # Show the snippet picker in a popup, then paste the chosen command into the
   # pane that opened it without running it.
-  tmuxNaviPopup = pkgs.writeShellScriptBin "tmux-navi-popup" ''
+  tmuxPetPopup = pkgs.writeShellScriptBin "tmux-pet-popup" ''
     set -eu
     target_pane="''${1:-}"
     [ -n "$target_pane" ] || exit 0
 
-    cmd="$(${pkgs.navi}/bin/navi --print)"
+    cmd="$(${pet}/bin/pet search)"
     if [ -n "$cmd" ]; then
-      printf '%s' "$cmd" | ${pkgs.tmux}/bin/tmux load-buffer -b navi-popup -
-      ${pkgs.tmux}/bin/tmux paste-buffer -p -b navi-popup -d -t "$target_pane"
+      printf '%s' "$cmd" | ${pkgs.tmux}/bin/tmux load-buffer -b pet-popup -
+      ${pkgs.tmux}/bin/tmux paste-buffer -p -b pet-popup -d -t "$target_pane"
     fi
   '';
 }

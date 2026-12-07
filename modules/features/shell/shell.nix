@@ -92,9 +92,9 @@ _: {
             set -g fish_greeting
             stty -ixon 2>/dev/null
 
-            # Cheatsheet picker.
-            bind \cp navi-pick
-            bind -M insert \cp navi-pick
+            # Snippet picker.
+            bind \cp pet-select
+            bind -M insert \cp pet-select
 
             # Alt+Z opens the zoxide directory picker.
             bind \ez zi
@@ -380,6 +380,9 @@ _: {
                     if test -d "$HOME/ytplay/.git"
                         set -a overrides --override-input ytplay "git+file://$HOME/ytplay"
                     end
+                    if test -d "$HOME/Projects/pet/.git"
+                        set -a overrides --override-input pet "git+file://$HOME/Projects/pet"
+                    end
                     if test (count $overrides) -gt 0
                         nh os switch -- $overrides
                     else
@@ -394,12 +397,12 @@ _: {
         };
 
         # The function is defined here. The key binding is set below.
-        ".config/fish/functions/navi-pick.fish" = {
+        ".config/fish/functions/pet-select.fish" = {
           text = ''
-            function navi-pick --description "Fuzzy search cheatsheets and insert into command line"
-                set -l cmd (navi --print)
-                if test -n "$cmd"
-                    commandline -r -- $cmd
+            function pet-select --description "Fuzzy search snippets and insert into command line"
+                set -l command (pet search --query (commandline -b) | string collect)
+                if test -n "$command"
+                    commandline -r -- $command
                 end
                 commandline -f repaint
             end

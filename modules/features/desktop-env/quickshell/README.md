@@ -785,8 +785,8 @@ qs-restart
 
 `qs-restart` is installed by this module. It runs `pkill -f quickshell` and then
 `setsid quickshell >/dev/null 2>&1 &`, so the replacement outlives the terminal,
-keybind or navi entry that launched it. Keep the two commands in the script
-rather than inline: a keybind or navi entry runs through `sh -c`, whose own
+keybind or pet entry that launched it. Keep the two commands in the script
+rather than inline: a keybind or pet entry runs through `sh -c`, whose own
 command line contains `quickshell`, so `pkill` would kill the wrapper before it
 reached the restart.
 
