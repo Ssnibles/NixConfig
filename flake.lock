@@ -302,18 +302,6 @@
         "url": "https://clients2.google.com/service/update2/crx?acceptformat=crx2%2Ccrx3&prodversion=158.0.0.0&response=redirect&x=id%3Dmnjggcdmjocbbbhaepdhchncahnbgone%26uc"
       }
     },
-    "helium-ext-ublock-origin": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-btbSgRABvpBnaquuNpXYH2TYwAJLqFCGrQ5P88KP+8s=",
-        "type": "file",
-        "url": "https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.chromium.crx"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.chromium.crx"
-      }
-    },
     "helium-vimium": {
       "flake": false,
       "locked": {
@@ -333,11 +321,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796127263,
-        "narHash": "sha256-3baDGAqh9WHnXmWUvf/lAuwhY0+yIeNYvGhOcfUg7cw=",
+        "lastModified": 1796609731,
+        "narHash": "sha256-Mg1C5oy6BBuDm9rPtVSLp0MtwaAvqhRV6kK5SMXQ1MU=",
         "owner": "feel-co",
         "repo": "hjem",
-        "rev": "ac916fbd74489f393eace13ad36e46c780cee273",
+        "rev": "1b32026163d76a9a4c7825aaf0f1a350babb21d3",
         "type": "github"
       },
       "original": {
@@ -644,11 +632,11 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1796369363,
-        "narHash": "sha256-ZFSdGT2a6iMRkmZY7tVc6Tuxuh2+udijk/COzwU+9Uo=",
+        "lastModified": 1796497007,
+        "narHash": "sha256-OLXAYm7X3o5DT6GcQrD/RzZ5EzR1gPrAja/KVTvVoYI=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "64ac961a07ffd23b52f06ae9f6e6fc84dad7906e",
+        "rev": "3c1b4aef12b6d7161428c0a4caf721a9ebc69277",
         "type": "github"
       },
       "original": {
@@ -697,11 +685,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796598201,
-        "narHash": "sha256-alEKTEPq2nVjn274R/HBGdguGi1pS8xcpUKko0yK1iA=",
+        "lastModified": 1796608054,
+        "narHash": "sha256-bKo6JXCjzHEuuQZtcpaGi9rsDYiocygDmb6IftapcvE=",
         "owner": "Ssnibles",
         "repo": "pet",
-        "rev": "8f3f42525e1f6955d7e3b19eb561a72165386ab0",
+        "rev": "d9bdcdb33d9331b37665f9de6a288038790b9a21",
         "type": "github"
       },
       "original": {
@@ -763,7 +751,6 @@
         "helium-ext-bitwarden": "helium-ext-bitwarden",
         "helium-ext-darkreader": "helium-ext-darkreader",
         "helium-ext-sponsorblock": "helium-ext-sponsorblock",
-        "helium-ext-ublock-origin": "helium-ext-ublock-origin",
         "helium-vimium": "helium-vimium",
         "hjem": "hjem",
         "import-tree": "import-tree",

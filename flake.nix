@@ -92,7 +92,7 @@
     # Built against its own pinned nixpkgs on purpose. Following nixpkgs
     # changes the derivation and misses the upstream binary cache, so a rebuild
     # would compile the whole Rust tree. The cache is added in
-    # modules/features/system/base.nix.
+    # modules/features/apps/sonora.nix.
     #
     # Track `nightly`, not `main`. Upstream caches every push to main, but only
     # pins the stable and nightly channels, so main's builds are evicted and a
@@ -118,8 +118,11 @@
     # client it considers too old and answers with an empty file instead.
     # Helium's own updater leaves the field out, which is why the browser
     # cannot install these extensions by itself. Raise it if an update leaves
-    # the CRX empty. An extension that is not on the store can point at any CRX
-    # instead, as uBlock Origin does below.
+    # the CRX empty.
+    #
+    # There is no uBlock Origin here. Helium ships its own build of it in
+    # resources.pak, with added Helium lists, and a second instance filters
+    # every request twice.
     helium-ext-bitwarden = {
       url = "file+https://clients2.google.com/service/update2/crx?response=redirect&prodversion=158.0.0.0&acceptformat=crx2,crx3&x=id%3Dnngceckbapebfimnlniiiahkandclblb%26uc";
       flake = false;
@@ -130,13 +133,6 @@
     };
     helium-ext-sponsorblock = {
       url = "file+https://clients2.google.com/service/update2/crx?response=redirect&prodversion=158.0.0.0&acceptformat=crx2,crx3&x=id%3Dmnjggcdmjocbbbhaepdhchncahnbgone%26uc";
-      flake = false;
-    };
-    # Delisted from the Chrome Web Store during the Manifest V2 removal, so it
-    # comes from the official GitHub release. This URL carries its version:
-    # bump it to move to a newer uBlock Origin.
-    helium-ext-ublock-origin = {
-      url = "file+https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.chromium.crx";
       flake = false;
     };
     helium-vimium = {
