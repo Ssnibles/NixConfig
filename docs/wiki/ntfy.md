@@ -9,20 +9,20 @@ Traffic goes Cloudflare tunnel to Caddy to `127.0.0.1:2586`. The Caddy vhost use
 
 The server is **deny by default**. Only created users can read or publish.
 
-- Admin user: `josh`
+- Admin user: `Ssnibles`
 - Password: stored in the password manager
 - Topics: `homeserver` (server alerts), `done` (desktop `done`), `pi` (Pi agent)
 
 Create users, grant topic access and mint tokens with the CLI:
 
 ```bash
-sudo ntfy user add --role=admin josh
-sudo ntfy access josh homeserver rw
-sudo ntfy access josh done rw
-sudo ntfy access josh pi rw
-sudo ntfy token add --label "homeserver alerts" josh
-sudo ntfy token add --label "desktop done" josh
-sudo ntfy token add --label "pi agent" josh
+sudo ntfy user add --role=admin Ssnibles
+sudo ntfy access Ssnibles homeserver rw
+sudo ntfy access Ssnibles done rw
+sudo ntfy access Ssnibles pi rw
+sudo ntfy token add --label "homeserver alerts" Ssnibles
+sudo ntfy token add --label "desktop done" Ssnibles
+sudo ntfy token add --label "pi agent" Ssnibles
 ```
 
 `ntfy` reads `/etc/ntfy/server.yml`, which NixOS generates from
@@ -42,7 +42,7 @@ Do not put tokens in the Nix store.
 
 ## Clients
 
-Add `https://ntfy.ssnibles.xyz` in the ntfy app, log in as `josh`, and subscribe
+Add `https://ntfy.ssnibles.xyz` in the ntfy app, log in as `Ssnibles`, and subscribe
 to `homeserver`, `done` and `pi`. The web app is the same URL.
 
 Publish from a shell:
