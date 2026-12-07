@@ -22,21 +22,8 @@ _: {
       highlightAlpha = 0.3;
 
       # Templates use @name@ placeholders so the raw config stays in files.
-      replacements = {
-        "@bg@" = c.bg;
-        "@bgRaised@" = c.bgRaised;
-        "@bgSubtle@" = c.bgSubtle;
-        "@border@" = c.border;
-        "@fg@" = c.fg;
-        "@fgMid@" = c.fgMid;
-        "@fgDim@" = c.fgDim;
-        "@accent@" = c.accent;
-        "@teal@" = c.teal;
-        "@purple@" = c.purple;
-        "@green@" = c.green;
-        "@yellow@" = c.yellow;
-        "@red@" = c.red;
-        "@orange@" = c.orange;
+      # Zathura adds the translucent search highlight values.
+      replacements = config.theme.templateValues // {
         "@highlight-yellow@" = rgba highlightAlpha c.yellow;
         "@highlight-orange@" = rgba highlightAlpha c.orange;
       };

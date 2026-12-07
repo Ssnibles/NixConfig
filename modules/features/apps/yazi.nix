@@ -10,29 +10,12 @@ _: {
       ...
     }:
     let
-      c = config.theme.colours;
-
       # Templates use @name@ placeholders so the raw config stays in files.
-      replacements = {
-        "@bg@" = c.bg;
-        "@bgRaised@" = c.bgRaised;
-        "@border@" = c.border;
-        "@fg@" = c.fg;
-        "@fgMid@" = c.fgMid;
-        "@fgDim@" = c.fgDim;
-        "@accent@" = c.accent;
-        "@teal@" = c.teal;
-        "@purple@" = c.purple;
-        "@green@" = c.green;
-        "@yellow@" = c.yellow;
-        "@red@" = c.red;
-      };
-
       subst =
         file:
-        lib.replaceStrings (builtins.attrNames replacements) (builtins.attrValues replacements) (
-          builtins.readFile file
-        );
+        lib.replaceStrings (builtins.attrNames config.theme.templateValues)
+          (builtins.attrValues config.theme.templateValues)
+          (builtins.readFile file);
     in
     {
       config = {

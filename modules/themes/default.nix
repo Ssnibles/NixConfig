@@ -36,6 +36,13 @@
           description = "HEX colour attributes injected globally for UI styling.";
         };
 
+        # Modules that render config files from @name@ templates share this map,
+        # so a placeholder means the same colour everywhere.
+        templateValues = lib.mkOption {
+          type = lib.types.attrsOf lib.types.str;
+          description = "`@name@` template placeholders for the active palette.";
+        };
+
         cssVariables = lib.mkOption {
           type = lib.types.str;
           description = ''
@@ -55,6 +62,27 @@
           description = "System typography font family names.";
         };
       };
+
+      config.theme.templateValues =
+        let
+          c = config.theme.colours;
+        in
+        {
+          "@bg@" = c.bg;
+          "@bgRaised@" = c.bgRaised;
+          "@bgSubtle@" = c.bgSubtle;
+          "@border@" = c.border;
+          "@fg@" = c.fg;
+          "@fgMid@" = c.fgMid;
+          "@fgDim@" = c.fgDim;
+          "@accent@" = c.accent;
+          "@teal@" = c.teal;
+          "@purple@" = c.purple;
+          "@green@" = c.green;
+          "@yellow@" = c.yellow;
+          "@red@" = c.red;
+          "@orange@" = c.orange;
+        };
 
       config.theme.cssVariables =
         let
