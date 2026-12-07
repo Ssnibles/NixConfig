@@ -1,5 +1,6 @@
 # Interactive shell setup.
-_: {
+{ self, ... }:
+{
   flake.nixosModules.shared =
     {
       pkgs,
@@ -15,9 +16,14 @@ _: {
       environment = {
         systemPackages = with pkgs; [
           any-nix-shell
+          cowsay
+          fortune
+          lolcat
           fishPlugins.fzf-fish
           fishPlugins.autopair
           fishPlugins.bass
+          # Not in nixpkgs; see packages/pokeget.
+          self.packages.${pkgs.stdenv.hostPlatform.system}.pokeget
         ];
         shellAliases =
           let
@@ -89,7 +95,13 @@ _: {
           };
 
           interactiveShellInit = ''
-            set -g fish_greeting
+            # Greeting: a fortune read by Vader, then an Abra sprite. fish runs
+            # a fish_greeting function in place of the greeting variable.
+            function fish_greeting
+                fortune | cowsay -f vader | lolcat
+                pokeget abra
+            end
+
             stty -ixon 2>/dev/null
 
             # Snippet picker.
