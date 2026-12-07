@@ -76,6 +76,10 @@ fi
 # prompt, so warn and carry on.
 server="${NTFY_DONE_URL:-}"
 token="${NTFY_DONE_TOKEN:-}"
+if [ -z "$server" ] || [ -z "$token" ]; then
+  echo "ntfy-done: NTFY_DONE_URL or NTFY_DONE_TOKEN is not set" >&2
+  exit 0
+fi
 publish_args=(publish --quiet --title "$title" --priority "$priority" --tags "$tags")
 [ -n "$token" ] && publish_args+=(--token "$token")
 publish_args+=("$topic" "$body")
