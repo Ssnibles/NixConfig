@@ -1,104 +1,66 @@
 #!/usr/bin/env python3
-"""Create a devenv project for a supported language."""
+"""Scaffold a project from a NixConfig flake template."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
-import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
-LANGUAGES = {
-    "python": "Python with uv and an automatic virtual environment",
-    "rust": "Rust with cargo, clippy, rustfmt, and rust-analyzer",
-    "go": "Go with gopls, delve, and the usual Go tools",
-    "web": "Vite, TypeScript, and pnpm",
-    "c": "C with CMake, Ninja, clang-tools, and gdb",
-}
+def share_dir() -> Path:
+    return Path(__file__).resolve().parent.parent / "share/dev-init"
 
 
-def template_root() -> Path:
-    override = os.environ.get("DEV_INIT_TEMPLATES")
-    if override:
-        return Path(override)
-    installed = Path(__file__).resolve().parent.parent / "share/dev-init/templates"
-    if installed.is_dir():
-        return installed
-    return Path(__file__).resolve().parent / "_templates"
+def load_shells() -> dict[str, dict]:
+    """Read the shell list that the flake installs next to this script."""
+    path = share_dir() / "shells.json"
+    if not path.is_file():
+        raise RuntimeError(f"shell list not found at {path}")
+    shells = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(shells, dict) or not shells:
+        raise RuntimeError(f"{path} does not describe any shells")
+    return shells
 
 
-def slugify(name: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return slug or "app"
-
-
-def render(text: str, name: str, package: str) -> str:
-    return text.replace("@NAME@", name).replace("@PACKAGE@", package)
-
-
-def language_files(language: str) -> dict[Path, str]:
-    root = template_root() / language
-    return {
-        path.relative_to(root): path.read_text(encoding="utf-8")
-        for path in sorted(root.rglob("*"))
-        if path.is_file()
-    }
-
-
-def planned_paths(language: str) -> set[Path]:
-    paths = {
-        Path(".envrc"),
-        Path(".gitignore"),
-        Path("devenv.nix"),
-        Path("devenv.yaml"),
-    }
-    paths.update(
-        Path(".gitignore") if path.name == "gitignore" else path
-        for path in language_files(language)
+def resolve_config(value: str | None) -> Path:
+    candidate = (
+        value or os.environ.get("DEV_INIT_CONFIG") or str(Path.home() / "NixConfig")
     )
-    return paths
+    root = Path(candidate).expanduser().resolve()
+    if not (root / "flake.nix").is_file():
+        raise RuntimeError(f"{root} does not look like the NixConfig checkout")
+    return root
 
 
-def run_devenv_init(target: Path) -> None:
-    if shutil.which("devenv") is None:
-        raise RuntimeError("devenv was not found in PATH")
-    result = subprocess.run(
-        ["devenv", "init", "--include-envrc"],
-        cwd=target,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
+def run(command: list[str], *, cwd: Path | None = None, dry_run: bool = False) -> None:
+    print("+", " ".join(command), file=sys.stderr)
+    if dry_run:
+        return
+    result = subprocess.run(command, cwd=cwd, check=False)
     if result.returncode != 0:
-        message = result.stderr.strip() or result.stdout.strip() or "unknown error"
-        raise RuntimeError(f"devenv init failed: {message}")
+        raise SystemExit(result.returncode)
 
 
-def write_project(target: Path, language: str, name: str) -> None:
-    package = slugify(name)
-    run_devenv_init(target)
-
-    for relative, content in language_files(language).items():
-        path = target / relative
-        if relative.name == "gitignore":
-            with (target / ".gitignore").open("a", encoding="utf-8") as handle:
-                handle.write("\n" + render(content, name, package).rstrip() + "\n")
-            continue
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            render(content, name, package).rstrip() + "\n", encoding="utf-8"
-        )
+def lock_project(target: Path, *, dry_run: bool) -> None:
+    if os.environ.get("DEV_INIT_SKIP_LOCK") or shutil.which("nix") is None:
+        return
+    run(["nix", "flake", "lock"], cwd=target, dry_run=dry_run)
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(shells: dict[str, dict]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Create a devenv project for Python, Rust, Go, web, or C.",
+        description="Scaffold a project from a NixConfig development shell template.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="The project gets flake.nix, shell.nix, .envrc and flake.lock. "
+        "Templates for languages with a standard scaffolder are flake-only, so "
+        "create the source files first with cargo new, uv init, and similar. "
+        "Enter the shell with `direnv allow`, or run `nix flake update` to move "
+        "the nixpkgs pin.",
     )
     parser.add_argument(
         "path", nargs="?", help="Project directory (use . for the current directory)"
@@ -106,18 +68,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "-l",
         "--language",
-        choices=sorted(LANGUAGES),
-        help="Project language",
+        choices=sorted(shells),
+        metavar="SHELL",
+        help="Development shell template: " + ", ".join(sorted(shells)),
+    )
+    parser.add_argument(
+        "-c",
+        "--config",
+        metavar="PATH",
+        help="NixConfig checkout that provides the templates (default: $DEV_INIT_CONFIG, then ~/NixConfig)",
     )
     parser.add_argument(
         "--list",
         action="store_true",
-        help="List the supported languages",
-    )
-    parser.add_argument(
-        "--force",
-        action="store_true",
-        help="Allow a non-empty target directory. Existing files are never overwritten.",
+        help="List the available shell templates",
     )
     parser.add_argument(
         "--git",
@@ -125,17 +89,26 @@ def parse_args() -> argparse.Namespace:
         help="Run git init in the new project",
     )
     parser.add_argument(
+        "--no-lock",
+        action="store_true",
+        help="Do not run nix flake lock after copying the template",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Print the files that would be created",
+        help="Print the commands without running them",
     )
     args = parser.parse_args()
 
     if args.list:
-        print("Supported languages:")
-        for language, description in LANGUAGES.items():
-            print(f"  {language:<8} {description}")
-        raise SystemExit(0)
+        print("Available shell templates:")
+        width = max(len(name) for name in shells)
+        for name in sorted(shells):
+            shell = shells[name]
+            print(f"  {name:<{width}}  {shell.get('description') or ''}".rstrip())
+            if shell.get("run"):
+                print(f"  {'':<{width}}  first command: {shell['run']}")
+        return args
 
     if not args.path or not args.language:
         parser.print_help()
@@ -146,51 +119,56 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    args = parse_args()
-    target = Path(args.path).expanduser().resolve()
-    name = target.name
-
-    if not NAME_RE.fullmatch(name):
-        print(f"Error: invalid project name '{name}'.", file=sys.stderr)
-        return 2
-
-    if target.exists():
-        if not target.is_dir():
-            print(f"Error: {target} is not a directory.", file=sys.stderr)
-            return 2
-        existing = [entry for entry in target.iterdir() if entry.name != ".git"]
-        if existing and not args.force:
-            print(
-                f"Error: {target} is not empty. Use --force to add files anyway.",
-                file=sys.stderr,
-            )
-            return 2
-    else:
-        target.mkdir(parents=True)
-
-    planned = planned_paths(args.language)
-    for relative in planned:
-        if (target / relative).exists():
-            print(f"Error: refusing to overwrite {target / relative}.", file=sys.stderr)
-            return 2
-
-    if args.dry_run:
-        print(f"Dry run: {args.language} project in {target}")
-        for relative in sorted(planned):
-            print(f"  {target / relative}")
-        return 0
-
     try:
-        write_project(target, args.language, name)
+        shells = load_shells()
     except RuntimeError as err:
         print(f"Error: {err}", file=sys.stderr)
         return 2
+
+    args = parse_args(shells)
+    if args.list:
+        return 0
+
+    target = Path(args.path).expanduser().resolve()
+
+    if target.exists() and not target.is_dir():
+        print(f"Error: {target} is not a directory.", file=sys.stderr)
+        return 2
+
+    try:
+        config_root = resolve_config(args.config)
+    except RuntimeError as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 2
+
+    shell = shells[args.language]
+    template = f"{config_root}#{args.language}"
+    if target.exists():
+        copy_command = ["nix", "flake", "init", "-t", template]
+        copy_cwd = target
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        copy_command = ["nix", "flake", "new", str(target), "-t", template]
+        copy_cwd = None
+
+    if args.dry_run:
+        print(f"Dry run: {args.language} project in {target}")
+        print(f"  {' '.join(copy_command)}")
+        if not args.no_lock:
+            print(f"  nix flake lock (in {target})")
+        if args.git:
+            print(f"  git init (in {target})")
+        return 0
+
+    run(copy_command, cwd=copy_cwd)
+    if not args.no_lock:
+        lock_project(target, dry_run=False)
 
     if args.git:
         if shutil.which("git") is None:
             print("Error: git was not found.", file=sys.stderr)
             return 2
-        subprocess.run(["git", "init", "--quiet"], cwd=target, check=True)
+        run(["git", "init", "--quiet"], cwd=target)
 
     print(f"Created {args.language} project in {target}")
     print()
@@ -198,20 +176,9 @@ def main() -> int:
     if target != Path.cwd():
         print(f"  cd {target}")
     print("  direnv allow")
-    print("  devenv shell")
-    print(f"  # then run: {run_command(args.language)}")
-
+    if shell.get("run"):
+        print(f"  {shell['run']}")
     return 0
-
-
-def run_command(language: str) -> str:
-    return {
-        "python": "run",
-        "rust": "run",
-        "go": "run",
-        "web": "dev",
-        "c": "configure && build && run",
-    }[language]
 
 
 if __name__ == "__main__":

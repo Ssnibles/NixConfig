@@ -1,20 +1,20 @@
 # ESP32 & Arduino Microcontroller Development Guide
 
-This guide details how to develop software for Espressif ESP32 series microcontrollers (ESP32, ESP32-S2, ESP32-S3, ESP32-C3, NodeMCU-32S) using the Arduino framework, `arduino-cli`, `esptool`, `devenv`, and Neovim / Clangd LSP integration in NixConfig.
+This guide details how to develop software for Espressif ESP32 series microcontrollers (ESP32, ESP32-S2, ESP32-S3, ESP32-C3, NodeMCU-32S) using the Arduino framework, `arduino-cli`, `esptool`, and Neovim / Clangd LSP integration in NixConfig.
+
+`arduino-cli` and `esptool` are not installed system-wide. They come from the `esp32` development shell, so the commands run once the shell is active.
 
 ---
 
 ## Quick Start: Creating a New Project
 
-You can instantiate a ready-to-use ESP32 project from anywhere on your system using the flake template:
-
 ```bash
-mkdir my-esp32-project
+dev-init my-esp32-project -l esp32
 cd my-esp32-project
-nix flake init -t /home/josh/NixConfig#esp32-arduino
-# or via remote GitHub flake URL:
-# nix flake init -t github:Ssnibles/NixConfig#esp32-arduino
+direnv allow
 ```
+
+The project gets a `flake.nix`, a `flake.lock`, an `.envrc`, an `arduino-cli.yaml` board index configuration, and a starter sketch at `src/src.ino`. The flake pins NixConfig and selects the `esp32` shell. The board index and the installed cores live in `.arduino15/` inside the project, so the core version belongs to the project.
 
 ---
 
@@ -22,10 +22,10 @@ nix flake init -t /home/josh/NixConfig#esp32-arduino
 
 ### 1. Activate Development Shell
 
-Enter the nix development shell (or rely on `direnv`):
+Enter the shell with direnv, or directly:
 
 ```bash
-nix develop
+nix develop ~/NixConfig#esp32
 # or with direnv:
 direnv allow
 ```

@@ -10,7 +10,6 @@ _: {
       settings.excludes = [
         "hosts/*/_hardware-generated.nix"
         "hosts/*/_installer-options.nix"
-        ".devenv/**"
         ".git/**"
         ".jj/**"
         ".venv/**"

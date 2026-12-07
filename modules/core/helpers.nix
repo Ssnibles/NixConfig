@@ -1,7 +1,13 @@
 # Shared helpers injected as module arguments.
 { lib, ... }:
 {
-  flake = {
+  options.flake.lib = lib.mkOption {
+    type = lib.types.lazyAttrsOf lib.types.raw;
+    default = { };
+    description = "Helpers exposed on the flake's lib output.";
+  };
+
+  config.flake = {
     # One source of truth for nixpkgs policy. Flake-parts and the NixOS modules
     # both read this, so per-system packages and the system do not drift apart.
     lib.nixpkgsConfig = {

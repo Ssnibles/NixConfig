@@ -1,5 +1,7 @@
 # Development tools.
-# Neovim is configured in apps/neovim.nix.
+# Neovim is configured in apps/neovim.nix. Compilers and language toolchains
+# are not installed system-wide: they live in the shell.nix files under
+# templates/, so the binaries are not on every host's PATH.
 {
   self,
   ...
@@ -32,45 +34,7 @@
         environment.systemPackages = with pkgs; [
           dbeaver
 
-          nodejs
-          zig
-          gcc
-          go
-
-          # Rust. The nixpkgs cargo wrapper carries its own rustc, but
-          # rustfmt and clippy are only reachable as cargo subcommands when
-          # they are on PATH. sccache stays inert until RUSTC_WRAPPER=sccache.
-          cargo
-          rustc
-          rustfmt
-          clippy
-          rust-analyzer
-          bacon
-          cargo-nextest
-          cargo-edit
-          cargo-expand
-          cargo-outdated
-          cargo-audit
-          cargo-deny
-          sccache
-          sea-orm-cli
-          rustfinity
-
-          # Wayland build headers.
-          pkg-config
-          wayland
-          wlroots
-          wayland-protocols
-          libxkbcommon
-          pixman
-          libinput
-
-          # Embedded development.
-          arduino-cli
-          esptool
-
-          # Command line tools.
-          devenv
+          # Version control and anything else that is not tied to one project.
           jujutsu
           jjui
           rclone

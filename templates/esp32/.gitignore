@@ -1,0 +1,4 @@
+.arduino15/
+.arduino/
+src/build/
+compile_commands.json

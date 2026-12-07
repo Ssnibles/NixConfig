@@ -84,21 +84,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    devenv = {
-      url = "github:cachix/devenv";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Required by devenv's generated container shell output, which
-    # `nix flake check` evaluates.
-    nix2container = {
-      url = "github:nlewo/nix2container";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Same devenv container output. Removing this breaks container-shell.
-    mk-shell-bin.url = "github:rrbutani/nix-mk-shell-bin";
-
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -171,7 +156,6 @@
     inputs:
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
-        inputs.devenv.flakeModule
         inputs.treefmt-nix.flakeModule
         inputs.pre-commit-hooks.flakeModule
         # Hosts live outside modules/ so import-tree never sees them.

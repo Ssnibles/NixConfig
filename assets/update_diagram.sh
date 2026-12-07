@@ -77,6 +77,16 @@ done
 FEATURES_STR=$(printf "%s, " "${FEATURES[@]}" | sed 's/, $//')
 PACKAGES_STR=$(printf "%s, " "${PACKAGES[@]}" | sed 's/, $//')
 
+# Detect development shells. Each language template carries a shell.nix, and
+# its directory name is the shell name.
+SHELLS=()
+for f in "$REPO_ROOT/templates"/*/shell.nix; do
+  [[ -f $f ]] || continue
+  SHELLS+=("$(basename "$(dirname "$f")")")
+done
+
+SHELLS_STR=$(printf "%s\n" "${SHELLS[@]}" | sort | paste -sd, - | sed 's/,/, /g')
+
 # Detect hosts
 HOSTS=()
 for h in "$REPO_ROOT/hosts"/*/; do
@@ -109,12 +119,14 @@ flowchart TD
     Flake --> Tree
 
     subgraph Modules["Auto-imported Modules"]
-        Core["modules/core/<br/>helpers, live-links, options, parts, devshell, templates"]
+        Core["modules/core/<br/>helpers, live-links, options, parts, templates, devshells"]
+        DevShells["templates/<br/>${SHELLS_STR}"]
         Features["modules/features/<br/>${FEATURES_STR}"]
         Packages["modules/packages/<br/>${PACKAGES_STR}"]
     end
 
     Tree --> Core
+    Tree --> DevShells
     Tree --> Features
     Tree --> Packages
 
@@ -123,6 +135,7 @@ flowchart TD
     end
 
     Core --> Composition
+    DevShells --> Composition
     Features --> Composition
     Packages --> Composition
 
@@ -131,6 +144,7 @@ ${HOST_NODES}    end
 
 ${HOST_EDGES}
     click Core href "modules/core" "Open core modules"
+    click DevShells href "templates" "Open development shells"
     click Features href "modules/features" "Open features modules"
     click Packages href "modules/packages" "Open custom packages"
 ${HOST_CLICKS}\`\`\`

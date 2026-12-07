@@ -4,7 +4,6 @@ secrets/*
 !secrets/.sops.yaml
 !secrets/*.yaml
 .direnv/
-.devenv/
 .venv/
 result
 nohup.out
