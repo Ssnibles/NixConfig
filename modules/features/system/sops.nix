@@ -1,20 +1,35 @@
 # Declarative secrets with sops-nix.
-# The module is always imported, but it does nothing until a secrets file and
-# sops.secrets entries are added. See secrets/README.md.
+# Secrets live in secrets/common.yaml and are decrypted at activation. See
+# secrets/README.md for the key setup.
 { inputs, ... }:
 {
   flake.nixosModules.shared =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
-      # Each host decrypts with its SSH host key. Add every host public key as a
-      # recipient in secrets/.sops.yaml.
-      sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+      sops = {
+        defaultSopsFile = ../../../secrets/common.yaml;
+        defaultSopsFormat = "yaml";
+
+        # Shared age key kept in the password manager. Install it before the
+        # first switch with secrets/install-key.sh.
+        age.keyFile = "/var/lib/sops-nix/key.txt";
+
+        # Extra identity. sops tries the host key as well as the shared key
+        # when the host's public key is a recipient in .sops.yaml.
+        age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+
+        secrets.ntfy_done_topic = {
+          owner = config.username;
+          mode = "0400";
+        };
+      };
 
       environment.systemPackages = [
         pkgs.age
         pkgs.sops
+        pkgs.ssh-to-age
       ];
     };
 }

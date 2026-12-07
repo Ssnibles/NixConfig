@@ -101,6 +101,24 @@ install_ssh_keys() {
   nixos-enter --root "$MOUNT" -- chown -R "$USERNAME:users" "/home/$USERNAME/.ssh"
 }
 
+# Copy the shared sops age key into the target so activation can decrypt
+# secrets. Public host keys cannot be used without editing .sops.yaml first.
+install_sops_key() {
+  local source="$1"
+  local dest="$MOUNT/var/lib/sops-nix/key.txt"
+  if [[ ! -f $source ]]; then
+    warn "sops key file not found: $source -- skipping."
+    return
+  fi
+  if ! grep -q '^AGE-SECRET-KEY-1' "$source"; then
+    warn "No AGE-SECRET-KEY-1 line in $source -- skipping."
+    return
+  fi
+  install -d -m 0755 "$(dirname "$dest")"
+  install -m 0400 "$source" "$dest"
+  success "Installed sops key at $dest"
+}
+
 # Argument parsing
 DISK=""
 DRY_RUN=false
@@ -114,6 +132,7 @@ OVERWRITE=false
 AUTO_CONFIRM=false
 SSH_KEY_GITHUB=""
 COPY_SSH_KEY=""
+SOPS_KEY=""
 LOG_FILE="/tmp/nixos-install.log"
 PROMPT_USER=true
 
@@ -160,6 +179,10 @@ while [[ $# -gt 0 ]]; do
     COPY_SSH_KEY="$2"
     shift 2
     ;;
+  --sops-key)
+    SOPS_KEY="$2"
+    shift 2
+    ;;
   --log)
     LOG_FILE="$2"
     shift 2
@@ -187,6 +210,7 @@ Options:
   -y, --yes                    Skip disk wipe confirmation prompt
   --ssh-key-from-github <user> Import SSH keys from GitHub
   --copy-ssh-key <path>        Copy local authorized_keys file to new install
+  --sops-key <path>            Copy the shared sops age key into the new install
   --log <file>                 Log file path (default: $LOG_FILE)
   --dry-run                    Preview what would be done; no disk changes
 
@@ -464,6 +488,18 @@ else
   if [[ $UPDATE == true ]]; then
     info "Updating flake inputs..."
     nix flake update "$TARGET" || die "nix flake update failed."
+  fi
+
+  # Activation decrypts secrets, so the shared key has to be in the target
+  # before nixos-install runs.
+  if [[ -z $SOPS_KEY ]]; then
+    ask SOPS_KEY "  Path to the shared sops age key"
+  fi
+  if [[ -n $SOPS_KEY ]]; then
+    install_sops_key "$SOPS_KEY"
+  fi
+  if [[ ! -f "$MOUNT/var/lib/sops-nix/key.txt" ]]; then
+    die "No sops key at $MOUNT/var/lib/sops-nix/key.txt. Pass --sops-key <path> with the key from the password manager."
   fi
 
   info "Running nixos-install (this will take a while)..."

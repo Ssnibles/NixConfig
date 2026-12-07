@@ -25,7 +25,6 @@ rec {
       --margin=0 \
       --padding=0 \
       --layout=reverse \
-      --border=rounded \
       --color="bg+:#${c.bgSubtle},bg:#${c.bg},spinner:#${c.accent},hl:#${c.accent},fg:#${c.fg},header:#${c.fgMid},info:#${c.teal},pointer:#${c.accent},marker:#${c.accent},prompt:#${c.accent}")
 
     if [ -n "$selected" ]; then
@@ -72,7 +71,6 @@ rec {
     ${pkgs.gnused}/bin/sed -i -E \
       -e 's|/nix/store/[a-z0-9]{32}-[^/]+/bin/\.([a-zA-Z0-9_-]+)-wrapped|\1|g' \
       -e 's|/nix/store/[a-z0-9]{32}-[^/]+/bin/||g' \
-      -e 's|/etc/profiles/per-user/[^/]+/bin/||g' \
       -e 's|/run/current-system/sw/bin/||g' \
       -e 's| --cmd lua [^\t\n]*||g' \
       -e 's|\.nvim-wrapped|nvim|g' \

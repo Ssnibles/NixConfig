@@ -17,7 +17,7 @@ The terminal environment is engineered for low latency, memory efficiency, and f
 | **File Manager** | **Yazi** | Async Rust file manager, palette-themed, image previews, Neovim bulk rename | `modules/features/apps/yazi.nix` |
 | **Snippets** | **Pet** | Fuzzy command snippet insertion bound to `Ctrl+P` | `modules/features/shell/pet/default.nix` |
 | **Coreutils** | **eza, bat, ripgrep, fd** | `ls`, `cat`, `grep`, and `find` mapped to Rust tools; GNU originals stay reachable | `modules/features/shell/shell.nix` |
-| **Shell** | **Fish 4+** | 5-minute cached FZF search (`__fzf_cache_fd`), Starship prompt | `modules/features/shell/shell.nix` |
+| **Shell** | **Fish 4+** | Borderless palette-themed FZF, Starship prompt | `modules/features/shell/shell.nix` |
 | **History** | **Atuin** | Synced history on the self-hosted server, Up-arrow search | `modules/features/shell/atuin.nix` |
 
 ---
@@ -229,10 +229,10 @@ terminal, and `alt+enter` puts the filled command on the current prompt line.
 The form previews the command as you type, `left`/`right` cycles alternative
 defaults, and `esc` cancels. With no parameters, the command runs directly.
 
-The picker is fzf and follows the global `FZF_DEFAULT_OPTS`; pet adds
-`--layout=reverse`, `--cycle` and `--no-scrollbar`. `Color = true` styles the
-description and tags. The line format is `[$description]: $command $tags`, so
-fzf searches all three fields.
+The picker is pet's own TUI, so it does not read `FZF_DEFAULT_OPTS`. It lists
+descriptions and commands in separate columns, previews the command and its
+tags below the list, and matches the query against all three fields.
+`Color = true` enables its colours.
 
 ### Tmux Popup (`Prefix + Ctrl-g`)
 
@@ -283,6 +283,22 @@ Representative snippets by tag:
 - **On-demand tools**:
   - `nix shell nixpkgs#<package=dust> -c <command> <args=./>` - Grab a package and run it with arguments; `<command>` is filled in separately (for example `nix shell nixpkgs#dust -c dust ./`)
   - `nix run nixpkgs#<package=dust> -- <args=./>` - Run a package's default command without installing it
+- **Documents (pandoc, PDF)**:
+  - `nix shell nixpkgs#{pandoc,typst} -c pandoc <input=notes.md> -o <output=notes.pdf> --pdf-engine=typst --toc --number-sections` - Markdown to a typeset PDF
+  - `nix shell nixpkgs#pandoc -c pandoc <input=report.docx> -t gfm --extract-media=<dir=./media> -o <output=report.md>` - Word document to Markdown, images included
+  - `nix shell nixpkgs#qpdf -c qpdf <input=document.pdf> --pages . <first=1>-<last=3> -- <output=excerpt.pdf>` - Extract a page range
+- **Conversion**:
+  - `nix shell nixpkgs#libreoffice-fresh -c soffice --headless --convert-to <format=pdf> <input=document.docx> --outdir <dir=.>` - Office documents, keeping their styling
+  - `ffmpeg -i <input=clip.mkv> -c:v libx264 -crf <crf=23> -c:a aac <output=clip.mp4>` - Video to H.264, plus GIFs, subtitle burn-in and WebVTT
+  - `nix shell nixpkgs#libwebp -c cwebp -q <quality=85> <input=image.png> -o <output=image.webp>` - Images to WebP, AVIF or JPEG XL
+  - `nix shell nixpkgs#kepubify -c kepubify -o <dir=.> <input=book.epub>` - EPUB to Kobo kepub
+- **Media and downloads**:
+  - `nix shell nixpkgs#tesseract -c tesseract <input=scan.png> stdout -l <lang=eng>` - OCR an image
+  - `nix shell nixpkgs#yt-dlp -c yt-dlp -x --audio-format <format=opus> --audio-quality 0 <url=https://example.com/video>` - Rip audio from a link
+- **Backups (restic)**:
+  - `nix shell nixpkgs#restic -c restic -r <repo=...> --password-file $HOME/.config/restic/password backup <path=$HOME/Documents> --exclude-caches --tag <tag=daily>` - Snapshot a directory
+  - `restic snapshots --compact`, `restic restore latest --target <target=/tmp/restore>` and `restic forget --keep-daily <daily=7> --prune` - List, restore and prune
+  - The repo defaults (`resticRepo`, `bucketRepo`) live in the pet module, so the bucket is a one line change
 
 ---
 
@@ -290,21 +306,23 @@ Representative snippets by tag:
 
 Configured in `modules/features/shell/shell.nix`:
 
-### Cached FZF File Traversal (`__fzf_cache_fd`)
+### FZF
 
-Standard `fzf` file and directory traversal searches the entire directory tree with `fd` on every invocation (`Ctrl + T`, `Alt + C`). In large workspaces like the Linux kernel or complex monorepos, this causes noticeable latency.
+FZF uses a flat, borderless layout: a full-width list, a single separator under the prompt, the match counter on the right and the palette colours from `FZF_DEFAULT_OPTS`.
 
-NixConfig implements a custom caching function `__fzf_cache_fd`:
-- Calculates a SHA-256 hash of the current working directory path.
-- Stores the output of `fd --strip-cwd-prefix --hidden --exclude .git` in `$XDG_RUNTIME_DIR/fzf_fd_cache/<hash>` using atomic temporary-file replacement.
-- Reuses the cached file list for up to **5 minutes** (300 seconds), making subsequent fuzzy file lookups instantaneous while keeping cached data isolated in user RAM.
+Finding uses `fd` in both places, so `.gitignore` is respected and ignored build output never reaches the list:
+
+- **Bare `fzf`**: `FZF_DEFAULT_COMMAND` runs `fd --type f --hidden --exclude .git`, so the list honours `.gitignore`.
+- **`Ctrl + Alt + F`** (fzf.fish): `fd` directly, with `--scheme=path` ranking matches in the trailing path component first.
+
+`fd` answers a typical repository in milliseconds, so the picker opens on fresh results instead of a list that could be five minutes old.
 
 ### Zoxide Directory Picker (`Alt + Z`)
 
 `zoxide` provides two fish commands via `programs.zoxide.enableFishIntegration`:
 
 - **`z <query>`**: Direct frecency jump (no UI).
-- **`zi`**: Interactive picker — `zoxide query --interactive` pipes zoxide's ranked directory history into `fzf`, then `cd`s to the selection. Because it drives `fzf` directly, it inherits the themed `FZF_DEFAULT_OPTS` (rounded border, eza long-view preview for directories). Pass a query to pre-filter, e.g. `zi nix`.
+- **`zi`**: Interactive picker — `zoxide query --interactive` pipes zoxide's ranked directory history into `fzf`, then `cd`s to the selection. Because it drives `fzf` directly, it inherits the themed `FZF_DEFAULT_OPTS` (flat layout, eza long-view preview for directories). Pass a query to pre-filter, e.g. `zi nix`.
 - **`Alt + Z`**: Keybinding that runs `zi` from the command line without typing it (bound in both default and insert modes), mirroring the existing `Ctrl + P` snippet picker.
 
 ### Custom Functions & Aliases
@@ -318,11 +336,26 @@ NixConfig implements a custom caching function `__fzf_cache_fd`:
 - **`nixclean`**: Abbreviation for `sudo nix-collect-garbage --delete-older-than 30d`.
 - **`j` / `jl` / `jd` / `js` / `jc` / `jn` / `jp` / `jf`**: Full suite of Jujutsu VCS shortcuts (see [Jujutsu Guide](jujutsu.md)).
 
+### Long Command Notifications (`done`)
+
+`done` sends an ntfy.sh notification when the previous command finishes, so a long build can be left alone:
+
+```fish
+nix build; done
+nh os switch; done 'nixos rebuild'
+```
+
+The fish function (`~/.config/fish/functions/done.fish`) reads fish's `$status` and `$CMD_DURATION` before calling the `ntfy-done` package. A success notification is normal priority with a check tag; a failure is high priority with a warning tag and includes the exit code. Durations use seconds, minutes, hours or `<1s`.
+
+The topic is stored in `secrets/common.yaml` and decrypted to `/run/secrets/ntfy_done_topic` at activation. `modules/features/shell/shell.nix` exports it as `NTFY_DONE_TOPIC` in interactive fish shells. It is a public ntfy.sh topic, so anyone who knows the name can read it; keeping it out of the Nix store stops it being indexed and cached there. The optional label is only a message subject; the command text itself is not recorded.
+
+`done` is a fish function because bash reserves the word. From bash or a script, call the binary directly and pass the status: `nix build; ntfy-done --status $? nix build`.
+
 ### Atuin History Sync
 
-`modules/features/shell/atuin.nix` installs Atuin and hooks it into Fish with `atuin init fish --disable-ai | source`. History syncs to `https://atuin.ssnibles.xyz`; the address is set in `~/.config/atuin/config.toml`, while the sync key and session stay in `~/.local/share/atuin` because they are per-machine secrets. The AI binding is disabled because no provider is configured and its `?` binding would intercept a bare question mark at an empty prompt.
+`modules/features/shell/atuin.nix` installs Atuin and hooks it into Fish with `atuin init fish --disable-ai | source`. History syncs to `https://atuin.ssnibles.xyz`; the address is set in `~/.atuin/config.toml`, while the sync key and session stay in `~/.atuin/data` because they are per-machine secrets. The AI binding is disabled because no provider is configured and its `?` binding would intercept a bare question mark at an empty prompt.
 
-Up-arrow and `Ctrl + R` open Atuin's history search. Fish sources package snippets before the system config, so Atuin loads after fzf-fish and overrides fzf's `Ctrl + R` history search; `Ctrl + T` and `Alt + C` still use fzf.
+Up-arrow and `Ctrl + R` open Atuin's history search. Fish sources package snippets before the system config, so Atuin loads after fzf-fish and overrides fzf's `Ctrl + R` history search. The fzf file picker stays on `Ctrl + Alt + F`.
 
 Enrolment, the server-side `openRegistration` toggle, and the login flow are documented in the [Networking Guide](networking-sync.md#atuin-history-sync).
 

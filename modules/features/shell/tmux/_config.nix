@@ -1,6 +1,5 @@
 {
   pkgs,
-  config,
   c,
   scripts,
 }:
@@ -24,7 +23,7 @@ in
 
   # Keep tools available to tmux, tmux-fzf, and sesh. The client
   # PATH is copied in on attach by update-environment below.
-  set-environment -g PATH "/etc/profiles/per-user/${config.username}/bin:/run/current-system/sw/bin:${pkgs.bash}/bin:${pkgs.fzf}/bin:${pkgs.tmux}/bin:${pkgs.sesh}/bin:${pkgs.zoxide}/bin:${pkgs.coreutils}/bin:${pkgs.gnused}/bin:${pkgs.gawk}/bin:${pkgs.findutils}/bin:${pkgs.git}/bin:${pkgs.procps}/bin:${pkgs.wl-clipboard}/bin:${pkgs.jujutsu}/bin:${pkgs.jjui}/bin"
+  set-environment -g PATH "/run/current-system/sw/bin:${pkgs.bash}/bin:${pkgs.fzf}/bin:${pkgs.tmux}/bin:${pkgs.sesh}/bin:${pkgs.zoxide}/bin:${pkgs.coreutils}/bin:${pkgs.gnused}/bin:${pkgs.gawk}/bin:${pkgs.findutils}/bin:${pkgs.git}/bin:${pkgs.procps}/bin:${pkgs.wl-clipboard}/bin:${pkgs.jujutsu}/bin:${pkgs.jjui}/bin"
   set-environment -g TMUX_FZF_PREVIEW 0
 
   # Stop tmux from taking Ctrl keys.
@@ -45,12 +44,10 @@ in
   set -g @resurrect-capture-pane-contents 'on'
   set -g @resurrect-hook-post-save-all '${tmuxResurrectSave}/bin/tmux-resurrect-save'
 
-  # tmux-fzf.
+  # tmux-fzf reads environment variables, not tmux options.
   set-environment -g TMUX_FZF_LAUNCH_KEY 'f'
-  set -g @tmux-fzf-launch-key 'f'
-  set -g @tmux-fzf-options '-p -w 80% -h 60% -m --no-preview'
-  set -g @tmux-fzf-preview '0'
-  set -g @tmux-fzf-order 'command:session:window:pane:keybinding:clipboard:process'
+  set-environment -g TMUX_FZF_OPTIONS '-p -w 80% -h 60% -m --no-preview'
+  set-environment -g TMUX_FZF_ORDER 'command|session|window|pane|keybinding|clipboard|process'
 
   # tmux-floax scratch terminal on prefix and t.
   unbind t

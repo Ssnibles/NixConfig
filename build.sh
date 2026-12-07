@@ -270,6 +270,12 @@ fi
 # Build
 if [[ $DO_BUILD == true ]]; then
   step "Rebuilding $HOST"
+  # secrets are decrypted during activation, so a switch without the shared key
+  # fails before the new generation is reached.
+  if [[ $ACTION != "build" && ! -r /var/lib/sops-nix/key.txt ]]; then
+    warn "sops key not found at /var/lib/sops-nix/key.txt"
+    warn "activation will fail; install it with: sudo $REPO_ROOT/secrets/install-key.sh"
+  fi
   # Nix reads the git index to decide which files belong to the flake, and jj
   # only refreshes that index when a jj command runs. Stage first so files
   # added since the last jj command are visible to the build.

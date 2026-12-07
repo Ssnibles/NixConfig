@@ -16,14 +16,11 @@
       environment = {
         systemPackages = with pkgs; [
           any-nix-shell
-          cowsay
-          fortune
-          lolcat
           fishPlugins.fzf-fish
           fishPlugins.autopair
-          fishPlugins.bass
           # Not in nixpkgs; see packages/pokeget.
           self.packages.${pkgs.stdenv.hostPlatform.system}.pokeget
+          self.packages.${pkgs.stdenv.hostPlatform.system}.ntfy-done
         ];
         shellAliases =
           let
@@ -34,8 +31,8 @@
             # eza stands in for ls. Deliberately separate aliases so extra flags
             # can be added without making the short listing noisy.
             ls = eza;
-            l = "${ezaLong} --all";
-            ll = ezaLong;
+            l = ezaLong;
+            ll = "${ezaLong} --all";
             la = "${ezaLong} --all";
             lt = "${ezaLong} --sort=modified --reverse";
             tree = "eza --tree --group-directories-first";
@@ -66,7 +63,6 @@
             jup = "jj new 'trunk()'";
             jpull = "jj git fetch && jj new 'trunk()'";
             n = "nvim";
-            t = "tmux";
             imv = "imv-dir";
             build-nixconf = "${config.nixos.configRepo}/build.sh";
           };
@@ -95,14 +91,24 @@
           };
 
           interactiveShellInit = ''
-            # Greeting: a fortune read by Vader, then an Abra sprite. fish runs
-            # a fish_greeting function in place of the greeting variable.
+            # Public ntfy.sh topic for the `done` helper. Anyone who knows the
+            # name can read it, so it is treated as a secret and read from the
+            # decrypted file instead of the Nix store.
+            if test -r ${config.sops.secrets.ntfy_done_topic.path}
+                set -gx NTFY_DONE_TOPIC (cat ${config.sops.secrets.ntfy_done_topic.path})
+            end
+
+            # Greeting: a Wooper sprite. fish runs a fish_greeting function in
+            # place of the greeting variable.
             function fish_greeting
-                fortune | cowsay -f vader | lolcat
-                pokeget abra
+                pokeget wooper --hide-name
             end
 
             stty -ixon 2>/dev/null
+
+            # `!!` anywhere on the line expands to the last command. shellAbbrs
+            # cannot set a position or a function, so it is done by hand here.
+            abbr -a '!!' --position anywhere --function last_history_item
 
             # Snippet picker.
             bind \cp pet-select
@@ -117,7 +123,6 @@
 
             # Ctrl+Backspace deletes the previous word.
             bind \c_ backward-kill-word
-            bind \x1f backward-kill-word
             bind \e\[127\;5u backward-kill-word
             bind \e\[8\;5u backward-kill-word
 
@@ -127,6 +132,10 @@
         direnv = {
           enable = true;
           nix-direnv.enable = true;
+          # A cold nix-direnv rebuild on this flake takes about 5s, which is
+          # exactly direnv's default warning. Keep the warning useful without
+          # printing it on every legitimate rebuild.
+          settings.global.warn_timeout = "15s";
         };
         starship = {
           enable = true;
@@ -239,15 +248,10 @@
             set -gx FZF_DEFAULT_OPTS "
               --height=60%
               --layout=reverse
-              --border=rounded
-              --border-label=\"\"
-              --info=inline
+              --info=inline-right
               --prompt=\"❯ \"
               --pointer=\"▶\"
               --marker=\"✓\"
-              --padding=1,2
-              --margin=0,1
-              --scrollbar=\"│\"
               --bind=ctrl-/:toggle-preview
               --bind=ctrl-j:down,ctrl-k:up
               --bind=ctrl-f:page-down,ctrl-b:page-up
@@ -262,7 +266,7 @@
               --color=border:#${c.fgMid}
               --color=selected-bg:#${c.bgSubtle},selected-fg:#${c.fg}
               --color=gutter:#${c.bg}
-              --preview-window=right:50%:wrap
+              --preview-window=right:50%:wrap:border-line
               --preview='
                 if test -f {}
                   if file --mime-type {} | grep -q image/
@@ -278,64 +282,18 @@
               '
               "
 
-            set -gx FZF_DEFAULT_COMMAND 'fish -c "__fzf_cache_fd file"'
-            set -gx FZF_CTRL_T_COMMAND "$FZF_DEFAULT_COMMAND"
-            set -gx FZF_ALT_C_COMMAND 'fish -c "__fzf_cache_fd dir"'
+            # fd respects .gitignore, so ignored build output never reaches the
+            # list fzf has to sort and match. The flags here are the ones the
+            # file picker wants: files only, hidden included, .git excluded.
+            set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --exclude .git --strip-cwd-prefix'
+
+            # Rank matches in the trailing path component first, which suits the
+            # file picker better than fzf's generic scheme.
+            set -g fzf_directory_opts --scheme=path
           '';
         };
 
         # Fish helper functions
-        ".config/fish/functions/__fzf_cache_fd.fish" = {
-          text = ''
-            function __fzf_cache_fd --description "Cache fd results per directory to avoid frequent disk scanning"
-                set -l mode $argv[1]
-                if test -z "$mode"
-                    set mode file
-                end
-
-                set -l cache_dir
-                if test -n "$XDG_RUNTIME_DIR"
-                    set cache_dir "$XDG_RUNTIME_DIR/fzf_fd_cache"
-                else
-                    set cache_dir "/tmp/fzf_fd_cache_$USER"
-                end
-                command mkdir -p $cache_dir
-
-                set -l pwd_hash (pwd | sha256sum | string sub -l 16)
-                set -l cache_file "$cache_dir/$pwd_hash"
-                if test "$mode" = "dir"
-                    set cache_file "$cache_file.dir"
-                end
-
-                set -l max_age 300
-                set -l needs_refresh 1
-
-                if test -f "$cache_file"
-                    set -l file_age (math (date +%s) - (stat -c %Y "$cache_file"))
-                    if test $file_age -lt $max_age
-                        set needs_refresh 0
-                    end
-                end
-
-                if test $needs_refresh -eq 1
-                    set -l tmp_file "$cache_file.tmp.$fish_pid"
-                    if test "$mode" = "dir"
-                        fd --type d --strip-cwd-prefix --hidden --exclude .git > "$tmp_file" 2>/dev/null
-                    else
-                        fd --type f --strip-cwd-prefix --hidden --exclude .git > "$tmp_file" 2>/dev/null
-                    end
-                    if test -s "$tmp_file" -o $status -eq 0
-                        command mv -f "$tmp_file" "$cache_file"
-                    else
-                        command rm -f "$tmp_file"
-                    end
-                end
-
-                command cat "$cache_file"
-            end
-          '';
-        };
-
         ".config/fish/functions/y.fish" = {
           text = ''
             function y --description "Browse with yazi, then cd into the last directory"
@@ -359,6 +317,29 @@
                 end
                 command mkdir -p $argv[1]
                 cd $argv[1]
+            end
+          '';
+        };
+
+        # Notify the phone after a long command. `; done` runs it whatever the
+        # previous command returned.
+        ".config/fish/functions/done.fish" = {
+          text = ''
+            function done --description "Send an ntfy notification about the previous command"
+                set -l last_status $status
+                set -l args --status $last_status
+                if set -q CMD_DURATION
+                    set -a args --duration $CMD_DURATION
+                end
+                command ntfy-done $args $argv
+            end
+          '';
+        };
+
+        ".config/fish/functions/last_history_item.fish" = {
+          text = ''
+            function last_history_item --description "Print the last command, for the !! abbreviation"
+                echo $history[1]
             end
           '';
         };

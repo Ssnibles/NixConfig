@@ -597,7 +597,7 @@ are easier to read, and the Nix evaluation stays lazy.
 | Development shells | `templates/<language>/shell.nix` | [dev-shells.md](dev-shells.md) |
 | Rebuild and rollback | `build.sh`, `nh`, `nixos-rebuild` | this page and the README |
 | Formatting and linting | `modules/core/formatting.nix`, `treefmt` | [dev-shells.md](dev-shells.md) |
-| Secrets | `sops-nix` input, `secrets/` | [`secrets/README.md`](../../secrets/README.md) |
+| Secrets | `sops-nix` input, `.sops.yaml`, `secrets/` | [`secrets/README.md`](../../secrets/README.md) |
 | Remote access and sync | Tailscale, Syncthing | [networking-sync.md](networking-sync.md) |
 
 ---

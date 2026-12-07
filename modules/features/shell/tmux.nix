@@ -29,7 +29,6 @@ _: {
       tmuxConfig = import ./tmux/_config.nix {
         inherit
           pkgs
-          config
           c
           scripts
           ;
@@ -81,7 +80,6 @@ _: {
             TMUX_TMPDIR = "%t";
           };
           path = with pkgs; [
-            "/etc/profiles/per-user/${config.username}/bin"
             "/run/current-system/sw/bin"
             tmux
             unstable.fish

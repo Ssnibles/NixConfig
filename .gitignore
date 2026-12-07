@@ -1,7 +1,7 @@
 *.age
 secrets/*
 !secrets/README.md
-!secrets/.sops.yaml
+!secrets/install-key.sh
 !secrets/*.yaml
 .direnv/
 .venv/

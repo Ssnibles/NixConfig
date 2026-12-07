@@ -89,7 +89,6 @@ Each directory in `hosts/` is one host, and the directory name becomes the flake
 Files starting with an underscore in a host directory (`_hardware-generated.nix`, `_installer-options.nix`) are written by [`install.sh`](install.sh) and picked up automatically. `install.sh` also creates `configuration.nix` for a host that has none, so a machine that has never been seen before installs with the shared defaults.
 
 <!-- DIAGRAM:START -->
-
 ```mermaid
 flowchart TD
     subgraph Flake["flake.nix (Flake-Parts Entry Point)"]
@@ -103,7 +102,7 @@ flowchart TD
         Core["modules/core/<br/>helpers, live-links, options, parts, templates, devshells"]
         DevShells["templates/<br/>c, esp32, go, nix, node, python, rust, zig"]
         Features["modules/features/<br/>apps, desktop-env, nvim-src, shell, system"]
-        Packages["modules/packages/<br/>boilerplate, dev-init, dualsense-pair, grim, html-server, instrument-serif, maple-mono, plsfail, qs-screenshot, sf-pro, tuxedo, uni-notes"]
+        Packages["modules/packages/<br/>boilerplate, dev-init, dualsense-pair, grim, html-server, instrument-serif, maple-mono, ntfy-done, plsfail, pokeget, qs-screenshot, sf-pro, tuxedo, uni-notes"]
     end
 
     Tree --> Core
@@ -135,7 +134,6 @@ flowchart TD
     click Host0 href "hosts/desktop" "Open the desktop host configuration"
     click Host1 href "hosts/laptop" "Open the laptop host configuration"
 ```
-
 <!-- DIAGRAM:END -->
 
 Feature modules declare their settings inside `flake.nixosModules.shared`, so features do not import each other directly.
@@ -153,7 +151,7 @@ Feature modules declare their settings inside `flake.nixosModules.shared`, so fe
 - **Kernel & Performance Tuning**: Mainline Linux kernel (`linuxPackages_latest`) with CPU vulnerability mitigations disabled (`mitigations=off`), `nowatchdog`, zstd-compressed initrd, aggressive swappiness (`10`), and VFS cache pressure (`50`).
 - **Boot Error Notifier**: Custom daemon ([`journal-error-notify.nix`](modules/features/system/journal-error-notify.nix)) that scans boot logs for critical errors, filters out benign noise, and dispatches a desktop notification upon login.
 - **Automated Maintenance**: Fast builds via `nh os switch`, automatic store deduplication (`auto-optimise-store`), and automated garbage collection keeping the latest 3 generations / 30 days.
-- **Secrets Management**: `sops-nix` is wired in and ready for encrypted secrets. Add files under `secrets/` and declare them with `sops.secrets`. See [`secrets/README.md`](secrets/README.md) for the key setup.
+- **Secrets Management**: `sops-nix` decrypts the encrypted files in `secrets/` at activation and exposes them under `/run/secrets`. The encrypted values are committed; the shared age key lives in a password manager and is installed on each host with `secrets/install-key.sh`. See [`secrets/README.md`](secrets/README.md) for the key setup.
 
 ### Networking, Mesh VPN & File Synchronisation
 
@@ -206,9 +204,10 @@ For single-instance terminal performance, Tmux session management, Yazi openers,
   - `zjcmd`: floating command palette (`leader :`) and session picker (`leader S`) with fuzzy filtering and argument prompts.
   - Plugin permissions are seeded per store path in `~/.cache/zellij/permissions.kdl`, so a rebuild does not prompt again.
 - **Yazi File Manager**: Async terminal file manager themed from the active palette ([`yazi.nix`](modules/features/apps/yazi.nix)), with custom image and text openers, hidden entries off by default (`Space` selects, `R` renames in Neovim), and Neovim directory opening.
-- **Pet Snippet Manager**: Interactive snippet fuzzy search bound to `Ctrl + P` in Fish (`pet-select`), with parameter forms and an FZF picker. Also available in a floating tmux popup via `Prefix + Ctrl-g`, which pastes the chosen command unexecuted into the invoking pane (works over SSH). The library is declared in Nix (`modules/features/shell/pet/_snippets.nix`) and rendered to `~/.config/pet/snippets.d/declarative.toml`, covering NixOS, Git/GitHub, Jujutsu, Tmux, files, system, MangoWC, and on-demand tools.
-- **Fish Shell 4+ & Cached FZF Traversal**: Fast Fish shell with a custom caching engine (`__fzf_cache_fd`) caching `fd` traversal in `$XDG_RUNTIME_DIR/fzf_fd_cache` for 5 minutes with atomic file replacement.
+- **Pet Snippet Manager**: Interactive snippet fuzzy search bound to `Ctrl + P` in Fish (`pet-select`), with parameter forms and a preview pane. Also available in a floating tmux popup via `Prefix + Ctrl-g`, which pastes the chosen command unexecuted into the invoking pane (works over SSH). The library is declared in Nix (`modules/features/shell/pet/_snippets.nix`) and rendered to `~/.config/pet/snippets.d/declarative.toml`, covering NixOS, Git/GitHub, Jujutsu, Tmux, files, system, MangoWC, and on-demand tools.
+- **Fish Shell 4+ & Flat FZF**: Fast Fish shell with a borderless, palette-themed FZF (single separator, match counter on the right, path-aware ranking) and Starship prompt.
 - **Atuin History Sync**: Shell history synced to the self-hosted server at `atuin.ssnibles.xyz` ([`atuin.nix`](modules/features/shell/atuin.nix)), with Up bound to the synced history search.
+- **Long Command Notifications**: `; done` after a long command sends an ntfy.sh notification with the exit status and duration, e.g. `nix build; done`. An optional label names the job: `nh os switch; done 'nixos rebuild'`. The topic is stored in `secrets/common.yaml` and exposed as `NTFY_DONE_TOPIC` in interactive fish shells.
 - **Modern Coreutils**: Interactive aliases map the familiar names onto Rust rewrites: `ls`/`tree` to eza, `cat` to bat, `grep` to ripgrep, `find` to fd, `du` to dust, `df` to duf, `ps` to procs, `diff` to difftastic, `xxd` to hexyl, `man` to tldr (with a real man page fallback), and `ping` to gping. `sd`, `ouch`, and `viddy` are installed under their own names. Scripts are untouched because the aliases only exist in interactive shells.
 - **Store & Generation Inspection**: `nvd diff` compares two NixOS generations, `nix-tree` browses a closure interactively, and `nix-du` reports store usage by dependency. They are installed with the rest of the CLI tools in [`cli.nix`](modules/features/shell/cli.nix).
 - **Starship Prompt**: Transient prompt (`>>`) with indicators for Git status, Nix shell, Node.js, Rust, Python, battery levels, and command execution duration.
@@ -307,7 +306,6 @@ For the containerised Frame client setup, refer to the **[Frame Remote Desktop G
 Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 
 <!-- TREE:START -->
-
 ```
 ├── README.md
 ├── assets/
@@ -465,9 +463,14 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   │   │   ├── config.json
 │   │   │   ├── default.nix
 │   │   │   └── fonts/
+│   │   ├── ntfy-done/
+│   │   │   ├── default.nix
+│   │   │   └── ntfy-done.sh
 │   │   ├── plsfail/
 │   │   │   ├── default.nix
 │   │   │   └── plsfail.py
+│   │   ├── pokeget/
+│   │   │   └── default.nix
 │   │   ├── qs-screenshot/
 │   │   │   ├── default.nix
 │   │   │   └── qs-screenshot.sh
@@ -481,12 +484,15 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │   └── themes/
 │       ├── default.nix
 │       └── palette.nix
-├── plit
 ├── screenshots/
 │   ├── image_20260911_130931.png
-│   └── image_20260911_132149.png
+│   ├── image_20260911_132149.png
+│   ├── screenshot_2026-12-07_13-41-04.png
+│   └── screenshot_2026-12-07_13-41-28.png
 ├── secrets/
-│   └── README.md
+│   ├── README.md
+│   ├── common.yaml
+│   └── install-key.sh
 ├── statix.toml
 ├── templates/
 │   ├── c/
@@ -527,7 +533,6 @@ Generated by `assets/update_diagram.sh`; run it after adding or removing files.
 │       └── shell.nix
 └── todo.txt
 ```
-
 <!-- TREE:END -->
 
 ---
@@ -623,6 +628,7 @@ curl -fsSL https://raw.githubusercontent.com/Ssnibles/NixConfig/HEAD/install.sh 
 | `--disk`                | `<path>` | Installation target drive (e.g., `/dev/nvme0n1`, `/dev/sda`)                                 |
 | `--user`                | `<name>` | Primary username to configure (defaults to `josh`)                                           |
 | `--copy-ssh-key`        | `<path>` | Local public key file to install into `~/.ssh/authorized_keys`                               |
+| `--sops-key`            | `<path>` | Copy the shared sops age key into the new install (required)                                 |
 | `--ssh-key-from-github` | `<user>` | Fetch and install public SSH keys from `github.com/<user>.keys`                              |
 | `--skip-format`         | none     | Reinstall system packages while preserving disk partition tables                             |
 | `--no-reboot`           | none     | Keep the installation mounted under `/mnt` after completion                                  |
@@ -631,6 +637,11 @@ curl -fsSL https://raw.githubusercontent.com/Ssnibles/NixConfig/HEAD/install.sh 
 | `--log`                 | `<path>` | Installer log file (defaults to `/tmp/nixos-install.log`)                                    |
 | `--dry-run`             | none     | Print planned commands without partitioning or writing to disk                               |
 | `-y`, `--yes`           | none     | Skip the disk wipe confirmation                                                              |
+
+The installer needs the shared sops age key because activation decrypts
+`secrets/common.yaml`. Save the key from the password manager to a file and pass
+`--sops-key <path>`, or enter the path when prompted. See
+[`secrets/README.md`](secrets/README.md).
 
 ### 3. Manual Installation
 
@@ -685,11 +696,14 @@ EOF
 # 8. Stage the generated files so the flake sees them
 git -C /mnt/home/josh/NixConfig add "hosts/$HOST"
 
-# 9. Install NixOS and set password
+# 9. Install the shared sops age key from the password manager
+sudo install -Dm400 /path/to/sops-key.txt /mnt/var/lib/sops-nix/key.txt
+
+# 10. Install NixOS and set password
 nixos-install --flake "/mnt/etc/nixos#$HOST"
 nixos-enter --root /mnt -- passwd josh
 
-# 10. Reboot into new system
+# 11. Reboot into new system
 reboot
 ```
 
@@ -819,6 +833,7 @@ This repository exports custom packages under `self.packages.${system}`:
 - **`html-server`**: High-performance Go web server with live reloading for quick local HTML/CSS previews.
 - **`instrument-serif`**: Custom font derivation packaging Google's Instrument Serif.
 - **`maple-mono`**: Custom font derivation packaging Maple Mono.
+- **`ntfy-done`**: Sends an ntfy.sh notification with the exit status and duration of a finished command. The fish `done` function makes it a suffix: `nix build; done`. See [Terminal Workflow](docs/wiki/terminal-workflow.md#long-command-notifications-done).
 - **`plsfail`**: Diagnostic utility that runs a command repeatedly in a loop until it encounters an error.
 - **`sf-pro`**: Custom font derivation packaging Apple's San Francisco Pro font family.
 - **`tuxedo`**: Rust-based `todo.txt` terminal UI client.

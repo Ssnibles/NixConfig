@@ -25,9 +25,15 @@ _: {
           ;
       };
 
+      # Backup targets live here so the restic snippets share one default.
+      # Point these at the bucket once it exists.
+      resticRepo = "sftp:admin@192.168.0.223:/srv/restic/desktop";
+      bucketRepo = "s3:https://s3.eu-central-003.backblazeb2.com/my-backups";
+
       snippetData = import ./_snippets.nix {
         inherit mk;
         repo = config.nixos.configRepo;
+        inherit resticRepo bucketRepo;
       };
 
       allSnippets = snippetData.core ++ lib.concatLists (lib.attrValues snippetData.snippets);
@@ -40,10 +46,8 @@ _: {
           SnippetDirs = [ "${petDir}/snippets.d" ];
           Editor = "nvim";
           Column = 40;
-          SelectCmd = "fzf --ansi --layout=reverse --height=90% --cycle --no-scrollbar";
           Backend = "gist";
           Color = true;
-          Format = "[$description]: $command $tags";
         };
         Gist.FileName = "pet-snippet.toml";
         GitLab = {

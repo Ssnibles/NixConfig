@@ -58,11 +58,13 @@ in
           COREPACK_ENABLE_STRICT = "0";
 
           # Fish is only entered for an interactive shell, so `nix develop
-          # --command` still runs the command it was given.
+          # --command` still runs the command it was given. `DIRENV_IN_ENVRC`
+          # stops direnv exec/reload from replacing the loader with a nested
+          # fish, which would leave direnv waiting on the shell.
           shellHook = ''
             ${lib.concatStringsSep "\n" (map (part: part.shellHook) parts)}
             ${config.pre-commit.shellHook}
-            if [ -z "''${FISH_INIT:-}" ] && [ -t 1 ] && command -v fish >/dev/null; then
+            if [ -z "''${FISH_INIT:-}" ] && [ -z "''${DIRENV_IN_ENVRC:-}" ] && [ -t 1 ] && command -v fish >/dev/null; then
               export FISH_INIT=1
               exec fish
             fi

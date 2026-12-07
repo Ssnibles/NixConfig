@@ -1,0 +1,21 @@
+# Recipients for every encrypted file under secrets/.
+#
+# The shared key is kept in the password manager and installed on each host at
+# /var/lib/sops-nix/key.txt. Host SSH keys are optional extra recipients.
+#
+# Convert a host SSH public key with:
+#   nix run nixpkgs#ssh-to-age -- -i /etc/ssh/ssh_host_ed25519_key.pub
+keys:
+  - &shared age1uumwl09nh7wmsx5v3zkjzat8vwlrz7wzvu7s59wfvpkwm7z7sdcsz9hc6n
+  - &desktop age17m44ed2eeuccwyaezdw7fchx0tsz4lecfsx93fl0c94m4kz45gnscn0ztk
+  # Add the laptop here and to the key group below after running ssh-to-age
+  # on it.
+  # - &laptop age1...
+
+creation_rules:
+  - path_regex: (^|/)secrets/[^/]+\.yaml$
+    key_groups:
+      - age:
+          - *shared
+          - *desktop
+          # - *laptop

@@ -58,6 +58,10 @@ After editing `shell.nix` or `flake.nix`:
 direnv reload               # plain direnv; nix-direnv usually reloads itself
 ```
 
+`direnv reload` touches `.envrc`, which invalidates the nix-direnv cache, so
+the next load rebuilds the shell. That is expected and takes a few seconds on
+this repository. The global warning timeout is 15s for that reason.
+
 After changing an input URL or adding an input:
 
 ```bash
@@ -836,8 +840,10 @@ and aliases from `shellHook` are not carried over. Put the command in
 `packages` as a script instead.
 
 **The shell is slow to enter.** `direnv` and `nix develop` evaluate the flake
-on entry. Keep `shellHook` short and avoid `builtins.fetchTarball` in the
-shell. Use `nix flake update` when you actually want new inputs.
+on entry. A warm nix-direnv cache loads in milliseconds. A rebuild after
+editing `flake.nix`, `flake.lock` or `.envrc` takes a few seconds. Keep
+`shellHook` short and avoid `builtins.fetchTarball` in the shell. Use
+`nix flake update` when you actually want new inputs.
 
 **A package override breaks the build.** Overlays can mix libraries from
 different nixpkgs revisions. Pin the whole package set if the package links

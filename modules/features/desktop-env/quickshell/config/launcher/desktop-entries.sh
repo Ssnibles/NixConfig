@@ -9,7 +9,7 @@ dirs=(
   "$data_home"
   "${data_dirs[@]}"
   /run/current-system/sw/share
-  "/etc/profiles/per-user/$USER/share"
+  "$HOME/.nix-profile/share"
   /var/lib/flatpak/exports/share
   "$HOME/.local/share/flatpak/exports/share"
 )

@@ -98,9 +98,9 @@ Syncthing includes a local web management interface:
 
 ## Atuin History Sync
 
-Atuin keeps shell history in a local database and syncs it to the self-hosted server at `https://atuin.ssnibles.xyz`. The client module is `modules/features/shell/atuin.nix`, which installs the `atuin` package, hooks Fish, and writes `sync_address` to `~/.config/atuin/config.toml`. The shell hook and keybindings are covered in the [Terminal Workflow Guide](terminal-workflow.md#atuin-history-sync).
+Atuin keeps shell history in a local database and syncs it to the self-hosted server at `https://atuin.ssnibles.xyz`. The client module is `modules/features/shell/atuin.nix`, which installs the `atuin` package, hooks Fish, and writes `sync_address` to `~/.atuin/config.toml`. The shell hook and keybindings are covered in the [Terminal Workflow Guide](terminal-workflow.md#atuin-history-sync).
 
-The sync key and session are created on the machine and stored in `~/.local/share/atuin`. They are deliberately unmanaged because they are per-machine secrets.
+The sync key and session are created on the machine and stored in `~/.atuin/data`. They are deliberately unmanaged because they are per-machine secrets.
 
 ### Enrolling the First Machine
 
