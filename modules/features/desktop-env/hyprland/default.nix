@@ -1,7 +1,6 @@
 _: {
   flake.nixosModules.shared =
     {
-      pkgs,
       lib,
       config,
       ...
@@ -29,38 +28,30 @@ _: {
       options.features.hyprland.enable = lib.mkEnableOption "the Hyprland Wayland compositor";
 
       config = lib.mkIf cfg.enable {
-        wallpaper-destinations = [ "Pictures/wallpaper" ];
+        wallpaperDestinations = [ "Pictures/wallpaper" ];
         programs.hyprland.enable = true;
 
         programs.seahorse.enable = true;
 
-        xdg.portal = {
-          enable = true;
-          # The Hyprland portal is added automatically by
-          # programs.hyprland.enable. Listing it again pulls in a second build
-          # of the same unit, which breaks the user-units symlink farm.
-          extraPortals = [
-            pkgs.xdg-desktop-portal-gtk
+        # programs.hyprland adds the Hyprland and GTK portals. Only the
+        # desktop mapping is needed here.
+        xdg.portal.config.hyprland = {
+          default = [
+            "hyprland"
+            "gtk"
           ];
-          config.hyprland = {
-            default = [
-              "hyprland"
-              "gtk"
-            ];
-            "org.freedesktop.impl.portal.ScreenCast" = "hyprland";
-            "org.freedesktop.impl.portal.Screenshot" = "hyprland";
-          };
+          "org.freedesktop.impl.portal.ScreenCast" = "hyprland";
+          "org.freedesktop.impl.portal.Screenshot" = "hyprland";
         };
 
         # The Hyprland config is a live link into the checkout, so edits apply
         # at once. Hjem only manages generated.lua in the same directory.
-        nixos.liveLinks."hyprland-config" = {
+        nixos.liveLinks.hyprlandConfig = {
           source = "${config.nixos.configRepo}/modules/features/desktop-env/hyprland/hyprland.lua";
           target = ".config/hypr/hyprland.lua";
         };
 
         hjem.users."${config.username}" = {
-          enable = true;
           files = {
             ".config/hypr/generated.lua" = {
               text = ''

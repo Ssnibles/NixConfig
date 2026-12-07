@@ -101,18 +101,8 @@
         # Local time and locale.
         time.timeZone = "Pacific/Auckland";
 
+        # LANG covers every LC_* category that is not set separately.
         i18n.defaultLocale = "en_US.UTF-8";
-        i18n.extraLocaleSettings = {
-          LC_ADDRESS = "en_US.UTF-8";
-          LC_IDENTIFICATION = "en_US.UTF-8";
-          LC_MEASUREMENT = "en_US.UTF-8";
-          LC_MONETARY = "en_US.UTF-8";
-          LC_NAME = "en_US.UTF-8";
-          LC_NUMERIC = "en_US.UTF-8";
-          LC_PAPER = "en_US.UTF-8";
-          LC_TELEPHONE = "en_US.UTF-8";
-          LC_TIME = "en_US.UTF-8";
-        };
 
         networking = {
           modemmanager.enable = false;
@@ -160,17 +150,6 @@
           "net.ipv4.ip_forward" = 1;
           # Probe the path MTU when black holes occur, such as PPPoE.
           "net.ipv4.tcp_mtu_probing" = 1;
-        };
-
-        xdg.portal = {
-          enable = true;
-          # Do not set xdgOpenUsePortal. It sends xdg-open through the portal,
-          # which shows a chooser instead of using the configured mimeapps.list.
-          extraPortals = [
-            pkgs.xdg-desktop-portal-gtk
-            pkgs.xdg-desktop-portal-wlr
-          ];
-          configPackages = [ pkgs.xdg-desktop-portal-gnome ];
         };
 
         hardware.enableRedistributableFirmware = true;

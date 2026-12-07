@@ -191,8 +191,8 @@
         };
 
         services.flatpak = {
-          # The portal is enabled in base.nix, which satisfies the Flatpak
-          # module assertion.
+          # services.flatpak asserts that a portal is enabled. The compositor
+          # modules enable it and add their own backends.
           enable = true;
 
           remotes = [
