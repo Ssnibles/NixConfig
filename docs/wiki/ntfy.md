@@ -11,34 +11,39 @@ The server is **deny by default**. Only created users can read or publish.
 
 - Admin user: `josh`
 - Password: stored in the password manager
-- Topic used by the server and desktop: `homeserver`
+- Topics: `homeserver` (server alerts), `done` (desktop `done`), `pi` (Pi agent)
 
 Create users, grant topic access and mint tokens with the CLI:
 
 ```bash
 sudo ntfy user add --role=admin josh
 sudo ntfy access josh homeserver rw
+sudo ntfy access josh done rw
+sudo ntfy access josh pi rw
 sudo ntfy token add --label "homeserver alerts" josh
 sudo ntfy token add --label "desktop done" josh
+sudo ntfy token add --label "pi agent" josh
 ```
 
 `ntfy` reads `/etc/ntfy/server.yml`, which NixOS generates from
 `nixos/modules/ntfy.nix`. The auth database is
 `/var/lib/ntfy-sh/user.db`.
 
-Two tokens are in use:
+Three tokens are in use:
 
 - Server token: `/var/lib/secrets/ntfy.token`, root only. Used by the CPU
-  temperature and unit-failure alerts.
+  temperature and unit-failure alerts on `homeserver`.
 - Desktop token: stored as `NTFY_DONE_TOKEN` in the sops secrets. Used by the
-  `done` helper.
+  `done` helper on `done`.
+- Pi token: stored as `NTFY_PI_TOKEN` in the sops secrets. Used by the Pi
+  extension on `pi`.
 
 Do not put tokens in the Nix store.
 
 ## Clients
 
 Add `https://ntfy.ssnibles.xyz` in the ntfy app, log in as `josh`, and subscribe
-to `homeserver`. The web app is the same URL.
+to `homeserver`, `done` and `pi`. The web app is the same URL.
 
 Publish from a shell:
 
@@ -67,11 +72,31 @@ longer used.
 The fish `done` function calls `ntfy-done`. The shell exports:
 
 - `NTFY_DONE_URL=https://ntfy.ssnibles.xyz`
-- `NTFY_DONE_TOPIC` from sops
+- `NTFY_DONE_TOPIC=done` from sops
 - `NTFY_DONE_TOKEN` from sops
 
 The script sends with `NTFY_URL` and `--token`. The self-hosted server rejects
 anonymous publishes.
+
+## Pi agent
+
+The extension `modules/features/apps/pi-agent/extensions/ntfy.ts` is loaded via
+`features.pi-agent.extensions` in `hosts/baseline.nix`. The shell exports:
+
+- `NTFY_PI_URL=https://ntfy.ssnibles.xyz`
+- `NTFY_PI_TOPIC=pi`
+- `NTFY_PI_TOKEN` from sops
+
+It publishes to `pi` on:
+
+- `agent_settled`: the run finished, or was aborted
+- `tool_result` with `isError`: a tool failed
+- `ui_prompt_start`: a questionnaire, confirm, select, editor or permission
+  prompt is waiting for you
+- `ui_prompt_end`: the prompt was answered
+
+The extension is best effort. Missing token or network failure never breaks the
+agent. After changing it, run `/reload` inside Pi or start a new session.
 
 ## Backup
 

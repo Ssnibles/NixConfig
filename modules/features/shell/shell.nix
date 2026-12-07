@@ -103,6 +103,12 @@
                 set -gx NTFY_DONE_TOKEN (cat ${config.sops.secrets.ntfy_done_token.path})
             end
 
+            set -gx NTFY_PI_URL "https://ntfy.ssnibles.xyz"
+            set -gx NTFY_PI_TOPIC "pi"
+            if test -r ${config.sops.secrets.ntfy_pi_token.path}
+                set -gx NTFY_PI_TOKEN (cat ${config.sops.secrets.ntfy_pi_token.path})
+            end
+
             # Greeting: a Wooper sprite. fish runs a fish_greeting function in
             # place of the greeting variable.
             function fish_greeting

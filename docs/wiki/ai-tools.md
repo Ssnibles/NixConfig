@@ -54,6 +54,25 @@ Both `desktop` and `laptop` hosts have Pi enabled with safety extensions active:
 - `gitCheckpoint = true`: Creates turn-by-turn stash checkpoints allowing seamless undo of unintended code changes.
 - `protectedPaths = true`: Prevents modifications to `.env` files, `.git` metadata, and dependencies.
 
+### ntfy notifications
+
+`hosts/baseline.nix` adds the local extension
+`modules/features/apps/pi-agent/extensions/ntfy.ts`. It reads `NTFY_PI_URL`,
+`NTFY_PI_TOPIC` and `NTFY_PI_TOKEN` from the shell and publishes to the `pi`
+topic on the self-hosted ntfy server.
+
+Events:
+
+- `agent_settled`: run finished, or aborted
+- `tool_result` with `isError`: a tool failed
+- `ui_prompt_start`: a questionnaire, confirm, select, editor or permission
+  prompt is waiting
+- `ui_prompt_end`: the prompt was answered
+
+The token is stored in sops as `NTFY_PI_TOKEN`. Run `/reload` in Pi after
+changing the extension, or start a new session. See [Self-hosted
+ntfy](ntfy.md).
+
 ### Sandboxing with Bubblewrap (jail.nix)
 
 When `features.pi-agent.jail.enable = true` is configured, Pi runs inside an unprivileged Bubblewrap sandbox (`jail.nix`), restricting filesystem writes strictly to the active workspace directory while allowing network access for API model calls.

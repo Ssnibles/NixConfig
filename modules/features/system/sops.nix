@@ -32,6 +32,12 @@
           owner = config.username;
           mode = "0400";
         };
+
+        secrets.ntfy_pi_token = {
+          key = "NTFY_PI_TOKEN";
+          owner = config.username;
+          mode = "0400";
+        };
       };
 
       environment.systemPackages = [
