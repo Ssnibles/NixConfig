@@ -1,6 +1,6 @@
 ---
 name: ebook-library
-description: Curate a Calibre library or Kobo reader. Use when reading, auditing, standardising or bulk-editing ebook metadata, tags, collections (shelves), series, authors, identifiers or formats, when reconciling the library against the device, when a series' cover art does not match, or when a title looks misattributed or misfiled.
+description: Curate Calibre metadata or a Kobo reader, covering tags, collections, series, authors, covers, formats and device reconciliation.
 ---
 
 # Ebook library curation

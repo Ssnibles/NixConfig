@@ -1,6 +1,6 @@
 ---
 name: ntfy
-description: Send Pi agent notifications through the self-hosted ntfy server, or explain the homeserver/done/pi topic split. Use when the user asks to be notified, or when a Pi task, failure or prompt needs an out-of-band message. The Pi extension already posts the standard finished, failed and waiting-for-input events.
+description: Send or explain Pi notifications for real outcomes, blockers or a heads-up worth knowing. Use when the user may be away from the session.
 ---
 
 # ntfy notifications
@@ -23,12 +23,59 @@ The extension `modules/features/apps/pi-agent/extensions/ntfy.ts` already posts 
 `pi` on:
 
 - `agent_settled`: the run finished, or was aborted
-- `tool_result` with `isError`: a tool failed
 - `ui_prompt_start`: a questionnaire, confirm, select, editor or permission
   prompt is waiting for the user
 - `ui_prompt_end`: the prompt was answered
 
-Do not add a second notification for those events.
+Do not duplicate those lifecycle messages.
+
+Tool failures are deliberately not reported. A failed command, a rejected edit
+or a failing test is normal working state and is usually retried at once.
+
+The settle event cannot tell a good outcome from a bad one. It reports that the
+run ended, not that the task succeeded. If the run ended with the work
+unfinished, send the failure message yourself.
+
+## When to send a manual message
+
+Send one message when the session changes state in a way the user would act on.
+
+- **Blocked.** You cannot continue: missing access, a credential, an unavailable
+  service, or a requirement that is genuinely ambiguous.
+- **Need information.** You need a decision or a detail only the user can
+  provide, and no prompt is already waiting for them.
+- **Slow.** A build, test suite, download or search is taking far longer than
+  expected and the user may be waiting.
+- **Heads-up.** You found something the user should know before the work
+  continues: a security issue, a data-loss risk, a surprising result, or a
+  change with side effects.
+- **Failed.** The task cannot be finished, or only part of it can. Say what
+  failed and what remains.
+- **Finished something long or risky.** A high-risk change is complete, or a
+  long task finished and the user asked to be told.
+
+Examples:
+
+```text
+Stuck on the Flatpak build. Tried A and B; both fail at the same step. I need
+the upstream token to continue.
+```
+
+```text
+This is taking longer than expected: the test suite has run for 12 minutes.
+Still working.
+```
+
+```text
+You should know: the migration deletes the old cache, and it is not in the
+backup set. Tell me if that is acceptable.
+```
+
+Do not send:
+
+- routine tool failures, retries, lint or type errors you are about to fix
+- progress notes for work that is on schedule
+- a repeat of something the automatic events already sent
 
 ## Manual publish
 
@@ -58,8 +105,10 @@ Do not include tokens, secrets, or large logs.
 Priorities and tags:
 
 - Finished: `Priority: default`, `Tags: white_check_mark`
-- Failed: `Priority: high`, `Tags: warning`
-- Waiting for the user: `Priority: high`, `Tags: question`
+- Failed or blocked: `Priority: high`, `Tags: warning`
+- Needs information or a decision: `Priority: high`, `Tags: question`
+- Slow, still working: `Priority: low`, `Tags: hourglass`
+- Heads-up: `Priority: default`, `Tags: information_source`
 - Resumed: `Priority: low`, `Tags: arrow_forward`
 
 ## Rules
@@ -67,4 +116,5 @@ Priorities and tags:
 - Notifications are best effort. Never fail a task because ntfy is unreachable.
 - Never put the token in the Nix store or a commit.
 - The automatic extension covers the standard lifecycle. Use a manual message
-  only for extra context or when the user explicitly asks to be notified.
+  only for a state change the user would act on, or when they explicitly ask to
+  be notified.

@@ -1,18 +1,15 @@
-// Golden example — body only.
-//
-// Assume the file already starts with the shared-theme header from
-// references/page-preamble.typ:
-//
-//   #import "/templates/theme.typ": *
-//   #show: theme.with(course: "COMPXxxx")
-//
-// which brings in the helpers (#callout, #card, #qa, #uml-class, #bigo,
-// #keep-together, #note-title), the `font-sans` / `font-serif` / `font-mono`
-// tokens, and the diagram packages.
-// This body then shows a helper callout, math, code, a table, and a diagram
-// together. Copy its style, not its content.
+// Golden example: a complete, compiling document in the house style.
+// Copy its structure, not its content.
 
-== Binary search
+#import "/templates/theme.typ": *
+#show: theme.with(course: "COMPXxxx")
+
+#set document(title: "Binary search")
+#let date = "Week N"
+
+#note-title(date, "Binary search")
+
+== The algorithm
 
 _Binary search_ halves the search space each step, so its cost grows
 logarithmically. Its running time obeys the recurrence $T(n) = T(n/2) + O(1)$.

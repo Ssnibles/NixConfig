@@ -1,236 +1,199 @@
 # Document conventions
 
-The checklist for any Typst document written for this user. Read it before
-writing or restructuring a document. `SKILL.md` covers the snippet mechanics;
-this file covers the choices around them. For a short worked body that follows
-these rules, see `references/example.typ`.
+The choices around the snippets: structure, metadata, content, language and the
+pre-delivery checklist. `SKILL.md` holds the rules and the shapes used most
+often; `components.md` holds the full component inventory. For a short worked
+body that follows these rules, see `example.typ`.
 
-## 1. Always start from the shared theme
+## 1. Start from the shared theme
 
-- A note starts with the theme import and `#note-title`, exactly as in
-  `references/page-preamble.typ`:
+A document starts with the theme import and `#note-title`, exactly as in
+`page-preamble.typ`:
 
-  ```typst
-  #import "/templates/theme.typ": *
-  #show: theme.with(course: "COMPXxxx")
+```typst
+#import "/templates/theme.typ": *
+#show: theme.with(course: "COMPXxxx")
 
-  #set document(title: "Lecture X — Title")
-  #let date = "Week N"
+#set document(title: "Lecture X — Title")
+#let date = "Week N"
 
-  #note-title(date, "Lecture X — Title")
-  ```
+#note-title(date, "Lecture X — Title")
+```
 
 - The theme (`references/theme.typ`; `templates/theme.typ` in a notes repo)
-  defines `theme`, `note-title`, `page-type`, `course`, the colours
-  (`text-colour`, `stroke-colour`, `bg-colour`), the UI tokens (`ui-radius`,
-  `ui-radius-sm`, `ui-border`, `ui-surface`, `ui-surface-raised`), the font
-  tokens, `mmdr-theme`/`zap-theme`, and the `#show` rules. Everything else
-  assumes it exists.
-- Compile with the repository as the Typst root, e.g.
+  defines `theme`, `note-title`, the colours, the `ui-*` tokens, the font
+  tokens, `mmdr-theme`, `zap-theme` and the show rules. Everything else assumes
+  it exists.
+- A project-local `templates/theme.typ` wins. Never redefine those variables or
+  hardcode their values.
+- Compile with the repository as the Typst root, for example
   `typst compile --root ~/Uni "<note>.typ"`.
-- Never redefine those variables locally or hardcode their values.
 
 ## 2. Document metadata
 
-- Give the document a title: either `#set document(title: "…")` or exactly one
-  `= ` level-1 heading (the running header falls back to it).
-- Pass `course` to `theme.with(...)`; set `date` as a local before `#note-title`.
-- Use `#note-title(date, title)` (or the `title` snippet) instead of hand-writing
-  the title: the date and title are centred with hyphenation off,
-  as a real level-1 heading (so it feeds the outline).
-- `page-type: "notes"` = self-study notes (header on every page, level-3
-  headings). `page-type: "lecture"` = lecture handout (numbered footer). Pick one
-  and keep it.
+- Give the document a title with `#set document(title: "...")` or exactly one
+  `= ` level-1 heading.
+- Pass `course` to `theme.with(...)`. Set `date` as a local before
+  `#note-title`.
+- Use `#note-title(date, title)` instead of hand-writing the block. It renders
+  the date centred and the title centred beneath it, with hyphenation off, as a
+  real level-1 heading that feeds the outline and PDF bookmarks.
+- `page-type: "notes"` is self-study notes, with a running header. `page-type:
+  "lecture"` is a handout, with a numbered footer. Pick one and keep it.
 
 ## 3. Structure
 
-- **The title is the one level-1 heading.** `#note-title` emits it; do *not* also
-  write a separate `= ` heading that repeats it — that produces a double title.
-  Section headings start at `==`.
-- `==` (h2) for each major concept; `===` (h3) for sub-points; do not skip
-  levels. Use `====`+ only when genuinely needed.
-- Order sections by **concept dependency**, not by the order they appeared in
-  the slides.
+- **The title is the one level-1 heading.** `#note-title` emits it. Do not add a
+  separate `= ` heading that repeats it. Section headings start at `==`.
+- `==` for each major concept, `===` for sub-points, without skipping levels.
+- Order sections by concept dependency, not by slide order.
 - One idea per section. If a heading needs "and", it is probably two sections.
-- Use `#pagebreak()` only between major topics, not between every section.
-- Let the theme keep blocks together: tables, code blocks, callouts, cards,
-  proofs and Big-O cards move whole to the next page when they do not fit in the
-  space left, instead of splitting and leaving orphan rows/lines. Do not work
-  around this with manual `#pagebreak()`s or `breakable: false`; if some other
-  block must not split, wrap it in `#keep-together[...]`.
+- Use `#pagebreak()` only between major topics.
+- Let the theme keep blocks together. Tables, code blocks, callouts, cards,
+  proofs and Big-O cards move whole to the next page. Do not fight it with
+  manual page breaks or `breakable: false`. Wrap other content in
+  `#keep-together[...]` when it must not split.
 - Put related things side by side with `#grid(columns: (1fr, 1fr), align:
-  center + horizon, …)` — e.g. diagram + explanation, expression + truth table.
+  center + horizon, ...)`, such as a diagram and its explanation.
 
-## 4. Content → snippet
+## 4. Content to component
 
-The theme defines **helper functions** that emit the canonical markup. They
-arrive with the `#import`; prefer them over hand-writing the raw `#block(...)`
-forms:
+The theme helpers are listed in `SKILL.md`; `components.md` has every variant and
+the full trigger index. This is the mapping from what you want to say:
 
-- `#callout(icon, title, colour, body)` — any callout variant, e.g.
-  `#callout("📖", "Definition — …:", "#3182ce")[…]`.
-- `#card(body)` — a neutral bordered card.
-- `#qa(question, answer)` — the Q/A retrieval pair.
-- `#uml-class(name, fields: (), methods: ())` — a UML class box (arrays).
-- `#proof(body)` — the grey proof block.
-- `#bigo(title, body)` — the blue Big-O complexity card.
-- `#keep-together(body)` — keep any block on one page when it fits (the theme
-  already applies this to tables, code blocks, callouts, cards, proofs, Big-O).
-- `#note-title(date, title)` — the title heading.
-
-| Content | Snippet |
+| Content | Use |
 |---|---|
-| Definition | `definition`, or `#callout("📖", …)` |
-| Theorem / lemma / corollary / proposition | `theorem` / `lemma` / `corollary` / `proposition` |
-| Proof | `proof` / `#proof[…]` |
-| Worked example | `example` |
-| Mistake, trap, caution | `warning` / `caution` |
+| Definition | `definition` callout |
+| Theorem, lemma, corollary, proposition | the matching callout |
+| Proof | `#proof[...]` |
+| Worked example | `example` callout |
+| Mistake, trap, caution | `warning` or `caution` |
 | Shortcut | `tip` |
-| Aside | `note` / `info` |
-| Emphasis / danger | `important` / `danger` |
+| Aside | `note` or `info` |
+| Emphasis, danger | `important` or `danger` |
 | Summary point | `takeaway` |
-| Exercise / question / solution | `question` / `problem` / `solution` |
+| Exercise, question, solution | `question`, `problem`, `solution` |
 | Tangential remark | `remark` |
-| Answer-and-question recall | `#qa[Q][A]` (`qa` snippet) |
-| Numbered procedure | `step` / `steps` |
-| Term + definition line | `key-value` / `term` |
-| Comparison / truth table | `table` / `table-3` / `table-4` / `table-5` / `truthtable` / `truthtable-3` |
+| Retrieval pair | `#qa[Q][A]` |
+| Numbered procedure | `step` or `steps` |
+| Term and definition line | `key-value` or `term` |
+| Comparison or truth table | `table`, `table-3`, `truthtable` |
 | Algorithm cost | `big-o` |
-| Code | `code-*` / `code-inline` |
-| Diagram | see §7 |
-| Callout of any colour | `callout` |
-| Tag / label | `badge` |
+| Code | a fenced `code-*` block, or inline `code-inline` |
+| Diagram | see `diagrams.md` |
+| Tag or label | `badge` |
 | Footnote | `footnote` |
 | Table of contents | `table-of-contents` |
-| Cross-referenced figure | `figure-labelled` (`@fig:label`) |
-
-For a full listing of every trigger, grep the bundled `references/typst.lua`
-(`grep -n 'trig = "' ...`).
+| Cross-referenced figure | `figure-labelled`, then `@fig:label` |
 
 ## 5. Math
 
-- Inline math with `$...$` for symbols inside a sentence; display math with
-  `$ ... $` on its own.
-- Use **Typst math names**, never LaTeX: `<=`, `>=`, `!=`, `arrow`, `real`,
-  `infinity`, `in`, `subset`, `union`, `intersection`, `nothing`, `therefore`,
-  `because`, `forall`, `exists`, greek names (`alpha`, `theta`, …).
-- Multi-line derivations use the `equation` / `equation-align` snippets, aligned on `&=`.
-- Define each symbol on first use.
-- Keep display equations on their own line; do not bury them in a paragraph.
+- Inline math with `$...$` inside a sentence; display math with `$ ... $` on its
+  own line.
+- Use Typst math names, never LaTeX: `<=`, `>=`, `!=`, `arrow`, `real`,
+  `infinity`, `in`, `subset`, `union`, `intersection`, `therefore`, `because`,
+  `forall`, `exists`, and Greek names.
+- Multi-line derivations use `equation` or `equation-align`, aligned on `&=`.
+- Define each symbol on first use, and keep display equations out of a
+  paragraph.
+- The expansions are in `math.md`.
 
 ## 6. Code
 
-- Fence code with the language tag (`code-python`, `code-nix`, `code-php`, `code-xml`, `code-verilog`, …).
-  Put the filename on the first line of the block when a header is wanted; the
-  block `code-raw` show rule (installed by the theme) treats a first line without
-  spaces as a filename. The `lang-meta` map supplies the Nerd Font devicon and file
-  extension for common languages; unknown tags fall back to a generic icon.
-- The theme already installs the block- and inline-`code-raw` show rules, so do **not**
-  apply `code-show-rule`/`raw-show-rule` on top of it. Those snippets are only for documents
-  that do not use the theme.
-- Only the **first line** is a filename, and only if it looks like one
-  (`main.rs`, `schema.sql`). Code such as `<?php` or `<div>` is left as code.
-- **Line numbers are on by default.** Toggle a whole document with
-  `#code-line-numbers.update(false)`/`(true)` (the `line-numbers` snippet), or a
-  single block with the `no-line-numbers` / `with-line-numbers` snippets: `#noln[```py … ```]` /
-  `#ln[```py … ```]`.
-- **PHP highlights even without `<?php`** — write the snippet as you want it shown.
-- Inline identifiers use `code-inline` (`` `code` ``) — a **single** backtick pair.
-  Never wrap inline code in doubled backticks (`` `` `code` `` ``): Typst parses
-  that as *two* raw elements, so the pill/box is drawn twice (the classic
-  "double-stacked inline code" bug). Angle brackets need no escaping inside
-  single backticks: `` `<div>` `` renders fine.
+- Fence code with the language tag and use the theme's block styling.
+- Put the filename on the first line only when a header is wanted. The show rule
+  treats a first line as a filename only if it looks like one (`main.rs`,
+  `schema.sql`), so code such as `<?php` or `<div>` is left alone.
+- Line numbers are on by default. Toggle a document with
+  `#code-line-numbers.update(false)` or one block with `#noln[...]` or
+  `#ln[...]`.
+- Inline identifiers use one backtick pair. Doubled backticks draw the pill
+  twice.
+- Do not apply `code-show-rule` or `raw-show-rule` on top of the theme. Those
+  are only for documents without the theme.
+- PHP highlights without `<?php`. Write the block as you want it shown.
 
 ## 7. Diagrams
 
-See `references/diagrams.md` for the tools, imports, and templates. The rules:
+`diagrams.md` has the tools, imports and templates. The rules:
 
 - **All diagrams are code-generated.** Never paste a screenshot or photo unless
-  the figure is inherently an image (software UI, a photograph, a scan).
-- **CeTZ when the layout needs routing**: state machines and automata (cycles),
-  class/object collaboration, block/architecture and data-flow diagrams,
+  the figure is inherently an image, such as software UI, a photograph or a
+  scan.
+- **CeTZ when the layout needs routing**: state machines and automata with
+  cycles, class or collaboration diagrams, block and data-flow diagrams,
   coordinate sketches.
 - **`mmdr` only for what it lays out cleanly**: sequence, Gantt, pie, git, ER,
-  and simple **acyclic** flowcharts/trees with at most one edge per pair of
-  nodes. Cycles and parallel labelled edges produce stacked arrowheads and
-  overlapping labels — use CeTZ instead.
-- **Logic circuits → Zap**.
-- Add the import for the tool you use at the very top of the file
-  (`cetz-setup` / `mermaid-setup` snippets). `mmdr` diagrams must pass
+  and simple acyclic flows with at most one edge per pair of nodes. Cycles and
+  parallel labelled edges produce stacked arrowheads and overlapping labels.
+- **Logic circuits use Zap.**
+- Add the import at the top of the file. `mmdr` diagrams must pass
   `theme: mmdr-theme`.
 - Wrap each diagram in `#figure(caption: [...])[...]`, centre it, and refer to it
-  in the surrounding text.
-- **Render the figure and look at it before moving on** — compile the page to a
-  PNG and `read` it. Overlapping labels and tangled edges are not compile errors,
-  so an unseen diagram is the most common way these notes look bad.
-- Figure captions are styled globally by the theme (smaller, italic, muted
-  grey `#718096`); write the caption as plain content and do not wrap it in your
-  own `#text(...)`.
-- Keep diagrams small and readable; prefer left-to-right flow.
+  in the text.
+- **Render the figure and look at it before moving on.** Overlapping labels and
+  tangled edges are not compile errors, so an unseen diagram is the most common
+  way these notes look bad.
+- Captions are styled globally by the theme. Do not wrap them in your own
+  `#text(...)`.
 
 ## 8. Text and emphasis
 
-- `*bold*` marks a key term on first use.
-- `_italic_` for emphasis or foreign terms.
-- Typst is **not** Markdown: `*…*` is strong and `_…_` is emphasis. There is no
-  `**bold**` or `__italic__`; a doubled star is an empty strong block that only
-  warns (`no text within stars`). Never write `**` or `__`.
-- Delimiters must be on word boundaries. To bold letters inside a word use
-  `#strong[C]lass`, not `*C*lass` (the latter never closes and fails to compile).
-- `` `code` `` for identifiers, file paths, and commands.
-- `-` for unordered lists; `+` for ordered steps; `key-value`/`term` for term lists.
-- Do not manually indent or add blank lines to fake spacing; the `#show` rules
-  and `par` settings handle it.
+- `*bold*` marks a key term on first use, `_italic_` gives emphasis.
+- Typst is not Markdown. There is no `**` or `__`; a doubled star is an empty
+  strong block that only warns. Never write them.
+- Delimiters need a word boundary. To bold letters inside a word use
+  `#strong[C]lass`, not `*C*lass`, which never closes.
+- One backtick pair for identifiers, file paths and commands.
+- `-` for unordered lists, `+` for ordered steps, `key-value` for term lists.
+- Do not indent or add blank lines to fake spacing. The show rules and `par`
+  settings handle it.
 
 ## 9. Language and tone
 
-- Use **New Zealand / British spelling**: `-ise`/`-isation`, `colour`, `centre`,
-  `analyse`, `behaviour`, `licence` (noun).
-- Write concisely; cut filler ("basically", "it is important to note that").
-- Use consistent terminology for a concept throughout, matching the lecturer.
-- Prefer active voice and plain language.
+- Use British spelling: `-ise` and `-isation`, colour, centre, analyse,
+  behaviour, licence as a noun.
+- Write concisely. Cut filler such as "basically" and "it is important to note
+  that".
+- Use one term for a concept throughout, matching the lecturer.
+- Prefer the active voice and plain words.
 
-## 10. Colour, theme, and type
+## 10. Colour and type
 
-- Never hardcode page/font/colour settings. Use `theme`, `text-colour`, `ui-*`,
-  `font-sans`, `font-serif`, and `mmdr-theme`.
-- **Body text is sans-serif** (`font-sans`): paragraphs, lists, tables, callout
-  content, and the footer page number. The global `#set text(font: font-sans)`
-  handles this, so do not set a body font yourself.
-- **Headings and heading-like furniture are serif** (`font-serif`): h1–h5, the
-  lecture title block, and the running header/footer. This is already wired up
-  by the theme's `#show heading` rules and explicit overrides.
-- Math is rendered in `New Computer Modern Math` regardless of the text font, so
-  italic variables and display equations keep their conventional look.
-- Callout accents come from the fixed palette (`#3182ce`, `#38a169`, `#dd6b20`,
-  `#e53e3e`, `#805ad5`, `#718096`); do not invent new ones.
+- Never hardcode page, font or colour settings. Use `theme`, `text-colour`,
+  `ui-*`, `font-sans`, `font-serif`, `font-mono` and `mmdr-theme`.
+- Body text is sans-serif through `font-sans`. Headings, the title block and the
+  running header are serif through `font-serif`. Do not set a font yourself.
+- Math stays in `New Computer Modern Math`, so italic variables keep their
+  conventional look.
+- Accents come from the fixed palette in `SKILL.md`. Do not invent new ones.
 
 ## 11. Prohibited
 
-- Adding third-party packages beyond `cetz`, `zap`, and `mmdr`.
-- Overriding the font (`font-sans`/`font-serif`), page size, margins, or colours
-  set by the theme.
+- Third-party packages beyond `cetz`, `zap` and `mmdr`.
+- Overriding the font, page size, margins or colours set by the theme.
 - Reordering or rewriting the theme or the note header.
-- LaTeX syntax (`\frac`, `\begin{…}`) or Markdown syntax (`###`, `**bold**`,
+- LaTeX syntax (`\frac`, `\begin{...}`) or Markdown syntax (`###`, `**bold**`,
   pipe tables) in `.typ` files.
-- Screenshots where a `cetz` / `mermaid` diagram belongs.
-- Inventing content that was not in the source (see the `lecture-notes` skill).
+- Screenshots where a code-generated diagram belongs.
+- Inventing content that was not in the source.
 
 ## 12. Continuity
 
-- Open each topic by linking it to the previous one ("building on …").
-- Reuse the same notation symbols across documents in a course.
-- End each major section with takeaways and a self-test (per `lecture-notes`).
+- Open each topic by linking it to the previous one.
+- Reuse the same notation across documents in a course.
+- End each major section with takeaways and a self-test.
 
 ## Pre-delivery checklist
 
-- [ ] Theme imported and applied (`#show: theme.with(course: …)`); title via `#note-title`.
-- [ ] One h1 (the title); heading levels not skipped.
-- [ ] Every code block has a language tag (no stray `code-show-rule`/`raw-show-rule` on top of the theme).
-- [ ] Tables are the snippet shape (content-hugging wrapper, `auto` columns) and their header row(s) are wrapped in `table.header(...)`.
-- [ ] Every diagram imported, themed, captioned, and code-generated.
-- [ ] Math uses Typst names; symbols defined.
-- [ ] No hardcoded colours/fonts; no new packages.
-- [ ] NZ/British spelling; consistent terminology.
-- [ ] No LaTeX/Markdown syntax.
-- [ ] Document compiles.
+- [ ] Theme imported and applied; title via `#note-title`.
+- [ ] One level-1 heading, and heading levels not skipped.
+- [ ] Every code block has a language tag, with no stray show rules.
+- [ ] Tables use the snippet shape, `auto` columns, and `table.header(...)`.
+- [ ] Every diagram is imported, themed, captioned and code-generated.
+- [ ] Diagrams have been rendered and looked at.
+- [ ] Math uses Typst names, and symbols are defined.
+- [ ] No hardcoded colours or fonts, and no new packages.
+- [ ] British spelling and consistent terminology.
+- [ ] No LaTeX or Markdown syntax, and no `**`.
+- [ ] The document compiles without warnings.
