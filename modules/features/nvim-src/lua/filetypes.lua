@@ -20,6 +20,7 @@ local panes = {
 	help = { close = true, helper = true, label = "HELP" },
 	jj = { helper = true },
 	man = { close = true, label = "MAN" },
+	["neo-tree"] = { helper = true, label = "NEO-TREE" },
 	notifications = { close = true, label = "NOTIFICATIONS" },
 	oil = { close = true, helper = true, label = "OIL" },
 	qf = { close = true, helper = true, label = "QUICKFIX" },

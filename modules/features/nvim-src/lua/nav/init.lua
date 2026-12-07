@@ -2,4 +2,5 @@
 
 require("nav.picker")
 require("nav.files")
+require("nav.tree")
 require("nav.rename")

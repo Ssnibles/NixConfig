@@ -104,6 +104,7 @@ modules/features/nvim-src/                5881 lines
     │   ├── init.lua                       5
     │   ├── picker.lua                     87   fzf-lua and vim.ui.select
     │   ├── files.lua                      78   oil and image paste
+    │   ├── tree.lua                       40   neo-tree sidebar
     │   └── rename.lua                     70   :SmartRename
     ├── debugger/
     │   ├── init.lua                       12   dap-view
@@ -248,12 +249,33 @@ The `:messages` history is untouched, and core messages use their label
 
 no-neck-pain opens an empty pad on each side of the focused window, so the code
 sits at `width = 100` columns in the middle of the screen. It starts off;
-`<leader>wc` toggles it. It reflows around splits and resizes, and treats aerial,
-oil and dap-view as layout integrations rather than ordinary windows. The pads
-are unlisted `nofile` buffers with no number column, so the buffer picker, the
-terminal toggle and flash ignore them. The plugin's own mappings are off because
-they carry no descriptions; its commands remain (`:NoNeckPain`,
-`:NoNeckPainWidthUp`, `:NoNeckPainWidthDown`).
+`<leader>wc` toggles it. It reflows around splits and resizes, and treats
+neo-tree, aerial, oil and dap-view as layout integrations rather than ordinary
+windows. The pads are unlisted `nofile` buffers with no number column, so the
+buffer picker, the terminal toggle and flash ignore them. The plugin's own
+mappings are off because they carry no descriptions; its commands remain
+(`:NoNeckPain`, `:NoNeckPainWidthUp`, `:NoNeckPainWidthDown`).
+
+## Explorer
+
+Two file views: oil is a buffer of the directory in a float, and neo-tree is the
+project sidebar.
+
+- `<leader>e` opens oil in a float. Editing the buffer edits the filesystem, and
+  `<leader>p` inside it saves a clipboard image.
+- `<leader>E` toggles the neo-tree sidebar, revealing the current file. The tree
+  follows the active buffer, and refreshes on file writes and on external
+  changes.
+- The sidebar is the filesystem source only. Buffer and git status views are
+  not loaded, and the tree carries no git decorations.
+- Dotfiles are shown, gitignored paths stay hidden until `H`.
+- Icons come from mini.icons through the mocked nvim-web-devicons, so the tree
+  and the statusline agree.
+
+The tree's own mappings are buffer-local and stay out of mini.clue. The
+`neo-tree` filetype is in the pane table, so the statusline shows `NEO-TREE`, the
+buffer pickers skip it, and the window is excluded from flash and the terminal
+toggle.
 
 ## Toggles
 
@@ -275,7 +297,8 @@ No `vim.g.disable_*` or `vim.g.*_enabled` flags are read across files.
 ## Commands
 
 `:Mes`, `:LspHealth`, `:GenerateCompileFlags`, `:Format` (`:Format!` saves),
-`:OilPasteImage`, `:Notifications`, `:SmartRename`. `:lsp restart` is built in.
+`:OilPasteImage`, `:Notifications`, `:SmartRename`, `:Neotree`. `:lsp restart` is
+built in.
 
 ## Language support
 

@@ -17,6 +17,7 @@ require("no-neck-pain").setup({
 	integrations = {
 		aerial = { position = "right" },
 		oil = { position = "none" },
+		["neo-tree"] = { position = "left" },
 		["dap-view"] = { position = "right" },
 	},
 })

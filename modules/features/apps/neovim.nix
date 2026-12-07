@@ -161,6 +161,7 @@
 
         fzf-lua
         oil-nvim
+        neo-tree-nvim
         flash-nvim
         smart-splits-nvim
         no-neck-pain-nvim

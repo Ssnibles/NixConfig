@@ -25,6 +25,11 @@ function M.set(c, blend)
 		"TabLineFill",
 		"OilNormal",
 		"OilFile",
+		"NeoTreeNormal",
+		"NeoTreeNormalNC",
+		"NeoTreeSignColumn",
+		"NeoTreeStatusLine",
+		"NeoTreeStatusLineNC",
 	}) do
 		hl(g, { link = "Normal" })
 	end
@@ -39,6 +44,7 @@ function M.set(c, blend)
 		"FzfLuaPromptNormal",
 		"FzfLuaHelpNormal",
 		"MiniClueNormal",
+		"NeoTreeFloatNormal",
 	}) do
 		hl(g, { link = "NormalFloat" })
 	end
@@ -76,6 +82,7 @@ function M.set(c, blend)
 		"BlinkCmpSignatureHelpBorder",
 		"MiniClueBorder",
 		"MiniClueSeparator",
+		"NeoTreeFloatBorder",
 	}) do
 		hl(g, { link = "GlobalBorder" })
 	end
@@ -89,7 +96,7 @@ function M.set(c, blend)
 	hl("NotifyTrace", { fg = c.comment })
 	hl("NotifyOk", { fg = c.green, bold = true })
 	hl("MsgSave", { fg = c.green, bold = true })
-	for _, g in ipairs({ "LspInfoTitle", "FzfLuaTitle", "MiniClueTitle" }) do
+	for _, g in ipairs({ "LspInfoTitle", "FzfLuaTitle", "MiniClueTitle", "NeoTreeFloatTitle", "NeoTreeTitleBar" }) do
 		hl(g, { link = "FloatTitle" })
 	end
 	hl("FloatFooter", { fg = c.comment })
@@ -215,6 +222,29 @@ function M.set(c, blend)
 	hl("MiniCursorwordCurrent", { bg = c.selection })
 	hl("OilDir", { fg = c.blue, bold = true })
 	hl("OilDirIcon", { fg = c.blue })
+	hl("NeoTreeCursorLine", { link = "CursorLine" })
+	hl("NeoTreeEndOfBuffer", { link = "EndOfBuffer" })
+	hl("NeoTreeWinSeparator", { link = "WinSeparator" })
+	hl("NeoTreeRootName", { fg = c.blue, bold = true })
+	hl("NeoTreeDirectoryIcon", { fg = c.blue })
+	hl("NeoTreeDirectoryName", { fg = c.blue })
+	hl("NeoTreeFileName", { fg = c.fg })
+	hl("NeoTreeFileNameOpened", { fg = c.fg, bold = true })
+	hl("NeoTreeSymbolicLinkTarget", { fg = c.cyan })
+	hl("NeoTreeIndentMarker", { fg = indent })
+	hl("NeoTreeExpander", { fg = c.comment })
+	hl("NeoTreeDimText", { fg = c.comment })
+	hl("NeoTreeDotfile", { fg = blend(c.comment, c.bg, 0.7) })
+	hl("NeoTreeHiddenByName", { link = "NeoTreeDotfile" })
+	hl("NeoTreeIgnored", { link = "NeoTreeDotfile" })
+	hl("NeoTreeGitIgnored", { link = "NeoTreeDotfile" })
+	hl("NeoTreeModified", { fg = c.yellow })
+	hl("NeoTreeMessage", { fg = c.comment })
+	hl("NeoTreeBufferNumber", { fg = c.comment })
+	hl("NeoTreeFileStats", { fg = c.comment })
+	hl("NeoTreeFileStatsHeader", { fg = c.comment })
+	hl("NeoTreeFilterTerm", { fg = c.blue, bold = true })
+	hl("NeoTreeSelected", { link = "Visual" })
 	hl("StlModeN", { fg = c.bg, bg = c.blue, bold = true })
 	hl("StlModeI", { fg = c.bg, bg = c.green, bold = true })
 	hl("StlModeV", { fg = c.bg, bg = c.purple, bold = true })

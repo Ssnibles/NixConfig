@@ -57,6 +57,14 @@ _: {
         map ctrl+shift+enter no_op
         map ctrl+shift+t no_op
 
+        # kitty_mod is ctrl+shift, so kitty's own scrollback and layout bindings
+        # otherwise swallow the Neovim split resize keys. A map with no action
+        # unmaps the default and passes the key to the program.
+        map ctrl+shift+h
+        map ctrl+shift+j
+        map ctrl+shift+k
+        map ctrl+shift+l
+
         # Colours.
         background #${bg}
         foreground #${fg}
