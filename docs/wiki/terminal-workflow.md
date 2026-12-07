@@ -156,7 +156,7 @@ The KDL files are templates with `@token@` placeholders, filled in by `zellij/_r
 
 Both plugins now build against `zellij-tile` 0.46 and share `src/lib.rs` for palette parsing, ANSI styling, grapheme-aware fitting and fuzzy matching.
 
-- **`zjbar` (`src/main.rs`)**: single-row status bar showing the leader pill, the session name, the tab list and the focused pane's live working directory on the right. The cwd comes through the plugin API, so it follows pane focus. Each segment carries its own foreground and background, and segments are measured in display columns, not chars, so wide characters no longer shift the right-hand side. Long paths collapse to `~` and keep their tail.
+- **`zjbar` (`src/main.rs`)**: single-row status bar showing the leader pill, the session name, the tab list with each tab's program (`1 · nvim`) and the focused pane's live working directory on the right. The cwd comes through the plugin API, so it follows pane focus. Each segment carries its own foreground and background, and segments are measured in display columns, not chars, so wide characters no longer shift the right-hand side. Long paths collapse to `~` and keep their tail.
 - **`zjcmd` (`src/bin/zjcmd.rs`)**: floating command palette for `leader :`, with a fuzzy filter and argument prompts, plus a session picker for `leader S` that lists live and resurrectable sessions.
 
 ### Plugin permissions
@@ -240,14 +240,16 @@ tags below the list, and matches the query against all three fields.
 pastes the chosen command, unexecuted, into the pane that opened the popup. It
 works from any pane, including remote SSH sessions and editors.
 
-### Declarative Snippet Library
+### Snippet Library
 
-The library is declared in Nix. `modules/features/shell/pet/_snippets.nix`
-defines every snippet as typed Nix data and renders it to
-`~/.config/pet/snippets.d/declarative.toml`, a read-only store symlink. Add or
-change snippets there and rebuild. `pet new` writes to the writable
-`~/.config/pet/snippet.toml`, so ad-hoc snippets do not need a rebuild. The
-generated config is also read-only; change settings in the module.
+The library lives in `modules/features/shell/pet/snippet.toml`, and the pet
+config points `SnippetFile` at that path in the checkout. Hand edits and
+`pet new` both write there and apply on the next run, with no rebuild. The
+config itself is generated; change settings in the module.
+
+pet saves snippets by writing a temp file and renaming it over the target, so a
+symlink at `~/.config/pet/snippet.toml` would be replaced on the first save.
+That is why the config names the checkout file directly.
 
 Placeholders use pet's `<name>` and `<name=default>` syntax. A repeated
 placeholder reuses the same value.
@@ -298,7 +300,7 @@ Representative snippets by tag:
 - **Backups (restic)**:
   - `nix shell nixpkgs#restic -c restic -r <repo=...> --password-file $HOME/.config/restic/password backup <path=$HOME/Documents> --exclude-caches --tag <tag=daily>` - Snapshot a directory
   - `restic snapshots --compact`, `restic restore latest --target <target=/tmp/restore>` and `restic forget --keep-daily <daily=7> --prune` - List, restore and prune
-  - The repo defaults (`resticRepo`, `bucketRepo`) live in the pet module, so the bucket is a one line change
+  - The repository defaults live in `snippet.toml`, so the bucket is a one line change
 
 ---
 

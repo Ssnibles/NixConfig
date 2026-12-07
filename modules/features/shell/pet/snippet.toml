@@ -1,0 +1,1396 @@
+# Pet snippet library. Hand edits apply on the next pet run.
+[[Snippets]]
+Description = 'NixOS rebuild current host'
+command = 'nh os switch'
+Tag = ['nix', 'system', 'rebuild']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix flake update all inputs'
+command = 'cd ~/NixConfig && nix flake update'
+Tag = ['nix', 'flake', 'update']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix clean old generations'
+command = 'nh clean all --keep <n=10>'
+Tag = ['nix', 'cleanup', 'gc']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix update and rebuild (jj fetch + nh switch)'
+command = 'cd ~/NixConfig && jj git fetch && nh os switch'
+Tag = ['nix', 'jj', 'rebuild']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: create the password file'
+command = 'mkdir -p ~/.config/restic && head -c 32 /dev/urandom | base64 > ~/.config/restic/password && chmod 600 ~/.config/restic/password'
+Tag = ['backup', 'restic', 'setup']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: init a repository over SFTP'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password init'
+Tag = ['backup', 'restic', 'setup']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: init a bucket on S3-compatible storage'
+command = "AWS_ACCESS_KEY_ID='<key=ACCESS_KEY>' AWS_SECRET_ACCESS_KEY='<secret=SECRET_KEY>' nix shell nixpkgs#restic -c restic -r <repo=s3:https://s3.eu-central-003.backblazeb2.com/my-backups> --password-file $HOME/.config/restic/password init"
+Tag = ['backup', 'restic', 'setup', 's3']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: init a repository through rclone'
+command = 'nix shell nixpkgs#{restic,rclone} -c restic -r <repo=rclone:backup:restic/desktop> --password-file $HOME/.config/restic/password init'
+Tag = ['backup', 'restic', 'setup', 'rclone']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: back up a directory'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password backup <path=$HOME/Documents> --exclude-caches --tag <tag=daily>'
+Tag = ['backup', 'restic', 'snapshot']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: back up the paths in a list file'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password backup --files-from <file=$HOME/.config/restic/include.txt> --exclude-file <excludes=$HOME/.config/restic/exclude.txt> --exclude-caches --tag <tag=daily>'
+Tag = ['backup', 'restic', 'snapshot']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: test a backup without writing it'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password backup <path=$HOME> --dry-run -v'
+Tag = ['backup', 'restic', 'dry-run']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: list snapshots'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password snapshots --compact'
+Tag = ['backup', 'restic', 'history']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: show repository statistics'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password stats'
+Tag = ['backup', 'restic', 'stats']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: browse the latest snapshot'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password ls latest | fzf'
+Tag = ['backup', 'restic', 'browse']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: find a file across snapshots'
+command = "nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password find '<pattern=*.pdf>'"
+Tag = ['backup', 'restic', 'search']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: print a file from a snapshot'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password dump latest <path=/home/josh/Documents/notes.md> > <output=recovered.md>'
+Tag = ['backup', 'restic', 'restore']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: restore the latest snapshot'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password restore latest --target <target=/tmp/restore>'
+Tag = ['backup', 'restic', 'restore']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: restore one folder only'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password restore latest --target <target=/tmp/restore> --include <path=/Documents>'
+Tag = ['backup', 'restic', 'restore']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: compare an older snapshot with the latest'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password diff <older=abcd1234> <newer=latest>'
+Tag = ['backup', 'restic', 'diff']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: keep a retention policy and prune'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password forget --keep-daily <daily=7> --keep-weekly <weekly=4> --keep-monthly <monthly=12> --prune'
+Tag = ['backup', 'restic', 'cleanup']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: check repository integrity'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password check --read-data-subset=<subset=5%>'
+Tag = ['backup', 'restic', 'verify']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: remove stale locks'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password unlock'
+Tag = ['backup', 'restic', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: list the repository keys'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password key list'
+Tag = ['backup', 'restic', 'keys']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: copy snapshots to another repository'
+command = 'nix shell nixpkgs#restic -c restic -r <repo=s3:https://s3.eu-central-003.backblazeb2.com/my-backups> --password-file $HOME/.config/restic/password copy --from-repo <source=sftp:admin@192.168.0.223:/srv/restic/desktop> --from-password-file $HOME/.config/restic/password'
+Tag = ['backup', 'restic', 'copy']
+Output = ''
+
+[[Snippets]]
+Description = 'Restic: mount a repository read-only'
+command = 'nix shell nixpkgs#{restic,fuse} -c restic -r <repo=sftp:admin@192.168.0.223:/srv/restic/desktop> --password-file $HOME/.config/restic/password mount <mountpoint=/tmp/restic>'
+Tag = ['backup', 'restic', 'mount']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert an image to another format'
+command = 'nix shell nixpkgs#imagemagick -c magick <input=image.png> <output=image.jpg>'
+Tag = ['convert', 'image', 'imagemagick']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert every image in a folder'
+command = 'nix shell nixpkgs#imagemagick -c mogrify -format <format=jpg> <glob=*.png>'
+Tag = ['convert', 'image', 'imagemagick', 'batch']
+Output = ''
+
+[[Snippets]]
+Description = 'Resize every image in place'
+command = 'nix shell nixpkgs#imagemagick -c mogrify -resize <size=1920x1080> <glob=*.png>'
+Tag = ['convert', 'image', 'resize']
+Output = ''
+
+[[Snippets]]
+Description = 'Shrink PNGs losslessly'
+command = 'nix shell nixpkgs#oxipng -c oxipng -o max --strip safe <glob=*.png>'
+Tag = ['convert', 'image', 'compress']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert images to WebP'
+command = 'nix shell nixpkgs#libwebp -c cwebp -q <quality=85> <input=image.png> -o <output=image.webp>'
+Tag = ['convert', 'image', 'webp']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert images to AVIF'
+command = 'nix shell nixpkgs#libavif -c avifenc -q <quality=60> <input=image.png> <output=image.avif>'
+Tag = ['convert', 'image', 'avif']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert images to JPEG XL'
+command = 'nix shell nixpkgs#libjxl -c cjxl <input=image.png> <output=image.jxl> -q <quality=90>'
+Tag = ['convert', 'image', 'jpegxl']
+Output = ''
+
+[[Snippets]]
+Description = 'Rasterise an SVG'
+command = 'nix shell nixpkgs#librsvg -c rsvg-convert -w <width=1920> <input=image.svg> -o <output=image.png>'
+Tag = ['convert', 'image', 'svg']
+Output = ''
+
+[[Snippets]]
+Description = 'Resize one image with vips'
+command = 'nix shell nixpkgs#vips -c vips thumbnail <input=image.jpg> <output=small.jpg> <size=800>'
+Tag = ['convert', 'image', 'resize', 'vips']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert a PDF page to SVG'
+command = 'nix shell nixpkgs#poppler-utils -c pdftocairo -svg <input=document.pdf> <output=page.svg>'
+Tag = ['convert', 'pdf', 'svg']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert audio to Opus'
+command = 'ffmpeg -i <input=song.flac> -c:a libopus -b:a <bitrate=160k> <output=song.opus>'
+Tag = ['convert', 'audio', 'opus']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert audio to MP3'
+command = 'ffmpeg -i <input=song.flac> -c:a libmp3lame -q:a <quality=2> <output=song.mp3>'
+Tag = ['convert', 'audio', 'mp3']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert a folder of audio to Opus'
+command = """
+for f in <dir=.>/*.flac; do ffmpeg -i "$f" -c:a libopus -b:a <bitrate=160k> "${f%.flac}.opus"; done
+"""
+Tag = ['convert', 'audio', 'opus', 'batch']
+Output = ''
+
+[[Snippets]]
+Description = 'Normalise audio loudness'
+command = 'ffmpeg -i <input=song.m4a> -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac <output=song-normalised.m4a>'
+Tag = ['convert', 'audio', 'loudness']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert a video with a HandBrake preset'
+command = "nix shell nixpkgs#handbrake -c HandBrakeCLI -i <input=clip.mkv> -o <output=clip.mp4> --preset '<preset=Fast 1080p30>'"
+Tag = ['convert', 'video', 'handbrake']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert a video to H.264 MP4'
+command = 'ffmpeg -i <input=clip.mkv> -c:v libx264 -crf <crf=23> -c:a aac <output=clip.mp4>'
+Tag = ['convert', 'video', 'h264']
+Output = ''
+
+[[Snippets]]
+Description = 'Trim a video without re-encoding'
+command = 'ffmpeg -ss <start=00:00:10> -to <end=00:01:00> -i <input=clip.mkv> -c copy <output=cut.mkv>'
+Tag = ['convert', 'video', 'trim']
+Output = ''
+
+[[Snippets]]
+Description = "Extract a video's audio track"
+command = 'ffmpeg -i <input=clip.mp4> -vn -c:a copy <output=audio.m4a>'
+Tag = ['convert', 'video', 'audio']
+Output = ''
+
+[[Snippets]]
+Description = 'Make a GIF from a video'
+command = 'ffmpeg -i <input=clip.mkv> -vf "fps=<fps=15>,scale=<width=640>:-1:flags=lanczos" -loop 0 <output=clip.gif>'
+Tag = ['convert', 'video', 'gif']
+Output = ''
+
+[[Snippets]]
+Description = 'Burn subtitles into a video'
+command = 'ffmpeg -i <input=clip.mkv> -vf "subtitles=<subs=clip.srt>" -c:a copy <output=clip-subbed.mp4>'
+Tag = ['convert', 'video', 'subtitles']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert subtitles to WebVTT'
+command = 'ffmpeg -i <input=subs.srt> <output=subs.vtt>'
+Tag = ['convert', 'subtitles', 'webvtt']
+Output = ''
+
+[[Snippets]]
+Description = 'Strip metadata from a media file'
+command = 'ffmpeg -i <input=clip.mp4> -map_metadata -1 -c copy <output=clean.mp4>'
+Tag = ['convert', 'video', 'metadata']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert an office file with LibreOffice'
+command = 'nix shell nixpkgs#libreoffice-fresh -c soffice --headless --convert-to <format=pdf> <input=document.docx> --outdir <dir=.>'
+Tag = ['convert', 'office', 'libreoffice']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert a folder of office files to PDF'
+command = 'nix shell nixpkgs#libreoffice-fresh -c soffice --headless --convert-to pdf <glob=*.docx> --outdir <dir=.>'
+Tag = ['convert', 'office', 'libreoffice', 'batch']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert an ebook with Calibre'
+command = 'nix shell nixpkgs#calibre -c ebook-convert <input=book.epub> <output=book.azw3>'
+Tag = ['convert', 'ebook', 'calibre']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert an EPUB to Kobo kepub'
+command = 'nix shell nixpkgs#kepubify -c kepubify -o <dir=.> <input=book.epub>'
+Tag = ['convert', 'ebook', 'kobo']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert a spreadsheet to CSV, every sheet'
+command = 'nix shell nixpkgs#xlsx2csv -c xlsx2csv -a <input=sheet.xlsx> <dir=./csv>'
+Tag = ['convert', 'spreadsheet', 'csv']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert CSV to JSON'
+command = 'nix shell nixpkgs#miller -c mlr --icsv --ojson cat <input=table.csv> > <output=table.json>'
+Tag = ['convert', 'csv', 'json', 'miller']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert an old Word .doc to text'
+command = 'nix shell nixpkgs#antiword -c antiword <input=old.doc>'
+Tag = ['convert', 'docx', 'text']
+Output = ''
+
+[[Snippets]]
+Description = 'Extract any archive with 7z'
+command = 'nix shell nixpkgs#p7zip -c 7z x <archive=archive.rar> -o<dir=./out>'
+Tag = ['convert', 'archive', '7z']
+Output = ''
+
+[[Snippets]]
+Description = 'Download a video with yt-dlp'
+command = "nix shell nixpkgs#yt-dlp -c yt-dlp -f 'bv*+ba/b' -o '<template=%(title)s.%(ext)s>' <url=https://example.com/video>"
+Tag = ['downloads', 'video', 'yt-dlp']
+Output = ''
+
+[[Snippets]]
+Description = 'Download audio only with yt-dlp'
+command = 'nix shell nixpkgs#yt-dlp -c yt-dlp -x --audio-format <format=opus> --audio-quality 0 <url=https://example.com/video>'
+Tag = ['downloads', 'audio', 'yt-dlp']
+Output = ''
+
+[[Snippets]]
+Description = 'List the formats a video offers'
+command = 'nix shell nixpkgs#yt-dlp -c yt-dlp -F <url=https://example.com/video>'
+Tag = ['downloads', 'yt-dlp', 'reference']
+Output = ''
+
+[[Snippets]]
+Description = 'Download a gallery with gallery-dl'
+command = 'nix shell nixpkgs#gallery-dl -c gallery-dl -d <dir=./downloads> <url=https://example.com/gallery>'
+Tag = ['downloads', 'images', 'gallery-dl']
+Output = ''
+
+[[Snippets]]
+Description = 'Search TODO/FIXME excluding .git'
+command = "rg -n --hidden --glob '!.git' '<query=TODO|FIXME|HACK>' <path=.>"
+Tag = ['files', 'search', 'ripgrep']
+Output = ''
+
+[[Snippets]]
+Description = 'Find file then preview with bat'
+command = 'fd <name=default.nix> <path=.> | fzf | xargs -r bat --style=plain --paging=never'
+Tag = ['files', 'fd', 'fzf']
+Output = ''
+
+[[Snippets]]
+Description = 'Open file in nvim (fuzzy select)'
+command = 'rg --files | fzf | xargs -r nvim'
+Tag = ['files', 'fzf', 'nvim']
+Output = ''
+
+[[Snippets]]
+Description = 'List top 20 largest files'
+command = 'du -ah <path=.> | sort -hr | head -n <n=20>'
+Tag = ['files', 'disk', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Extract archive (auto-detect format)'
+command = 'tar -xf <archive=archive.tar.gz>'
+Tag = ['files', 'archive']
+Output = ''
+
+[[Snippets]]
+Description = 'Compress directory to tar.gz'
+command = 'tar -czf <output=archive.tar.gz> -C <dir=.> .'
+Tag = ['files', 'archive', 'compress']
+Output = ''
+
+[[Snippets]]
+Description = 'Zip a directory (recursive)'
+command = 'zip -r <output=archive.zip> <target=.>'
+Tag = ['files', 'archive', 'zip']
+Output = ''
+
+[[Snippets]]
+Description = 'Unzip an archive'
+command = 'unzip <archive=archive.zip> -d <dest=.>'
+Tag = ['files', 'archive', 'unzip']
+Output = ''
+
+[[Snippets]]
+Description = 'List zip contents'
+command = 'unzip -l <archive=archive.zip>'
+Tag = ['files', 'archive', 'unzip']
+Output = ''
+
+[[Snippets]]
+Description = 'Extract a single file from a zip'
+command = 'unzip <archive=archive.zip> <member=path/in/zip> -d <dest=.>'
+Tag = ['files', 'archive', 'unzip']
+Output = ''
+
+[[Snippets]]
+Description = 'Find and replace in files'
+command = "rg -l '<search=old_text>' <path=.> | xargs sed -i 's/<search=old_text>/<replace=new_text>/g'"
+Tag = ['files', 'search', 'replace']
+Output = ''
+
+[[Snippets]]
+Description = 'Copy files modified today'
+command = 'fd -e <ext=jpg> --changed-after "$(date +%F)" <dir=.> -x cp -t <dest=~/Pictures/Car\ Show>'
+Tag = ['files', 'fd', 'copy']
+Output = ''
+
+[[Snippets]]
+Description = 'Copy files modified within date range'
+command = "fd -e <ext=jpg> --changed-after '<after=2026-09-01>' --changed-before '<before=2026-09-20>' <dir=.> -x cp -t <dest=~/Pictures/Car\\ Show>"
+Tag = ['files', 'fd', 'copy']
+Output = ''
+
+[[Snippets]]
+Description = 'Copy files modified on a custom day'
+command = "next=$(date -I -d '<date=2026-09-15> + 1 day'); fd -e <ext=jpg> --changed-after '<date=2026-09-15>' --changed-before $next <dir=.> -x cp -t <dest=~/Pictures/Car\\ Show>"
+Tag = ['files', 'fd', 'copy']
+Output = ''
+
+[[Snippets]]
+Description = 'Curl JSON API with jq pretty print'
+command = 'curl -sS <url=https://api.github.com/repos/NixOS/nixpkgs> | jq .'
+Tag = ['files', 'http', 'json']
+Output = ''
+
+[[Snippets]]
+Description = 'Quick HTTP file server (localhost)'
+command = 'python3 -m http.server <port=8080> --bind 127.0.0.1 -d <dir=.>'
+Tag = ['files', 'http', 'server']
+Output = ''
+
+[[Snippets]]
+Description = 'Count lines of code (tokei)'
+command = 'nix shell nixpkgs#tokei -c tokei <path=.>'
+Tag = ['files', 'code', 'stats']
+Output = ''
+
+[[Snippets]]
+Description = 'Yazi in directory'
+command = 'yazi <dir=.>'
+Tag = ['files', 'yazi']
+Output = ''
+
+[[Snippets]]
+Description = 'Copy music to exFAT drive (rsync, merge)'
+command = 'rsync -av --no-perms --no-owner --no-group --modify-window=2 --info=progress2 <source=/data/Media/Music-converted/> <destination=/run/media/josh/Music/>'
+Tag = ['music', 'copy', 'rsync']
+Output = ''
+
+[[Snippets]]
+Description = 'Copy music to exFAT drive (rclone, no overwrite)'
+command = 'rclone --config ~/.config/rclone/exfat.conf copy --ignore-existing --modify-window=2s -P <source=/data/Media/Music-converted> exfat:<destination=/run/media/josh/Music>'
+Tag = ['music', 'copy', 'rclone']
+Output = ''
+
+[[Snippets]]
+Description = 'Music: mount card on server (read-only)'
+command = "ssh <host=192.168.0.223> 'sudo mkdir -p /mnt/usb && sudo mount -o ro <device=/dev/sdb1> /mnt/usb && findmnt /mnt/usb'"
+Tag = ['music', 'server', 'mount']
+Output = ''
+
+[[Snippets]]
+Description = 'Music: copy mounted card into server library'
+command = "ssh <host=192.168.0.223> 'sudo rsync -av --chown=<owner=admin:users> --chmod=D755,F644 --info=progress2 /mnt/usb/ /var/lib/music/'"
+Tag = ['music', 'server', 'copy']
+Output = ''
+
+[[Snippets]]
+Description = 'Music: unmount card on server'
+command = "ssh <host=192.168.0.223> 'sync && sudo umount /mnt/usb'"
+Tag = ['music', 'server', 'mount']
+Output = ''
+
+[[Snippets]]
+Description = 'Replace text in place with sd'
+command = "sd '<search=old_text>' '<replace=new_text>' <path=.>"
+Tag = ['files', 'replace', 'sd']
+Output = ''
+
+[[Snippets]]
+Description = 'Decompress any archive with ouch'
+command = 'ouch decompress <archive=archive.tar.zst> -d <dest=.>'
+Tag = ['files', 'archive', 'ouch']
+Output = ''
+
+[[Snippets]]
+Description = 'Compress with ouch'
+command = 'ouch compress <path=.> <output=archive.tar.gz>'
+Tag = ['files', 'archive', 'ouch']
+Output = ''
+
+[[Snippets]]
+Description = 'Disk usage by directory depth (dust)'
+command = 'dust -d <depth=2> <path=.>'
+Tag = ['files', 'disk', 'dust']
+Output = ''
+
+[[Snippets]]
+Description = 'Free space per mount (duf)'
+command = 'duf'
+Tag = ['files', 'disk', 'duf']
+Output = ''
+
+[[Snippets]]
+Description = 'Watch a command with history (viddy)'
+command = 'viddy -n <interval=2> free -h'
+Tag = ['files', 'watch', 'viddy']
+Output = ''
+
+[[Snippets]]
+Description = 'Find duplicate files (czkawka)'
+command = 'nix shell nixpkgs#czkawka -c czkawka_cli dup -d "$(realpath <dir=.>)"'
+Tag = ['files', 'duplicates', 'czkawka']
+Output = ''
+
+[[Snippets]]
+Description = 'Git clean branch from latest main'
+command = 'git fetch origin && git switch main && git pull --ff-only && git switch -c <branch=feat/my-change>'
+Tag = ['git', 'workflow']
+Output = ''
+
+[[Snippets]]
+Description = 'Git open pull request with body'
+command = 'gh pr create --fill --base <base=main>'
+Tag = ['git', 'github', 'pr']
+Output = ''
+
+[[Snippets]]
+Description = 'Git find commit introducing line'
+command = 'git blame -L <start=1>,<end=1> <file=path/to/file>'
+Tag = ['git', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Git clone via SSH'
+command = 'git clone git@github.com:<username>/<repo>.git'
+Tag = ['git', 'ssh', 'clone']
+Output = ''
+
+[[Snippets]]
+Description = 'Set remote origin to SSH'
+command = 'git remote set-url origin "git@github.com:<username>/<repo>.git"'
+Tag = ['git', 'ssh']
+Output = ''
+
+[[Snippets]]
+Description = 'Git interactive rebase last N commits'
+command = 'git rebase -i HEAD~<n=5>'
+Tag = ['git', 'rebase']
+Output = ''
+
+[[Snippets]]
+Description = 'Git log graph all branches'
+command = 'git log --all --oneline --graph --decorate -n <n=30>'
+Tag = ['git', 'log']
+Output = ''
+
+[[Snippets]]
+Description = 'Git diff between branches'
+command = 'git diff <base=main>..<head=HEAD> --stat'
+Tag = ['git', 'diff']
+Output = ''
+
+[[Snippets]]
+Description = 'Git stash with message'
+command = "git stash push -m '<message=WIP>'"
+Tag = ['git', 'stash']
+Output = ''
+
+[[Snippets]]
+Description = 'Git switch to previous branch'
+command = 'git switch -'
+Tag = ['git', 'workflow']
+Output = ''
+
+[[Snippets]]
+Description = 'Git fixup then autosquash'
+command = 'git commit --fixup=<target=HEAD~1> && git rebase -i --autosquash <base=main>'
+Tag = ['git', 'rebase', 'workflow']
+Output = ''
+
+[[Snippets]]
+Description = 'Git add worktree'
+command = 'git worktree add <path=../worktree> -b <branch=feat/wt>'
+Tag = ['git', 'worktree']
+Output = ''
+
+[[Snippets]]
+Description = 'GitHub checkout pull request'
+command = 'gh pr checkout <number=1>'
+Tag = ['git', 'github', 'pr']
+Output = ''
+
+[[Snippets]]
+Description = 'GitHub watch latest workflow run'
+command = 'gh run watch'
+Tag = ['git', 'github', 'ci']
+Output = ''
+
+[[Snippets]]
+Description = 'Git search history for a string'
+command = "git log -S'<string=old_text>' --oneline -- <path=.>"
+Tag = ['git', 'search', 'history']
+Output = ''
+
+[[Snippets]]
+Description = 'Git start a bisect'
+command = 'git bisect start <bad=HEAD> <good=v1.0.0>'
+Tag = ['git', 'bisect', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Git list untracked files (dry run)'
+command = 'git clean -nd'
+Tag = ['git', 'cleanup']
+Output = ''
+
+[[Snippets]]
+Description = 'Git restore a file from HEAD'
+command = 'git restore <file=path/to/file>'
+Tag = ['git', 'restore']
+Output = ''
+
+[[Snippets]]
+Description = 'Git revert a commit'
+command = 'git revert <commit=HEAD>'
+Tag = ['git', 'revert']
+Output = ''
+
+[[Snippets]]
+Description = 'Git cherry-pick a commit'
+command = 'git cherry-pick <commit=abc123>'
+Tag = ['git', 'cherry-pick']
+Output = ''
+
+[[Snippets]]
+Description = 'Git tag and push a release'
+command = "git tag -a <tag=v1.0.0> -m '<message=Release>' && git push origin <tag=v1.0.0>"
+Tag = ['git', 'tag', 'release']
+Output = ''
+
+[[Snippets]]
+Description = 'Git list branches by recency'
+command = 'git branch --sort=-committerdate | head -n <n=10>'
+Tag = ['git', 'branch']
+Output = ''
+
+[[Snippets]]
+Description = 'Git structural diff of two files'
+command = 'difft <old=old.py> <new=new.py>'
+Tag = ['git', 'diff', 'difft']
+Output = ''
+
+[[Snippets]]
+Description = 'jj commit with current date'
+command = 'jj commit -m "$(date)"'
+Tag = ['jj', 'commit']
+Output = ''
+
+[[Snippets]]
+Description = 'jj new on trunk'
+command = "jj new 'trunk()'"
+Tag = ['jj', 'workflow']
+Output = ''
+
+[[Snippets]]
+Description = 'jj log recent changes'
+command = 'jj log -n <n=20>'
+Tag = ['jj', 'log']
+Output = ''
+
+[[Snippets]]
+Description = 'jj describe current change'
+command = "jj describe -m '<message=WIP>'"
+Tag = ['jj', 'describe']
+Output = ''
+
+[[Snippets]]
+Description = 'jj rebase onto destination'
+command = 'jj rebase -d <destination=main>'
+Tag = ['jj', 'rebase']
+Output = ''
+
+[[Snippets]]
+Description = 'jj undo last operation'
+command = 'jj undo'
+Tag = ['jj', 'undo']
+Output = ''
+
+[[Snippets]]
+Description = 'jj git push'
+command = 'jj git push'
+Tag = ['jj', 'git', 'push']
+Output = ''
+
+[[Snippets]]
+Description = 'jj abandon current change'
+command = 'jj abandon'
+Tag = ['jj', 'cleanup']
+Output = ''
+
+[[Snippets]]
+Description = 'jj squash into the parent change'
+command = 'jj squash'
+Tag = ['jj', 'squash']
+Output = ''
+
+[[Snippets]]
+Description = 'jj squash selected hunks'
+command = 'jj squash -i'
+Tag = ['jj', 'squash', 'interactive']
+Output = ''
+
+[[Snippets]]
+Description = 'jj split a change by file'
+command = 'jj split <path=path/to/file>'
+Tag = ['jj', 'split']
+Output = ''
+
+[[Snippets]]
+Description = 'jj new with a description'
+command = "jj new -m '<message=WIP>'"
+Tag = ['jj', 'new']
+Output = ''
+
+[[Snippets]]
+Description = 'jj create a bookmark on the current change'
+command = 'jj bookmark create <name=feat/x>'
+Tag = ['jj', 'bookmark']
+Output = ''
+
+[[Snippets]]
+Description = 'jj move a bookmark'
+command = 'jj bookmark move <name=main> --to <rev=@->'
+Tag = ['jj', 'bookmark']
+Output = ''
+
+[[Snippets]]
+Description = 'jj push a new remote bookmark'
+command = 'jj git push --bookmark <name=feat/x> --allow-new'
+Tag = ['jj', 'git', 'push']
+Output = ''
+
+[[Snippets]]
+Description = 'jj fetch and rebase onto trunk'
+command = "jj git fetch && jj rebase -d 'trunk()'"
+Tag = ['jj', 'rebase', 'workflow']
+Output = ''
+
+[[Snippets]]
+Description = 'jj show the operation log'
+command = 'jj op log -n <n=10>'
+Tag = ['jj', 'undo', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'jj diff summary'
+command = 'jj diff --stat'
+Tag = ['jj', 'diff']
+Output = ''
+
+[[Snippets]]
+Description = 'Mango get all clients'
+command = 'mmsg get all-clients | nix shell nixpkgs#jq -c jq'
+Tag = ['mango', 'api', 'clients']
+Output = ''
+
+[[Snippets]]
+Description = 'Mango get all layers'
+command = 'mmsg get all-layers | nix shell nixpkgs#jq -c jq'
+Tag = ['mango', 'api', 'layers']
+Output = ''
+
+[[Snippets]]
+Description = 'Show media stream details'
+command = 'nix shell nixpkgs#mediainfo -c mediainfo <input=clip.mkv>'
+Tag = ['media', 'inspect']
+Output = ''
+
+[[Snippets]]
+Description = "Read a file's EXIF metadata"
+command = 'nix shell nixpkgs#exiftool -c exiftool <glob=*.jpg>'
+Tag = ['media', 'metadata', 'exif']
+Output = ''
+
+[[Snippets]]
+Description = 'Strip metadata from photos'
+command = 'nix shell nixpkgs#exiftool -c exiftool -all= -overwrite_original <glob=*.jpg>'
+Tag = ['media', 'metadata', 'exif']
+Output = ''
+
+[[Snippets]]
+Description = 'OCR an image to text'
+command = 'nix shell nixpkgs#tesseract -c tesseract <input=scan.png> stdout -l <lang=eng>'
+Tag = ['media', 'ocr', 'text']
+Output = ''
+
+[[Snippets]]
+Description = 'Read a QR code or barcode'
+command = 'nix shell nixpkgs#zbar -c zbarimg <image=qr.png>'
+Tag = ['media', 'qr', 'scan']
+Output = ''
+
+[[Snippets]]
+Description = 'Generate a QR code'
+command = "nix shell nixpkgs#qrencode -c qrencode -o <output=qr.png> '<text=https://example.com>'"
+Tag = ['media', 'qr', 'generate']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix flake update single input'
+command = 'cd ~/NixConfig && nix flake update <input=nixpkgs-unstable>'
+Tag = ['nix', 'flake', 'update']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix flake check'
+command = 'cd ~/NixConfig && nix flake check'
+Tag = ['nix', 'flake', 'check']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix eval host system toplevel'
+command = 'cd ~/NixConfig && nix eval .#nixosConfigurations.<host=desktop>.config.system.build.toplevel'
+Tag = ['nix', 'debug', 'eval']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix why-depends check'
+command = "cd ~/NixConfig && nix why-depends .#nixosConfigurations.$(hostname).config.system.build.toplevel 'nixpkgs#<package=neovim>'"
+Tag = ['nix', 'debug', 'dependency']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix compare two generations'
+command = 'nvd diff <old=/nix/var/nix/profiles/system-1-link> <new=/run/current-system>'
+Tag = ['nix', 'generation', 'diff']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix browse the current closure'
+command = 'nix-tree /run/current-system'
+Tag = ['nix', 'store', 'closure']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix show store usage for the system'
+command = 'nix-du -r /run/current-system/sw -s <size=500MB> | dot -Tsvg > /tmp/nix-store.svg'
+Tag = ['nix', 'store', 'usage']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix build package without installing'
+command = 'nix build nixpkgs#<package=neovim> --no-link --print-out-paths'
+Tag = ['nix', 'build', 'package']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix search package by name'
+command = 'nix search nixpkgs <query=neovim>'
+Tag = ['nix', 'search', 'package']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix locate binary in nixpkgs (nix-index)'
+command = 'nix-locate --whole-name bin/<name=neovim>'
+Tag = ['nix', 'search', 'nix-index']
+Output = ''
+
+[[Snippets]]
+Description = 'Enter dev shell for a flake'
+command = 'nix develop <path=.>'
+Tag = ['nix', 'dev', 'shell']
+Output = ''
+
+[[Snippets]]
+Description = 'Run a package without installing'
+command = 'nix run nixpkgs#<package=cowsay>'
+Tag = ['nix', 'run', 'on-demand']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix format the config repo'
+command = 'cd ~/NixConfig && nix fmt'
+Tag = ['nix', 'format']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix show the flake inputs'
+command = 'cd ~/NixConfig && nix flake metadata'
+Tag = ['nix', 'flake', 'inputs']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix build the system without switching'
+command = 'cd ~/NixConfig && nh os build'
+Tag = ['nix', 'build', 'system']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix open a repl with nixpkgs'
+command = 'nix repl nixpkgs'
+Tag = ['nix', 'repl', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix hash a file as SRI'
+command = 'nix hash file --sri --type sha256 <file=path/to/file>'
+Tag = ['nix', 'hash']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix fetch a URL into the store'
+command = 'nix store prefetch-file <url=https://example.com/file.tar.gz>'
+Tag = ['nix', 'fetch', 'store']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix list the biggest paths in the closure'
+command = 'nix path-info -rSh /run/current-system | sort -k2 -h | tail -n <n=20>'
+Tag = ['nix', 'store', 'size']
+Output = ''
+
+[[Snippets]]
+Description = 'Nix list system generations'
+command = 'sudo nix-env -p /nix/var/nix/profiles/system --list-generations'
+Tag = ['nix', 'generation', 'history']
+Output = ''
+
+[[Snippets]]
+Description = 'Fortune from Darth Vader, in colour'
+command = 'nix shell nixpkgs#{fortune,cowsay,lolcat} -c bash -c "fortune | cowsay -f vader | lolcat"'
+Tag = ['on-demand', 'nix', 'fun', 'fortune']
+Output = ''
+
+[[Snippets]]
+Description = 'Flash a USB/ISO image (on-demand)'
+command = 'nix shell nixpkgs#caligula -c caligula'
+Tag = ['on-demand', 'nix', 'usb', 'flash']
+Output = ''
+
+[[Snippets]]
+Description = 'Send files between machines (croc)'
+command = 'nix shell nixpkgs#croc -c croc'
+Tag = ['on-demand', 'nix', 'file', 'transfer']
+Output = ''
+
+[[Snippets]]
+Description = 'Render mermaid diagrams (mmdc)'
+command = 'nix shell nixpkgs#mermaid-cli -c mmdc'
+Tag = ['on-demand', 'nix', 'diagram', 'mermaid']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert wallpaper image format (gowall)'
+command = 'nix shell nixpkgs#gowall -c gowall'
+Tag = ['on-demand', 'nix', 'wallpaper', 'image']
+Output = ''
+
+[[Snippets]]
+Description = 'Update/install Proton-GE for Steam (protonup)'
+command = 'nix shell nixpkgs#protonup-ng -c protonup'
+Tag = ['on-demand', 'nix', 'gaming', 'steam', 'proton']
+Output = ''
+
+[[Snippets]]
+Description = 'Flash/query USB DFU device firmware (dfu-util)'
+command = 'nix shell nixpkgs#dfu-util -c dfu-util <args=-l>'
+Tag = ['on-demand', 'nix', 'firmware', 'usb', 'flash']
+Output = ''
+
+[[Snippets]]
+Description = 'Run a package on-demand with args (nix shell)'
+command = 'nix shell nixpkgs#<package=dust> -c <command> <args=./>'
+Tag = ['on-demand', 'nix', 'run']
+Output = ''
+
+[[Snippets]]
+Description = "Run a package's default command (nix run)"
+command = 'nix run nixpkgs#<package=dust> -- <args=./>'
+Tag = ['on-demand', 'nix', 'run']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to docx'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=notes.md> -o <output=notes.docx> --toc --number-sections'
+Tag = ['pandoc', 'docx', 'convert']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to PDF with Typst'
+command = 'nix shell nixpkgs#{pandoc,typst} -c pandoc <input=notes.md> -o <output=notes.pdf> --pdf-engine=typst --toc --number-sections'
+Tag = ['pandoc', 'pdf', 'typst']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to PDF with LaTeX'
+command = 'nix shell nixpkgs#{pandoc,tectonic} -c pandoc <input=notes.md> -o <output=notes.pdf> --pdf-engine=tectonic --toc --number-sections'
+Tag = ['pandoc', 'pdf', 'latex']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to standalone HTML'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=notes.md> -s --css=<css=style.css> -o <output=notes.html>'
+Tag = ['pandoc', 'html', 'convert']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to reveal.js slides'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=slides.md> -t revealjs -s -V theme=<theme=white> -o <output=slides.html>'
+Tag = ['pandoc', 'slides', 'revealjs']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to Beamer slides'
+command = 'nix shell nixpkgs#{pandoc,tectonic} -c pandoc <input=slides.md> -t beamer -o <output=slides.pdf> --pdf-engine=tectonic'
+Tag = ['pandoc', 'slides', 'beamer']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: docx to markdown, media extracted'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=report.docx> -t gfm --wrap=none --extract-media=<dir=./media> -o <output=report.md>'
+Tag = ['pandoc', 'docx', 'markdown']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to EPUB'
+command = "nix shell nixpkgs#pandoc -c pandoc <input=notes.md> --toc --metadata title='<title=Notes>' -o <output=notes.epub>"
+Tag = ['pandoc', 'epub', 'convert']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: markdown to Typst source'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=notes.md> -t typst -o <output=notes.typ>'
+Tag = ['pandoc', 'typst', 'convert']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: HTML page to markdown'
+command = 'nix shell nixpkgs#pandoc -c pandoc -f html -t gfm --wrap=none <input=page.html> -o <output=page.md>'
+Tag = ['pandoc', 'html', 'markdown']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: Jupyter notebook to markdown'
+command = 'nix shell nixpkgs#pandoc -c pandoc -f ipynb -t gfm --extract-media=<dir=./media> <input=notebook.ipynb> -o <output=notebook.md>'
+Tag = ['pandoc', 'notebook', 'markdown']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: PDF text to markdown'
+command = "nix shell nixpkgs#{pandoc,poppler-utils} -c sh -c 'pdftotext -layout <input=document.pdf> - | pandoc -f markdown -t gfm --wrap=none -o <output=document.md>'"
+Tag = ['pandoc', 'pdf', 'markdown']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: write a reference.docx template'
+command = "nix shell nixpkgs#pandoc -c sh -c 'pandoc --print-default-data-file reference.docx > <output=reference.docx>'"
+Tag = ['pandoc', 'docx', 'style']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: docx using a reference style'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=notes.md> --reference-doc=<reference=reference.docx> -o <output=notes.docx>'
+Tag = ['pandoc', 'docx', 'style']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: citations with a CSL style'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=essay.md> --citeproc --bibliography=<bib=refs.bib> --csl=<style=ieee.csl> -o <output=essay.docx>'
+Tag = ['pandoc', 'citation', 'academic']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: merge markdown chapters into one PDF'
+command = 'nix shell nixpkgs#{pandoc,typst} -c pandoc <dir=./chapters>/*.md -o <output=book.pdf> --pdf-engine=typst --toc --number-sections'
+Tag = ['pandoc', 'pdf', 'merge']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: extract the media from a docx'
+command = "unzip -o <input=report.docx> 'word/media/*' -d <dir=media>"
+Tag = ['pandoc', 'docx', 'media']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: batch convert docx to markdown'
+command = """
+nix shell nixpkgs#pandoc -c sh -c 'for f in <dir=./briefs>/*.docx; do pandoc "$f" -t gfm --wrap=none --extract-media="${f%.docx}-media" -o "${f%.docx}.md"; done'
+"""
+Tag = ['pandoc', 'docx', 'batch']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: read a docx with tracked changes'
+command = 'nix shell nixpkgs#pandoc -c pandoc <input=report.docx> -t markdown --track-changes=all -o <output=changes.md>'
+Tag = ['pandoc', 'docx', 'review']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: convert between any two formats'
+command = 'nix shell nixpkgs#pandoc -c pandoc -f <from=docx> -t <to=gfm> <input=input.docx> -o <output=output.md>'
+Tag = ['pandoc', 'convert']
+Output = ''
+
+[[Snippets]]
+Description = 'Pandoc: list the formats it can write'
+command = 'nix shell nixpkgs#pandoc -c pandoc --list-output-formats'
+Tag = ['pandoc', 'reference']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: merge two files'
+command = 'nix shell nixpkgs#qpdf -c qpdf --empty --pages <first=one.pdf> <second=two.pdf> -- <output=merged.pdf>'
+Tag = ['pdf', 'merge']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: split into single pages'
+command = 'nix shell nixpkgs#qpdf -c qpdf <input=document.pdf> --split-pages <output=page-%d.pdf>'
+Tag = ['pdf', 'split']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: extract a page range'
+command = 'nix shell nixpkgs#qpdf -c qpdf <input=document.pdf> --pages . <first=1>-<last=3> -- <output=excerpt.pdf>'
+Tag = ['pdf', 'pages']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: compress a file'
+command = 'nix shell nixpkgs#ghostscript -c gs -sDEVICE=pdfwrite -dPDFSETTINGS=/<quality=ebook> -dNOPAUSE -dQUIET -dBATCH -sOutputFile=<output=small.pdf> <input=document.pdf>'
+Tag = ['pdf', 'compress']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: extract text keeping the layout'
+command = 'nix shell nixpkgs#poppler-utils -c pdftotext -layout <input=document.pdf> <output=document.txt>'
+Tag = ['pdf', 'text']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: render pages to PNG'
+command = 'nix shell nixpkgs#poppler-utils -c pdftoppm -png -r <dpi=150> <input=document.pdf> <prefix=page>'
+Tag = ['pdf', 'image']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: show the page count and metadata'
+command = 'nix shell nixpkgs#poppler-utils -c pdfinfo <input=document.pdf>'
+Tag = ['pdf', 'info']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: add a text layer to a scan'
+command = 'nix shell nixpkgs#ocrmypdf -c ocrmypdf --skip-text <input=scan.pdf> <output=searchable.pdf>'
+Tag = ['pdf', 'ocr']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: remove a password'
+command = 'nix shell nixpkgs#qpdf -c qpdf --password=<password=secret> --decrypt <input=locked.pdf> <output=unlocked.pdf>'
+Tag = ['pdf', 'password']
+Output = ''
+
+[[Snippets]]
+Description = 'PDF: images to one file without quality loss'
+command = 'nix shell nixpkgs#img2pdf -c img2pdf <glob=*.jpg> -o <output=album.pdf>'
+Tag = ['pdf', 'images', 'img2pdf']
+Output = ''
+
+[[Snippets]]
+Description = 'Find process using port'
+command = "ss -tlnp | grep ':<port=8080>'"
+Tag = ['system', 'network', 'port']
+Output = ''
+
+[[Snippets]]
+Description = 'Journalctl for service since boot'
+command = 'journalctl -u <service=ssh> -b --no-pager -n <lines=50>'
+Tag = ['system', 'systemd', 'log']
+Output = ''
+
+[[Snippets]]
+Description = 'Restart service and follow logs'
+command = 'sudo systemctl restart <unit=ssh> && journalctl -u <unit=ssh> -f'
+Tag = ['system', 'systemd', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Generate SSH key ed25519'
+command = "ssh-keygen -t ed25519 -C '<email=you@example.com>' -f ~/.ssh/<name=id_ed25519>"
+Tag = ['system', 'ssh', 'security']
+Output = ''
+
+[[Snippets]]
+Description = 'Mount a server over SFTP with rclone'
+command = 'rclone mount ":sftp:<remote=/home/admin/>" ~/mnt/<mount=home-server> --sftp-host=<host=192.168.0.223> --sftp-user=<user=admin> --sftp-port=<port=22> --sftp-key-file=$HOME/.ssh/<key=desktop> --vfs-cache-mode writes --dir-cache-time 5m --transfers 4 --checkers 8 --no-checksum --daemon --log-file=$HOME/.cache/sshinator/rclone/<mount>.log --sftp-shell-type=unix --sftp-set-modtime=false --sftp-md5sum-command=none --sftp-sha1sum-command=none'
+Tag = ['system', 'ssh', 'rclone']
+Output = ''
+
+[[Snippets]]
+Description = 'Copy a directory to a server with rsync'
+command = 'rsync -av --progress <source=~/data/Media/Music-converted/> <user=admin>@<host=192.168.0.223>:<dest=/var/lib/music/>'
+Tag = ['system', 'ssh', 'rsync']
+Output = ''
+
+[[Snippets]]
+Description = 'Restart the Quickshell shell'
+command = 'qs-restart'
+Tag = ['system', 'quickshell', 'restart']
+Output = ''
+
+[[Snippets]]
+Description = 'Allow direnv in current directory'
+command = 'direnv allow'
+Tag = ['system', 'direnv']
+Output = ''
+
+[[Snippets]]
+Description = 'Show the busiest processes'
+command = 'procs --sortd cpu | head -n <n=15>'
+Tag = ['system', 'process']
+Output = ''
+
+[[Snippets]]
+Description = "Show a unit's status with logs"
+command = 'systemctl status <unit=ssh> --no-pager -l'
+Tag = ['system', 'systemd', 'status']
+Output = ''
+
+[[Snippets]]
+Description = 'List failed units'
+command = 'systemctl --failed'
+Tag = ['system', 'systemd', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Reload systemd after editing a unit'
+command = 'sudo systemctl daemon-reload'
+Tag = ['system', 'systemd', 'reload']
+Output = ''
+
+[[Snippets]]
+Description = "Show this boot's kernel errors"
+command = 'journalctl -k -p err -b --no-pager -n <lines=50>'
+Tag = ['system', 'kernel', 'log']
+Output = ''
+
+[[Snippets]]
+Description = "Show the previous boot's errors"
+command = 'journalctl -b -1 -p err --no-pager'
+Tag = ['system', 'log', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Inspect a crash dump'
+command = 'coredumpctl info <program=firefox>'
+Tag = ['system', 'crash', 'debug']
+Output = ''
+
+[[Snippets]]
+Description = 'Show IP addresses per interface'
+command = 'ip -brief addr'
+Tag = ['system', 'network', 'ip']
+Output = ''
+
+[[Snippets]]
+Description = 'Graph latency to a host'
+command = 'gping <host=1.1.1.1>'
+Tag = ['system', 'network', 'latency']
+Output = ''
+
+[[Snippets]]
+Description = 'Test a TCP port'
+command = 'nix shell nixpkgs#netcat-gnu -c nc -vz <host=192.168.0.223> <port=22>'
+Tag = ['system', 'network', 'port']
+Output = ''
+
+[[Snippets]]
+Description = 'Forward a remote port over SSH'
+command = 'ssh -N -L <local=8080>:<host=localhost>:<remote=80> <user=admin>@<server=192.168.0.223>'
+Tag = ['system', 'ssh', 'tunnel']
+Output = ''
+
+[[Snippets]]
+Description = 'Start new named tmux session'
+command = 'tmux new -s <session=dev>'
+Tag = ['tmux', 'session']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux attach to session (fuzzy select)'
+command = "tmux attach -t $(tmux list-sessions -F '#{session_name}' | fzf)"
+Tag = ['tmux', 'session', 'fzf']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux switch to session (fuzzy select)'
+command = "tmux switch-client -t $(tmux list-sessions -F '#{session_name}' | fzf)"
+Tag = ['tmux', 'session', 'fzf']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux kill all sessions except current'
+command = "tmux kill-session -a -t $(tmux display-message -p '#{session_name}')"
+Tag = ['tmux', 'session', 'cleanup']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux reload config'
+command = 'tmux source-file ~/.config/tmux/tmux.conf'
+Tag = ['tmux', 'config', 'reload']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux capture pane to file'
+command = 'tmux capture-pane -t <pane=0> -p -S -<lines=500> > <output=pane.txt>'
+Tag = ['tmux', 'capture', 'log']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux move pane to new window'
+command = 'tmux break-pane -t <session=dev> -s <pane=0>'
+Tag = ['tmux', 'pane', 'window']
+Output = ''
+
+[[Snippets]]
+Description = 'Sesh session picker'
+command = 'sesh picker'
+Tag = ['tmux', 'session', 'sesh']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux new window in the current directory'
+command = "tmux new-window -c '#{pane_current_path}' -n <name=shell>"
+Tag = ['tmux', 'window']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux split pane left and right'
+command = "tmux split-window -h -c '#{pane_current_path}'"
+Tag = ['tmux', 'pane']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux split pane top and bottom'
+command = "tmux split-window -v -c '#{pane_current_path}'"
+Tag = ['tmux', 'pane']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux zoom the current pane'
+command = 'tmux resize-pane -Z'
+Tag = ['tmux', 'pane']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux detach every other client'
+command = 'tmux detach-client -a'
+Tag = ['tmux', 'client']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux list windows across sessions'
+command = "tmux list-windows -a -F '#{session_name}:#{window_index} #{window_name}'"
+Tag = ['tmux', 'window']
+Output = ''
+
+[[Snippets]]
+Description = 'Tmux kill the whole server'
+command = 'tmux kill-server'
+Tag = ['tmux', 'cleanup']
+Output = ''

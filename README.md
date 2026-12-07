@@ -200,11 +200,11 @@ For single-instance terminal performance, Tmux session management, Yazi openers,
   - Resurrect store path sanitiser (`tmux-resurrect-save`) stripping transient Nix store hashes from saved sessions so sessions restore reliably across updates.
   - Alt-passthrough mode (`Prefix + a`) for Neovim line shifting.
 - **Zellij Multiplexer & Custom WASI Plugins**: Locked-mode workspace multiplexer ([`zellij.nix`](modules/features/shell/zellij.nix)) with a backtick leader and KDL template files in [`zellij/`](modules/features/shell/zellij), paired with custom Rust WASI plugins in [`zellij-plugin/`](modules/features/shell/zellij-plugin):
-  - `zjbar`: single-row status bar showing the leader, the session name, the tab list and the focused pane's live working directory, with `~` collapsing and grapheme-aware truncation.
+  - `zjbar`: single-row status bar showing the leader, the session name, the tab list with each tab's program (`1 · nvim`) and the focused pane's live working directory, with `~` collapsing and grapheme-aware truncation.
   - `zjcmd`: floating command palette (`leader :`) and session picker (`leader S`) with fuzzy filtering and argument prompts.
   - Plugin permissions are seeded per store path in `~/.cache/zellij/permissions.kdl`, so a rebuild does not prompt again.
 - **Yazi File Manager**: Async terminal file manager themed from the active palette ([`yazi.nix`](modules/features/apps/yazi.nix)), with custom image and text openers, hidden entries off by default (`Space` selects, `R` renames in Neovim), and Neovim directory opening.
-- **Pet Snippet Manager**: Interactive snippet fuzzy search bound to `Ctrl + P` in Fish (`pet-select`), with parameter forms and a preview pane. Also available in a floating tmux popup via `Prefix + Ctrl-g`, which pastes the chosen command unexecuted into the invoking pane (works over SSH). The library is declared in Nix (`modules/features/shell/pet/_snippets.nix`) and rendered to `~/.config/pet/snippets.d/declarative.toml`, covering NixOS, Git/GitHub, Jujutsu, Tmux, files, system, MangoWC, and on-demand tools.
+- **Pet Snippet Manager**: Interactive snippet fuzzy search bound to `Ctrl + P` in Fish (`pet-select`), with parameter forms and a preview pane. Also available in a floating tmux popup via `Prefix + Ctrl-g`, which pastes the chosen command unexecuted into the invoking pane (works over SSH). The library is a TOML file (`modules/features/shell/pet/snippet.toml`) that the generated pet config reads from the checkout, so new snippets need no rebuild, covering NixOS, Git/GitHub, Jujutsu, Tmux, files, system, MangoWC, and on-demand tools.
 - **Fish Shell 4+ & Flat FZF**: Fast Fish shell with a borderless, palette-themed FZF (single separator, match counter on the right, path-aware ranking) and Starship prompt.
 - **Atuin History Sync**: Shell history synced to the self-hosted server at `atuin.ssnibles.xyz` ([`atuin.nix`](modules/features/shell/atuin.nix)), with Up bound to the synced history search.
 - **Long Command Notifications**: `; done` after a long command sends a notification through the self-hosted ntfy server with the exit status and duration, e.g. `nix build; done`. An optional label names the job: `nh os switch; done 'nixos rebuild'`. The topic and token are stored in `secrets/common.yaml` and exposed as `NTFY_DONE_TOPIC` and `NTFY_DONE_TOKEN` in interactive fish shells.
@@ -819,7 +819,7 @@ options.wallpaper = lib.mkOption {
 };
 ```
 
-Whenever compositors declare `wallpaper-destinations = [ "Pictures/wallpaper" ];`, Hjem links the chosen wallpaper into `~/Pictures/wallpaper`.
+Whenever compositors declare `wallpaperDestinations = [ "Pictures/wallpaper" ];`, Hjem links the chosen wallpaper into `~/Pictures/wallpaper`.
 
 ---
 

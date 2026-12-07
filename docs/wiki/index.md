@@ -85,7 +85,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **ESP32 & Arduino** | `modules/features/apps/development.nix` | `templates/esp32-arduino/` | [esp32-arduino.md](esp32-arduino.md) |
 | **WRAMP Toolchain** | `modules/features/apps/wramp.nix` | `assets/setup_wramp.sh` | [wramp.md](wramp.md) |
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
-| **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/pet/_snippets.nix` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
+| **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/pet/snippet.toml` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
 | **Ebooks** | homeserver `nixos/modules/calibre-web.nix`, client `modules/features/system/syncthing.nix` | `~/.config/calibre`, Syncthing `calibre-6t9xk` | [ebooks.md](ebooks.md) |
 | **Backups** | homeserver `nixos/modules/backup.nix`, `restic.nix` | `/var/lib/restic/restic.env`, Backblaze B2 | [backups.md](backups.md) |
 | **ntfy** | homeserver `nixos/modules/ntfy.nix`, `web-services.nix`, `cloudflared.nix` | `/var/lib/secrets/ntfy.token`, sops token | [ntfy.md](ntfy.md) |
