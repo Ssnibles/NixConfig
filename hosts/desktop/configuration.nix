@@ -66,7 +66,6 @@
   services.irqbalance.enable = true;
 
   environment.systemPackages = with pkgs; [
-    musicpod
     pkgs.stable.calibre
     sigil
   ];

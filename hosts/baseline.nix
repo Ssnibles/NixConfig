@@ -19,8 +19,6 @@
       defaultTerminal = lib.mkDefault true;
     };
 
-    spotify.enable = lib.mkDefault true;
-    fooyin.enable = lib.mkDefault true;
     sonora.enable = lib.mkDefault true;
     beets.enable = lib.mkDefault true;
     frame.enable = lib.mkDefault true;

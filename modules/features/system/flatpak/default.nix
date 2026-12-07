@@ -171,15 +171,6 @@
               repo = "NuvioDesktop";
               asset = "Nuvio-Linux-x86_64-{version}.flatpak";
             };
-
-            # Spotifast is also a GitHub release bundle. Its tag starts with v,
-            # so the asset name uses the full tag.
-            "rocks.spotifast.Spotifast" = {
-              owner = "crmne";
-              repo = "spotifast";
-              asset = "spotifast-{tag}-x86_64.flatpak";
-              checksums = "checksums.txt";
-            };
           };
 
           overrides = {

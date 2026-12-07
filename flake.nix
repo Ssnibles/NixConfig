@@ -89,11 +89,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    spicetify-nix = {
-      url = "github:Gerg-L/spicetify-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Built against its own pinned nixpkgs on purpose. Following nixpkgs
     # changes the derivation and misses the upstream binary cache, so a rebuild
     # would compile the whole Rust tree. The cache is added in

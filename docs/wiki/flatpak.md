@@ -17,9 +17,8 @@ Flatpak support is enabled through a dedicated feature module, [`modules/feature
 | **Roblox client** | **Sober** (`org.vinegarhq.Sober`) | Play, chat and explore on Roblox | Flathub (auto-updated) |
 | **Launcher** | **Twintail Launcher** (`app.twintaillauncher.ttl`) | Game launcher | Flathub (auto-updated) |
 | **Media player** | **Nuvio Desktop** (`com.nuvio.media.desktop`) | Stremio-addon media player | GitHub `releases/latest` (tracked, checksum-verified) |
-| **Music player** | **Spotifast** (`rocks.spotifast.Spotifast`) | Native, lightweight Spotify client | GitHub `releases/latest` (tracked, checksum-verified) |
 | **Library builder** | **Antra** (`io.github.anandprtp.Antra`) | Builds a tagged local music library from streaming links | GitHub `releases/latest` (tracked, no upstream checksums) |
-| **Runtime** | `org.gnome.Platform//50`, `org.freedesktop.Platform//25.08` | Sandbox runtimes pulled by Nuvio, Spotifast and Antra | Flathub (automatic) |
+| **Runtime** | `org.gnome.Platform//50`, `org.freedesktop.Platform//25.08` | Sandbox runtimes pulled by Nuvio and Antra | Flathub (automatic) |
 
 Both hosts (`desktop` and `laptop`) enable the feature:
 
@@ -62,7 +61,7 @@ Enabling the feature merges the `nix-flatpak` NixOS module and configures `servi
 4. **State tracking** — nix-flatpak serialises its desired state to `/nix/var/nix/gcroots/flatpak-state.json`. Bundle state is tracked separately by the tag files above; a bundle already at the latest tag and still installed is not downloaded again.
 5. **Portal assertion** — the stock Flatpak module asserts that `xdg.portal.enable = true`. This is already satisfied globally in [`modules/features/system/base.nix`](../../modules/features/system/base.nix).
 
-> **Convergent, not exhaustive.** `services.flatpak.uninstallUnmanaged` defaults to `false`, so apps you install manually with `flatpak install` are left alone. Nuvio, Spotifast and Antra are intentionally *not* in `services.flatpak.packages`; they are unmanaged by nix-flatpak and owned by the `flatpak-bundles` service instead. Leave `uninstallUnmanaged = false` (the module asserts this when bundles are declared), otherwise nix-flatpak would remove tracked bundles on every activation.
+> **Convergent, not exhaustive.** `services.flatpak.uninstallUnmanaged` defaults to `false`, so apps you install manually with `flatpak install` are left alone. Nuvio and Antra are intentionally *not* in `services.flatpak.packages`; they are unmanaged by nix-flatpak and owned by the `flatpak-bundles` service instead. Leave `uninstallUnmanaged = false` (the module asserts this when bundles are declared), otherwise nix-flatpak would remove tracked bundles on every activation.
 
 Installed apps are exposed on the session `PATH` through `environment.profiles` (`/var/lib/flatpak/exports`), and Flatpak content lives in `/var/lib/flatpak` — **not** the Nix store, so `nix-collect-garbage` never reclaims it.
 
@@ -82,13 +81,6 @@ features.flatpak.bundles."com.nuvio.media.desktop" = {
   owner = "NuvioMedia";
   repo = "NuvioDesktop";
   asset = "Nuvio-Linux-x86_64-{version}.flatpak";
-};
-
-features.flatpak.bundles."rocks.spotifast.Spotifast" = {
-  owner = "crmne";
-  repo = "spotifast";
-  asset = "spotifast-{tag}-x86_64.flatpak";
-  checksums = "checksums.txt";
 };
 
 features.flatpak.bundles."io.github.anandprtp.Antra" = {
@@ -111,10 +103,6 @@ Rather than pinning a release in Nix, the module tracks the upstream latest rele
 
 > **Trust model.** The bundle comes from GitHub over TLS and is verified against a checksum published in the same release. That catches corruption and truncated downloads, but not a compromised upstream release. The trade-off is deliberate for alpha software; use the pinned `services.flatpak.packages` escape hatch below if you need Nix-level integrity.
 
-### Spotifast
-
-Spotifast (`rocks.spotifast.Spotifast`) is a native Rust Spotify client that is **not published on Flathub**. It ships a Flatpak bundle on [`crmne/spotifast` releases](https://github.com/crmne/spotifast/releases) and lists its checksums in `checksums.txt`. Playback requires Spotify Premium; free accounts can browse but not play through Spotifast. The module tracks its latest release in the same way as Nuvio.
-
 ### Antra
 
 Antra (`io.github.anandprtp.Antra`) is a desktop music library builder. It is **not published on Flathub**, so it is installed from the `Antra-Linux.flatpak` asset on [`anandprtp/Antra` releases](https://github.com/anandprtp/Antra/releases). The asset keeps the same filename across releases, so no template is needed.
@@ -132,7 +120,7 @@ Add the application ID to `features.flatpak.packages`:
 ```nix
 # hosts/desktop/configuration.nix (or any module)
 features.flatpak.packages = [
-  "com.spotify.Client"          # ← new
+  "org.gnome.Calculator"      # ← new
 ];
 ```
 
@@ -175,7 +163,7 @@ Both update paths are scheduled daily and catch up after the machine was off:
 | Behaviour | Scope | Timer |
 | :--- | :--- | :--- |
 | Flathub app updates | Remote-backed apps such as **Sober** and **Twintail** | `flatpak-managed-install-timer` |
-| GitHub-release bundle updates | Bundles such as **Nuvio**, **Spotifast** and **Antra** | `flatpak-bundles.timer` |
+| GitHub-release bundle updates | Bundles such as **Nuvio** and **Antra** | `flatpak-bundles.timer` |
 
 ```nix
 # Flathub side (nix-flatpak)
@@ -187,7 +175,7 @@ update.auto = {
 
 The bundle installer is idempotent: if the recorded tag matches `releases/latest` and the app is still installed, it exits without downloading the (large) `.flatpak` again.
 
-> Unlike most Nix-managed software, Flatpak apps update over the network independently of `nixos-rebuild`. This is a deliberate trade-off so Sober keeps matching the live Roblox version and GitHub-release apps like Nuvio, Spotifast and Antra can be tracked without constant hash bumps.
+> Unlike most Nix-managed software, Flatpak apps update over the network independently of `nixos-rebuild`. This is a deliberate trade-off so Sober keeps matching the live Roblox version and GitHub-release apps like Nuvio and Antra can be tracked without constant hash bumps.
 
 ---
 
@@ -202,7 +190,6 @@ flatpak --system info com.nuvio.media.desktop
 
 # Run an app directly
 flatpak run com.nuvio.media.desktop
-flatpak run rocks.spotifast.Spotifast
 flatpak run io.github.anandprtp.Antra
 flatpak run org.vinegarhq.Sober
 
@@ -258,7 +245,6 @@ sudo systemctl start flatpak-bundles
 
 # See which upstream tag was last installed
 cat /var/lib/flatpak-bundles/com.nuvio.media.desktop.tag
-cat /var/lib/flatpak-bundles/rocks.spotifast.Spotifast.tag
 cat /var/lib/flatpak-bundles/io.github.anandprtp.Antra.tag
 ```
 
@@ -281,7 +267,7 @@ sudo ls -l /var/lib/flatpak-bundles
 
 ### A bundle fails to launch / missing runtime
 
-Nuvio and Antra need `org.gnome.Platform//50` and Spotifast needs `org.freedesktop.Platform//25.08` from Flathub. Confirm the remote is reachable and the runtimes are present:
+Nuvio and Antra need `org.gnome.Platform//50` from Flathub. Confirm the remote is reachable and the runtimes are present:
 
 ```bash
 flatpak --system remotes
