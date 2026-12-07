@@ -47,11 +47,7 @@ _: {
       };
 
       hardware = {
-        graphics = {
-          enable = true;
-          enable32Bit = true;
-        };
-
+        graphics.enable = true;
         keyboard.qmk.enable = true;
       };
 
@@ -107,9 +103,7 @@ _: {
           NetworkManager-wait-online.enable = false;
           systemd-boot-random-seed.enable = false;
 
-          display-manager.serviceConfig.LogFilterPatterns = map (
-            p: "~${p}"
-          ) config.nixos.journalNoisePatterns;
+          display-manager.serviceConfig.LogFilterPatterns = config.nixos.journalLogFilterPatterns;
         };
       };
     };

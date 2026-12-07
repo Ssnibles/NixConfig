@@ -17,11 +17,13 @@
       options.features.gaming.enable = lib.mkEnableOption "Steam, gamemode and controller support";
 
       config = lib.mkIf cfg.enable {
-        nixpkgs.overlays = [ inputs.millennium.overlays.default ];
+        # Steam and its 32-bit titles need the 32-bit graphics and ALSA stack.
+        hardware.graphics.enable32Bit = true;
+        services.pipewire.alsa.support32Bit = true;
 
         programs.steam = {
           enable = true;
-          package = pkgs.millennium-steam;
+          package = inputs.millennium.packages.${pkgs.stdenv.hostPlatform.system}.millennium-steam;
           gamescopeSession.enable = true;
           remotePlay.openFirewall = true;
         };
