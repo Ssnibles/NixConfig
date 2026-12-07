@@ -80,13 +80,12 @@ if [ -z "$server" ] || [ -z "$token" ]; then
   echo "ntfy-done: NTFY_DONE_URL or NTFY_DONE_TOKEN is not set" >&2
   exit 0
 fi
-publish_args=(publish --quiet --title "$title" --priority "$priority" --tags "$tags")
-[ -n "$token" ] && publish_args+=(--token "$token")
-publish_args+=("$topic" "$body")
-if [ -n "$server" ]; then
-  if ! NTFY_URL="$server" ntfy "${publish_args[@]}"; then
-    echo "ntfy-done: could not send the notification" >&2
-  fi
-elif ! ntfy "${publish_args[@]}"; then
+if ! curl -fsS -m 20 \
+  -H "Authorization: Bearer $token" \
+  -H "Title: $title" \
+  -H "Priority: $priority" \
+  -H "Tags: $tags" \
+  --data "$body" \
+  "$server/$topic" >/dev/null; then
   echo "ntfy-done: could not send the notification" >&2
 fi

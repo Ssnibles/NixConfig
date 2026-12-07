@@ -6,7 +6,7 @@ _: {
         name = "ntfy-done";
         runtimeInputs = [
           pkgs.coreutils
-          pkgs.ntfy-sh
+          pkgs.curl
         ];
         text = builtins.readFile ./ntfy-done.sh;
       };
