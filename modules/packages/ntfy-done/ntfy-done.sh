@@ -74,6 +74,15 @@ fi
 
 # A failed notification should not turn a successful build into a failed
 # prompt, so warn and carry on.
-if ! ntfy publish --quiet --title "$title" --priority "$priority" --tags "$tags" "$topic" "$body"; then
+server="${NTFY_DONE_URL:-}"
+token="${NTFY_DONE_TOKEN:-}"
+publish_args=(publish --quiet --title "$title" --priority "$priority" --tags "$tags")
+[ -n "$token" ] && publish_args+=(--token "$token")
+publish_args+=("$topic" "$body")
+if [ -n "$server" ]; then
+  if ! NTFY_URL="$server" ntfy "${publish_args[@]}"; then
+    echo "ntfy-done: could not send the notification" >&2
+  fi
+elif ! ntfy "${publish_args[@]}"; then
   echo "ntfy-done: could not send the notification" >&2
 fi

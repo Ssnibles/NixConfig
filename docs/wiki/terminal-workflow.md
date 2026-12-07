@@ -338,7 +338,7 @@ Finding uses `fd` in both places, so `.gitignore` is respected and ignored build
 
 ### Long Command Notifications (`done`)
 
-`done` sends an ntfy.sh notification when the previous command finishes, so a long build can be left alone:
+`done` sends a notification through the self-hosted ntfy server when the previous command finishes, so a long build can be left alone:
 
 ```fish
 nix build; done
@@ -347,7 +347,7 @@ nh os switch; done 'nixos rebuild'
 
 The fish function (`~/.config/fish/functions/done.fish`) reads fish's `$status` and `$CMD_DURATION` before calling the `ntfy-done` package. A success notification is normal priority with a check tag; a failure is high priority with a warning tag and includes the exit code. Durations use seconds, minutes, hours or `<1s`.
 
-The topic is stored in `secrets/common.yaml` and decrypted to `/run/secrets/ntfy_done_topic` at activation. `modules/features/shell/shell.nix` exports it as `NTFY_DONE_TOPIC` in interactive fish shells. It is a public ntfy.sh topic, so anyone who knows the name can read it; keeping it out of the Nix store stops it being indexed and cached there. The optional label is only a message subject; the command text itself is not recorded.
+The topic and token are stored in `secrets/common.yaml` and decrypted at activation. `modules/features/shell/shell.nix` exports `NTFY_DONE_URL=https://ntfy.ssnibles.xyz`, `NTFY_DONE_TOPIC` and `NTFY_DONE_TOKEN` in interactive fish shells. The server rejects anonymous publishes, so the token is required. The optional label is only a message subject; the command text itself is not recorded.
 
 `done` is a fish function because bash reserves the word. From bash or a script, call the binary directly and pass the status: `nix build; ntfy-done --status $? nix build`.
 

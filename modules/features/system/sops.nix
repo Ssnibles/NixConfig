@@ -21,6 +21,14 @@
         age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
         secrets.ntfy_done_topic = {
+          # The YAML key keeps the environment variable's spelling.
+          key = "NTFY_DONE_TOPIC";
+          owner = config.username;
+          mode = "0400";
+        };
+
+        secrets.ntfy_done_token = {
+          key = "NTFY_DONE_TOKEN";
           owner = config.username;
           mode = "0400";
         };

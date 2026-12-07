@@ -47,6 +47,10 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
   End-to-end path from `beet import` to the HiBy player and the server: FAT-safe filenames, the Opus conversion, the microSD copy, the local server copy, Navidrome settings (`PurgeMissing`, artwork cache), and the faults these rules prevent.
 - **[Ebooks: Calibre, Calibre-Web & Kobo Sync](ebooks.md)**  
   Desktop Calibre library on `/data`, one-way Syncthing to `/var/lib/calibre`, Calibre-Web at `books.ssnibles.xyz`, adding books, reconnecting the database, HTTPS Kobo downloads, and shelf or whole-library sync.
+- **[Backups: GitHub and Backblaze B2](backups.md)**  
+  Two backup layers: the nightly service state pushed to GitHub, and an encrypted Restic snapshot of the server to Backblaze B2, including the exact excludes, retention, checks and restore steps.
+- **[Self-hosted ntfy](ntfy.md)**  
+  The homeserver's own ntfy at `ntfy.ssnibles.xyz`: Caddy and Cloudflare routing, deny-by-default accounts, server and desktop tokens, moving temperature and failure alerts off ntfy.sh, and the `done` helper.
 - **[Firefox & Sidebery Customisation](firefox.md)**  
   Guide for customising Firefox Developer Edition native UI (`userChrome.css`), Sidebery vertical tab bar (`userContent.css`), offline startpage WebExtension, and Helium browser alternative.
 - **[Gaming, Steam & DualSense Controllers](gaming.md)**  
@@ -83,6 +87,8 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
 | **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/pet/_snippets.nix` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
 | **Ebooks** | homeserver `nixos/modules/calibre-web.nix`, client `modules/features/system/syncthing.nix` | `~/.config/calibre`, Syncthing `calibre-6t9xk` | [ebooks.md](ebooks.md) |
+| **Backups** | homeserver `nixos/modules/backup.nix`, `restic.nix` | `/var/lib/restic/restic.env`, Backblaze B2 | [backups.md](backups.md) |
+| **ntfy** | homeserver `nixos/modules/ntfy.nix`, `web-services.nix`, `cloudflared.nix` | `/var/lib/secrets/ntfy.token`, sops token | [ntfy.md](ntfy.md) |
 | **Firefox & Helium** | `modules/features/apps/firefox/`, `apps/helium/` | `userChrome.css`, `userContent.css`, `apps/startpage/`, `vimiumrc` | [firefox.md](firefox.md) |
 | **Gaming & Minecraft** | `modules/features/apps/gaming.nix`, `apps/minecraft.nix` | `dualsense-pair/`, Prism Launcher | [gaming.md](gaming.md) |
 | **Frame Remote Desktop** | `modules/features/apps/frame.nix` | `assets/setup_frame.sh` | [frame.md](frame.md) |
