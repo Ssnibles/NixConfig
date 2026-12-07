@@ -9,7 +9,7 @@
       ...
     }:
     let
-      cfg = config.features.pi-agent;
+      cfg = config.features.piAgent;
 
       effectivePackage =
         if cfg.useBun then
@@ -26,11 +26,16 @@
         ++ lib.optional cfg.gitCheckpoint "${extDir}/git-checkpoint.ts"
         ++ lib.optional cfg.protectedPaths "${extDir}/protected-paths.ts"
         ++ lib.optional cfg.permissionGate "${extDir}/permission-gate.ts"
-        ++ lib.optional cfg.subagent "${extDir}/subagent/index.ts";
+        ++ lib.optional cfg.subagent "${extDir}/subagent/index.ts"
+        ++ lib.optional cfg.todo "${extDir}/todo.ts"
+        ++ lib.optional cfg.handoff "${extDir}/handoff.ts"
+        ++ lib.optional cfg.summarize "${extDir}/summarize.ts"
+        ++ lib.optional cfg.sessionName "${extDir}/session-name.ts";
 
       headerExtension = lib.optional cfg.header ./pi-agent/custom-header.ts;
+      footerExtension = lib.optional cfg.footer ./pi-agent/custom-footer.ts;
 
-      allExtensions = enabledBuiltinExtensions ++ headerExtension ++ cfg.extensions;
+      allExtensions = enabledBuiltinExtensions ++ headerExtension ++ footerExtension ++ cfg.extensions;
 
       # Typst packages used by the shared theme. Pinning them lets the skill
       # examples compile offline during the build.
@@ -89,6 +94,7 @@
             export XDG_CACHE_HOME=$HOME/.cache
             bash ${./pi-agent/skills/check-skills.sh} \
               $out --expect ${name} --compile \
+              --max-bytes 16000 --max-description 200 \
               --theme ${../../packages/uni-notes/theme.typ} \
               --package-path ${typstPreviewPackages} \
               --font-path ${pkgs.dejavu_fonts}/share/fonts/truetype
@@ -96,25 +102,37 @@
 
       # The Typst snippet skill. The LuaSnip source lives in the Neovim config,
       # so copy it in at build time to keep the skill in sync.
-      typstSnippetsSkill = pkgs.runCommand "pi-skill-typst-snippets" { } ''
-        mkdir -p $out/references
-        install -m 0444 ${./pi-agent/skills/typst-snippets/SKILL.md} $out/SKILL.md
-        install -m 0444 ${./pi-agent/skills/typst-snippets/references/document-conventions.md} $out/references/document-conventions.md
-        install -m 0444 ${./pi-agent/skills/typst-snippets/references/diagrams.md} $out/references/diagrams.md
-        install -m 0444 ${./pi-agent/skills/typst-snippets/references/math.md} $out/references/math.md
-        install -m 0444 ${./pi-agent/skills/typst-snippets/references/page-preamble.typ} $out/references/page-preamble.typ
-        install -m 0444 ${../../packages/uni-notes/theme.typ} $out/references/theme.typ
-        install -m 0444 ${./pi-agent/skills/typst-snippets/references/example.typ} $out/references/example.typ
-        install -m 0444 ${../nvim-src/snippets/typst.lua} $out/references/typst.lua
+      typstSnippetsSkill =
+        pkgs.runCommand "pi-skill-typst-snippets"
+          {
+            nativeBuildInputs = [ pkgs.typst ];
+          }
+          ''
+            mkdir -p $out/references
+            install -m 0444 ${./pi-agent/skills/typst-snippets/SKILL.md} $out/SKILL.md
+            install -m 0444 ${./pi-agent/skills/typst-snippets/references/document-conventions.md} $out/references/document-conventions.md
+            install -m 0444 ${./pi-agent/skills/typst-snippets/references/diagrams.md} $out/references/diagrams.md
+            install -m 0444 ${./pi-agent/skills/typst-snippets/references/math.md} $out/references/math.md
+            install -m 0444 ${./pi-agent/skills/typst-snippets/references/page-preamble.typ} $out/references/page-preamble.typ
+            install -m 0444 ${./pi-agent/skills/typst-snippets/references/components.md} $out/references/components.md
+            install -m 0444 ${../../packages/uni-notes/theme.typ} $out/references/theme.typ
+            install -m 0444 ${./pi-agent/skills/typst-snippets/references/example.typ} $out/references/example.typ
+            install -m 0444 ${../nvim-src/snippets/typst.lua} $out/references/typst.lua
 
-        # Fail if the theme, page snippet, and page-preamble.typ drift.
-        bash ${./pi-agent/skills/typst-snippets/check-sync.sh} $out/references
+            # Fail if the theme, page snippet, and page-preamble.typ drift.
+            bash ${./pi-agent/skills/typst-snippets/check-sync.sh} $out/references
 
-        # Check the skill frontmatter.
-        bash ${./pi-agent/skills/check-skills.sh} $out --expect typst-snippets
-      '';
+            # Check the skill frontmatter, its size budget, and that the golden
+            # example still compiles against the bundled theme.
+            bash ${./pi-agent/skills/check-skills.sh} $out --expect typst-snippets \
+              --max-bytes 16000 --max-description 200 \
+              --compile --theme $out/references/theme.typ \
+              --package-path ${typstPreviewPackages} \
+              --font-path ${pkgs.dejavu_fonts}/share/fonts/truetype
+          '';
 
       skillBuilders = {
+        nixconfig-conventions = mkSkill "nixconfig-conventions" ./pi-agent/skills/nixconfig-conventions;
         programming-conventions = mkSkill "programming-conventions" ./pi-agent/skills/programming-conventions;
         typst-snippets = typstSnippetsSkill;
         lecture-notes = mkSkill "lecture-notes" ./pi-agent/skills/lecture-notes;
@@ -123,6 +141,7 @@
         assignment-report = mkSkill "assignment-report" ./pi-agent/skills/assignment-report;
         revision-sheets = mkSkill "revision-sheets" ./pi-agent/skills/revision-sheets;
         ebook-library = mkSkill "ebook-library" ./pi-agent/skills/ebook-library;
+        ntfy = mkSkill "ntfy" ./pi-agent/skills/ntfy;
       };
 
       bundledSkills = map (name: skillBuilders.${name}) cfg.bundledSkills;
@@ -148,6 +167,16 @@
 
       defaultSettings = {
         inherit (cfg) defaultProvider defaultModel;
+        # Compaction keeps the last 20k tokens by default. Retaining 16k trims
+        # the steady-state prompt after each compaction without cutting the
+        # recent turn the work depends on.
+        compaction.keepRecentTokens = 16000;
+      }
+      // lib.optionalAttrs cfg.header {
+        # The custom header already reports the session, so pi's loaded-resource
+        # listing is noise. "header" keeps the header itself, which the custom
+        # one replaces.
+        quietStartup = "header";
       };
     in
     {
@@ -155,12 +184,8 @@
         inputs.pi-agent.nixosModules.default
       ];
 
-      options.features.pi-agent = {
-        enable = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Whether to enable the Pi terminal coding agent.";
-        };
+      options.features.piAgent = {
+        enable = lib.mkEnableOption "the Pi terminal coding agent";
 
         package = lib.mkOption {
           type = lib.types.package;
@@ -179,7 +204,7 @@
           enable = lib.mkEnableOption "Bubblewrap isolation for pi using jail.nix";
         };
 
-        # Built-in Extension Toggles
+        # Built-in extension toggles.
         interactiveChoice = lib.mkOption {
           type = lib.types.bool;
           default = false;
@@ -189,7 +214,7 @@
         questionnaire = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Alias for interactiveChoice.";
+          description = "Load the questionnaire tool even when interactiveChoice is off.";
         };
 
         question = lib.mkOption {
@@ -228,6 +253,30 @@
           description = "Enable subagent extension (delegate tasks to specialised subagents with isolated context).";
         };
 
+        todo = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Enable the todo tool for multi-step work. Adds one tool declaration to every request.";
+        };
+
+        handoff = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Enable the /handoff command, which carries context into a fresh session instead of a lossy compaction. No per-turn prompt cost.";
+        };
+
+        summarize = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Enable the /summarize command for a readable recap of the session. No per-turn prompt cost.";
+        };
+
+        sessionName = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Enable the /session-name command so long sessions stay findable. No per-turn prompt cost.";
+        };
+
         extensions = lib.mkOption {
           type = lib.types.listOf (lib.types.either lib.types.path lib.types.str);
           default = [ ];
@@ -238,6 +287,12 @@
           type = lib.types.bool;
           default = true;
           description = "Replace the default startup header with a custom pi mascot header (ASCII art + session info).";
+        };
+
+        footer = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Replace the default footer with a status line: location, git branch, model, tokens, cost and context usage.";
         };
 
         defaultProvider = lib.mkOption {
@@ -303,7 +358,7 @@
           enable = true;
           package = lib.mkDefault effectivePackage;
           jail.enable = cfg.jail.enable;
-          settings = lib.mkDefault (defaultSettings // cfg.settings);
+          settings = lib.mkDefault (lib.recursiveUpdate defaultSettings cfg.settings);
           rules = lib.mkIf (effectiveRules != null) (lib.mkDefault effectiveRules);
           skills = lib.mkIf (cfg.skills != [ ] || bundledSkills != [ ]) (
             lib.mkDefault (bundledSkills ++ cfg.skills)
