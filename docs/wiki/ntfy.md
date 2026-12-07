@@ -81,7 +81,7 @@ anonymous publishes.
 ## Pi agent
 
 The extension `modules/features/apps/pi-agent/extensions/ntfy.ts` is loaded via
-`features.pi-agent.extensions` in `hosts/baseline.nix`. The shell exports:
+`features.piAgent.extensions` in `hosts/baseline.nix`. The shell exports:
 
 - `NTFY_PI_URL=https://ntfy.ssnibles.xyz`
 - `NTFY_PI_TOPIC=pi`
@@ -90,10 +90,14 @@ The extension `modules/features/apps/pi-agent/extensions/ntfy.ts` is loaded via
 It publishes to `pi` on:
 
 - `agent_settled`: the run finished, or was aborted
-- `tool_result` with `isError`: a tool failed
 - `ui_prompt_start`: a questionnaire, confirm, select, editor or permission
   prompt is waiting for you
 - `ui_prompt_end`: the prompt was answered
+
+Tool failures are not reported. A failed command or edit is normal working
+state, and the agent sends a manual message only when the session is blocked,
+needs information, is taking much longer than expected, or has a finding worth
+knowing. The `ntfy` skill covers the wording and priorities.
 
 The extension is best effort. Missing token or network failure never breaks the
 agent. After changing it, run `/reload` inside Pi or start a new session.

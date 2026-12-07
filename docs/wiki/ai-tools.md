@@ -22,10 +22,10 @@ Pi is an extensible terminal coding agent harness packaged via `github:lukasl-de
 
 ### Configuration Options
 
-The module `modules/features/apps/pi-agent.nix` provides declarative options exposed under `features.pi-agent`:
+The module `modules/features/apps/pi-agent.nix` provides declarative options exposed under `features.piAgent`:
 
 ```nix
-features.pi-agent = {
+features.piAgent = {
   enable = true;
   useBun = false;           # Set true to use Bun-built package variant
   jail.enable = false;      # Optional Bubblewrap sandbox isolation
@@ -64,10 +64,14 @@ topic on the self-hosted ntfy server.
 Events:
 
 - `agent_settled`: run finished, or aborted
-- `tool_result` with `isError`: a tool failed
 - `ui_prompt_start`: a questionnaire, confirm, select, editor or permission
   prompt is waiting
 - `ui_prompt_end`: the prompt was answered
+
+Tool failures are not reported: a failed command or edit is normal working
+state. The `ntfy` skill tells the agent when to send a manual message instead,
+for a real blockage, missing information, a long-running step, or a finding the
+user should see.
 
 The token is stored in sops as `NTFY_PI_TOKEN`. Run `/reload` in Pi after
 changing the extension, or start a new session. See [Self-hosted
@@ -75,7 +79,7 @@ ntfy](ntfy.md).
 
 ### Sandboxing with Bubblewrap (jail.nix)
 
-When `features.pi-agent.jail.enable = true` is configured, Pi runs inside an unprivileged Bubblewrap sandbox (`jail.nix`), restricting filesystem writes strictly to the active workspace directory while allowing network access for API model calls.
+When `features.piAgent.jail.enable = true` is configured, Pi runs inside an unprivileged Bubblewrap sandbox (`jail.nix`), restricting filesystem writes strictly to the active workspace directory while allowing network access for API model calls.
 
 ### Binary Cache
 
@@ -85,10 +89,12 @@ The Pi module automatically registers the Cachix binary cache to eliminate long 
 
 ### Pi Agent Skills Suite & Build-Time Verification
 
-NixConfig packages a dedicated suite of documentation, academic, and Typst skills in `modules/features/apps/pi-agent/skills/`, passed into Pi via `features.pi-agent.skills`:
+NixConfig packages a dedicated suite of project, documentation, academic and Typst skills in `modules/features/apps/pi-agent/skills/`, passed into Pi via `features.piAgent.skills`:
 
 | Skill | Purpose | Key Snippets & Conventions |
 | :--- | :--- | :--- |
+| **`nixconfig-conventions`** | Project layout, module patterns, naming and design | Feature modules, helpers, research and verification |
+| **`programming-conventions`** | General code, configuration and refactoring work | Small changes, existing patterns, verification |
 | **`assignment-report`** | University assignment reports | Assignment headers, problem-solution blocks, appendices |
 | **`lab-notes`** | Laboratory experiment documentation | Equipment tables, step-by-step procedures, data logs |
 | **`lecture-notes`** | Academic course lecture notes | `#definition`, `#theorem`, `#example`, `#warning`, `#takeaway` |
@@ -96,6 +102,7 @@ NixConfig packages a dedicated suite of documentation, academic, and Typst skill
 | **`test-notes`** | Software testing records | Test matrices, test-case definitions, edge-case tables |
 | **`typst-snippets`** | Typst snippet library & conventions | Mathematical sets (`RR`, `NN`, `ZZ`, `QQ`, `CC`), `#uml-class`, diagrams |
 | **`ebook-library`** | Calibre and Kobo library curation | Tag vocabulary, bookshop-style shelves, `metadata.db` and `KoboReader.sqlite` SQL traps |
+| **`ntfy`** | Pi notifications and the self-hosted ntfy topics | Lifecycle events, manual messages and priorities |
 
 Every skill contains an upstream-compatible `SKILL.md` adhering to the Agent Skills standard (YAML frontmatter with `name` and `description`).
 

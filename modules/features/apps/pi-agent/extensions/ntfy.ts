@@ -34,17 +34,10 @@ async function notify(
   }
 }
 
-function summarise(value: unknown): string {
-  if (typeof value === "string") return value;
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
-}
-
 export default function (pi: ExtensionAPI) {
   // agent_settled is final: Pi will not auto-retry or continue on its own.
+  // The event cannot tell a good outcome from a bad one, so the skill asks the
+  // agent to send a manual message when the work did not actually succeed.
   pi.on("agent_settled", async (event, ctx) => {
     if (event.aborted) {
       await notify(
@@ -62,19 +55,6 @@ export default function (pi: ExtensionAPI) {
       `Run finished in ${ctx.cwd}`,
       "default",
       "white_check_mark",
-      ctx.signal,
-    );
-  });
-
-  // Any tool that returns an error, including a failed shell command.
-  pi.on("tool_result", async (event, ctx) => {
-    if (!event.isError) return;
-
-    await notify(
-      `Pi tool failed: ${event.toolName}`,
-      summarise(event.content).slice(0, 1500),
-      "high",
-      "warning",
       ctx.signal,
     );
   });
