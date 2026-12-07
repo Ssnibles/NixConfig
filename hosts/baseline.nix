@@ -31,6 +31,7 @@
       defaultProvider = lib.mkDefault "deepseek";
       defaultModel = lib.mkDefault "deepseek-flash";
       extensions = lib.mkDefault [ ../modules/features/apps/pi-agent/extensions/ntfy.ts ];
+      skills = lib.mkDefault [ ../modules/features/apps/pi-agent/skills/ntfy ];
     };
 
     syncthing.enable = lib.mkDefault true;

@@ -26,6 +26,7 @@ the rules file instead.
 | [`assignment-report`](assignment-report/SKILL.md) | Answering a brief in an assignment, report or design doc | `typst-snippets` |
 | [`revision-sheets`](revision-sheets/SKILL.md) | Making a cram sheet or active-recall question bank | `typst-snippets` |
 | [`ebook-library`](ebook-library/SKILL.md) | Curating a Calibre library or Kobo reader | — |
+| [`ntfy`](ntfy/SKILL.md) | Sending Pi notifications or explaining the ntfy topics | — |
 
 `programming-conventions` adds the rules for code work. `typst-snippets` is the foundation for
 the notes skills: it defines the shared theme, the helper functions
