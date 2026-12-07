@@ -154,7 +154,7 @@ _: {
       };
 
       config = lib.mkIf (cfg != { }) {
-        system.activationScripts.live-links =
+        system.activationScripts.liveLinks =
           "set -eu\n" + lib.concatStringsSep "\n" (lib.mapAttrsToList render cfg);
       };
     };

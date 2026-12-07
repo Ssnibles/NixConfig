@@ -58,7 +58,6 @@
         ];
 
         hjem.users."${config.username}" = {
-          enable = true;
           files = {
             ".config/quickshell/Colours.qml" = {
               text = ''
@@ -95,7 +94,7 @@
 
         # Link the QML files into ~/.config/quickshell. Only links back into the
         # source tree are pruned, so the Hjem managed Colours.qml is left alone.
-        nixos.liveLinks."quickshell-config" = {
+        nixos.liveLinks.quickshellConfig = {
           source = "${config.nixos.configRepo}/modules/features/desktop-env/quickshell/config";
           target = ".config/quickshell";
           contents = true;

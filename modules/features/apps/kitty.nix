@@ -107,7 +107,7 @@ _: {
         defaultTerminal = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = "Set Kitty as the default terminal in features.default-apps.terminal.";
+          description = "Set Kitty as the default terminal in features.defaultApps.terminal.";
         };
 
         fontFamily = lib.mkOption {
@@ -144,12 +144,11 @@ _: {
 
         hjem.users."${config.username}".files = {
           ".config/kitty/kitty.conf" = {
-            clobber = true;
             text = kittyConfig;
           };
         };
 
-        features.default-apps.terminal = lib.mkIf cfg.defaultTerminal (lib.mkDefault "kitty");
+        features.defaultApps.terminal = lib.mkIf cfg.defaultTerminal (lib.mkDefault "kitty");
       };
     };
 }

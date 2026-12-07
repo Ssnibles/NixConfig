@@ -8,10 +8,10 @@ _: {
       ...
     }:
     let
-      cfg = config.features.podman-vm;
+      cfg = config.features.podmanVm;
     in
     {
-      options.features.podman-vm.enable = lib.mkEnableOption "the Podman container and virtualisation stack with Distrobox";
+      options.features.podmanVm.enable = lib.mkEnableOption "the Podman container and virtualisation stack with Distrobox";
 
       config = lib.mkIf cfg.enable {
         virtualisation = {

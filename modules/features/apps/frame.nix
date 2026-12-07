@@ -23,12 +23,12 @@ _: {
       };
 
       # Add the icon to the hicolor theme for the desktop entry.
-      frame-icon = pkgs.runCommand "frame-icon" { } ''
+      frameIcon = pkgs.runCommand "frame-icon" { } ''
         install -Dm644 ${../../../assets/frame.svg} \
           $out/share/icons/hicolor/scalable/apps/frame.svg
       '';
 
-      frame-desktop = pkgs.makeDesktopItem {
+      frameDesktop = pkgs.makeDesktopItem {
         name = "frame";
         desktopName = "Frame";
         genericName = "Frame";
@@ -53,8 +53,8 @@ _: {
       config = lib.mkIf cfg.enable {
         environment.systemPackages = [
           frame
-          frame-icon
-          frame-desktop
+          frameIcon
+          frameDesktop
         ];
 
         # The container has no udev, so the rules run on the host and rely on

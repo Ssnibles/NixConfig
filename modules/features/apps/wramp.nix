@@ -15,7 +15,7 @@ _: {
       setupScript = "${config.nixos.configRepo}/assets/setup_wramp.sh";
 
       # Run each WRAMP tool inside the container. wsim launches the simulator.
-      wramp-tools = [
+      wrampTools = [
         "wasm"
         "wlink"
         "wobj"
@@ -25,7 +25,7 @@ _: {
         "wsim"
       ];
 
-      wsim-desktop = pkgs.makeDesktopItem {
+      wsimDesktop = pkgs.makeDesktopItem {
         name = "wsim";
         desktopName = "WRAMP Simulator";
         comment = "Simulator for the WRAMP CPU";
@@ -40,9 +40,9 @@ _: {
 
       config = lib.mkIf cfg.enable {
         environment.systemPackages = [
-          wsim-desktop
+          wsimDesktop
         ]
-        ++ map (name: mkDistroboxTool { inherit container setupScript name; }) wramp-tools;
+        ++ map (name: mkDistroboxTool { inherit container setupScript name; }) wrampTools;
       };
     };
 }

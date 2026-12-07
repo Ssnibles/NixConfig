@@ -217,11 +217,11 @@
       # Link the Lua tree into ~/.config/nvim. Root gets the same link so
       # `sudo nvim` runs the same configuration.
       nixos.liveLinks = {
-        "nvim-config" = {
+        nvimConfig = {
           source = "${config.nixos.configRepo}/modules/features/nvim-src";
           target = ".config/nvim";
         };
-        "nvim-config-root" = {
+        nvimConfigRoot = {
           source = "${config.nixos.configRepo}/modules/features/nvim-src";
           target = ".config/nvim";
           user = "root";

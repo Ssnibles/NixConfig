@@ -579,7 +579,6 @@ _: {
         };
 
         hjem.users."${config.username}" = {
-          enable = true;
           files = {
             # Hide the normal Firefox entry so only Developer Edition appears.
             ".local/share/applications/firefox.desktop".text = ''
@@ -633,22 +632,22 @@ _: {
         # refresh or restart without a rebuild.
         nixos.liveLinks = lib.mkMerge [
           {
-            "firefox-startpage" = {
+            firefoxStartpage = {
               source = "${config.nixos.configRepo}/modules/features/apps/startpage";
               target = ".mozilla/firefox/${cfg.profileName}/startpage";
               contents = true;
             };
-            "firefox-tridactylrc-config" = {
+            firefoxTridactylrcConfig = {
               source = "${config.nixos.configRepo}/modules/features/apps/firefox/tridactylrc";
               target = ".config/tridactyl/tridactylrc";
             };
-            "firefox-tridactylrc-home" = {
+            firefoxTridactylrcHome = {
               source = "${config.nixos.configRepo}/modules/features/apps/firefox/tridactylrc";
               target = ".tridactylrc";
             };
           }
           (lib.mkIf (cfg.enableCustomCss && cfg.userChromeFile != null) {
-            "firefox-userchrome" = {
+            firefoxUserchrome = {
               source =
                 if cfg.userChromeFile == ./userChrome.css then
                   "${config.nixos.configRepo}/modules/features/apps/firefox/userChrome.css"
@@ -658,7 +657,7 @@ _: {
             };
           })
           (lib.mkIf (cfg.enableCustomCss && cfg.userContentFile != null) {
-            "firefox-usercontent" = {
+            firefoxUsercontent = {
               source =
                 if cfg.userContentFile == ./userContent.css then
                   "${config.nixos.configRepo}/modules/features/apps/firefox/userContent.css"

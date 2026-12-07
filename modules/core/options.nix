@@ -6,7 +6,7 @@
 # the config's public option namespace. Host metadata lives under `nixos.*`.
 _: {
   flake.nixosModules.shared =
-    { lib, ... }:
+    { config, lib, ... }:
     {
       options = {
         username = lib.mkOption {
@@ -25,7 +25,7 @@ _: {
           description = "Active wallpaper filename located in assets/wallpapers/.";
         };
 
-        wallpaper-destinations = lib.mkOption {
+        wallpaperDestinations = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
           apply = lib.unique;
@@ -56,6 +56,15 @@ _: {
           Regexes for known harmless journal messages. Used for systemd
           LogFilterPatterns and the boot error notification.
         '';
+      };
+
+      # systemd wants the noise patterns as extended regexes prefixed with `~`.
+      # Derive it once so every unit filters the same set.
+      options.nixos.journalLogFilterPatterns = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = map (pattern: "~${pattern}") config.nixos.journalNoisePatterns;
+        defaultText = lib.literalExpression ''map (pattern: "~''${pattern}") config.nixos.journalNoisePatterns'';
+        description = "systemd LogFilterPatterns built from nixos.journalNoisePatterns.";
       };
     };
 }

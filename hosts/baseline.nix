@@ -7,7 +7,7 @@
     mangowc.enable = lib.mkDefault true;
     quickshell.enable = lib.mkDefault true;
     vicinae.enable = lib.mkDefault true;
-    default-apps.enable = lib.mkDefault true;
+    defaultApps.enable = lib.mkDefault true;
 
     helium = {
       enable = lib.mkDefault true;
@@ -23,7 +23,7 @@
     beets.enable = lib.mkDefault true;
     frame.enable = lib.mkDefault true;
 
-    pi-agent = {
+    piAgent = {
       enable = lib.mkDefault true;
       interactiveChoice = lib.mkDefault true;
       gitCheckpoint = lib.mkDefault true;
@@ -31,12 +31,11 @@
       defaultProvider = lib.mkDefault "deepseek";
       defaultModel = lib.mkDefault "deepseek-flash";
       extensions = lib.mkDefault [ ../modules/features/apps/pi-agent/extensions/ntfy.ts ];
-      skills = lib.mkDefault [ ../modules/features/apps/pi-agent/skills/ntfy ];
     };
 
     syncthing.enable = lib.mkDefault true;
     tailscale.enable = lib.mkDefault true;
-    podman-vm.enable = lib.mkDefault true;
+    podmanVm.enable = lib.mkDefault true;
     bluetooth.enable = lib.mkDefault true;
     flatpak.enable = lib.mkDefault true;
   };

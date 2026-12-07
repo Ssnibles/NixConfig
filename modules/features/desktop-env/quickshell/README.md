@@ -29,7 +29,7 @@ All QML code lives in `config/` and is symlinked to `~/.config/quickshell/` by `
 | --- | --- |
 | **System Packages** | `quickshell` (unstable) is installed into the environment. |
 | **`Colours.qml`** | Generated from `config.theme.colours` into `~/.config/quickshell/Colours.qml` via Hjem. |
-| **Config Symlinks** | `nixos.liveLinks` (`quickshell-config`) links every file in `config/*` into `~/.config/quickshell`. |
+| **Config Symlinks** | `nixos.liveLinks` (`quickshellConfig`) links every file in `config/*` into `~/.config/quickshell`. |
 | **Permissions** | Symlinks and target directories are owned by the active user. |
 
 Subdirectories are symlinked as directories, so a new file inside `bar/`, `common/`, `services/` and so on is live immediately. A new file at the top level of `config/` only appears in `~/.config/quickshell` after a `nixos-rebuild switch` (activation recreates the per-file links). Add new singletons under `services/` or another existing directory to avoid that rebuild.

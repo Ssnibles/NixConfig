@@ -18,7 +18,7 @@ _: {
       # half, so wineasio64.dll is looked up as wineasio.dll. The nixpkgs
       # package cannot rename its own output, so point WINEDLLPATH at a tree
       # that carries both names.
-      wineasio-dlls = pkgs.runCommandLocal "wineasio-dlls" { } ''
+      wineasioDlls = pkgs.runCommandLocal "wineasio-dlls" { } ''
         mkdir -p $out/x86_64-windows $out/x86_64-unix
         ln -s ${pkgs.wineasio}/lib/wine/x86_64-windows/wineasio64.dll $out/x86_64-windows/wineasio.dll
         ln -s ${pkgs.wineasio}/lib/wine/x86_64-unix/wineasio64.dll.so $out/x86_64-unix/wineasio.dll.so
@@ -27,7 +27,7 @@ _: {
       # WineASIO defaults to a 1024 sample buffer, about 21 ms per block. Seed
       # 256 once; after that the ASIO panel owns these keys and the import is
       # skipped.
-      wineasio-defaults = pkgs.writeText "wineasio-defaults.reg" ''
+      wineasioDefaults = pkgs.writeText "wineasio-defaults.reg" ''
         REGEDIT4
 
         [HKEY_CURRENT_USER\Software\Wine\WineASIO]
@@ -53,7 +53,7 @@ _: {
           export WINEPREFIX="$prefix/prefix"
           export WINEARCH=win64
           export WINEDEBUG="''${WINEDEBUG:--all}"
-          export WINEDLLPATH="${wineasio-dlls}"
+          export WINEDLLPATH="${wineasioDlls}"
 
           # WineASIO links libjack.so.0 and the store copy is the one that
           # talks to PipeWire's JACK server.
@@ -73,7 +73,7 @@ _: {
 
             if ! wine reg query 'HKLM\Software\ASIO\WineASIO' >/dev/null 2>&1; then
               wine regsvr32 /s 'C:\windows\system32\wineasio64.dll'
-              wine reg import "$(winepath -w ${wineasio-defaults})"
+              wine reg import "$(winepath -w ${wineasioDefaults})"
             fi
           }
 

@@ -58,9 +58,9 @@
   # Low latency and steady frame pacing for games.
   powerManagement.cpuFreqGovernor = lib.mkDefault "performance";
 
-  # Disabled while OpenLogi owns the receivers and ships its own 046d hidraw
-  # rules. Re-enable if the Solaar permission rules are ever needed again.
-  # hardware.logitech.wireless.enable = true;
+  # hardware.logitech.wireless is left off while OpenLogi owns the receivers
+  # and ships its own 046d hidraw rules. It is only needed again if the Solaar
+  # permission rules come back.
 
   # Spread interrupts across cores for gaming throughput.
   services.irqbalance.enable = true;

@@ -27,7 +27,6 @@ _: {
         };
 
         hjem.users."${config.username}" = {
-          enable = true;
           files = {
             ".config/shikane/config.toml" = {
               text = ''

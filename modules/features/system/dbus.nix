@@ -78,12 +78,12 @@ _: {
         dbus-broker = {
           restartIfChanged = false;
           restartTriggers = lib.mkForce [ ];
-          serviceConfig.LogFilterPatterns = map (p: "~${p}") config.nixos.journalNoisePatterns;
+          serviceConfig.LogFilterPatterns = config.nixos.journalLogFilterPatterns;
         };
         dbus = {
           restartIfChanged = false;
           restartTriggers = lib.mkForce [ ];
-          serviceConfig.LogFilterPatterns = map (p: "~${p}") config.nixos.journalNoisePatterns;
+          serviceConfig.LogFilterPatterns = config.nixos.journalLogFilterPatterns;
         };
       };
 

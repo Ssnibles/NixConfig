@@ -2,7 +2,6 @@
 _: {
   flake.nixosModules.shared =
     {
-      pkgs,
       lib,
       config,
       ...
@@ -24,8 +23,6 @@ _: {
           allowedUDPPorts = [ config.services.tailscale.port ];
           checkReversePath = "loose";
         };
-
-        environment.systemPackages = [ pkgs.tailscale ];
       };
     };
 }

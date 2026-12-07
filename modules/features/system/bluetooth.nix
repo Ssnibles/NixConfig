@@ -8,16 +8,13 @@ _: {
       config = lib.mkIf config.features.bluetooth.enable {
         hardware.bluetooth = {
           enable = true;
-          powerOnBoot = lib.mkDefault true;
           disabledPlugins = [ "bap" ];
         };
 
         services.blueman.enable = true;
 
         # This message is harmless and only adds noise to the journal.
-        systemd.services.bluetooth.serviceConfig.LogFilterPatterns = map (
-          p: "~${p}"
-        ) config.nixos.journalNoisePatterns;
+        systemd.services.bluetooth.serviceConfig.LogFilterPatterns = config.nixos.journalLogFilterPatterns;
       };
     };
 }

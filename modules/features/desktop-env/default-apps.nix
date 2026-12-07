@@ -7,7 +7,7 @@ _: {
       ...
     }:
     let
-      cfg = config.features.default-apps;
+      cfg = config.features.defaultApps;
 
       # Standard web and protocol types.
       webMimeTypes = [
@@ -111,7 +111,7 @@ _: {
         // cfg.extraAssociations;
     in
     {
-      options.features.default-apps = {
+      options.features.defaultApps = {
         enable = lib.mkEnableOption "centralised default applications and MIME associations";
 
         browser = lib.mkOption {
@@ -156,7 +156,7 @@ _: {
       };
 
       config = lib.mkIf cfg.enable {
-        features.default-apps.browser = lib.mkDefault (
+        features.defaultApps.browser = lib.mkDefault (
           let
             browsers = [
               "helium"
@@ -179,6 +179,9 @@ _: {
             DEFAULT_BROWSER = cfg.browser;
           })
         ];
+
+        # Do not set xdg.portal.xdgOpenUsePortal. It sends xdg-open through the
+        # portal, which shows a chooser instead of the configured mimeapps.list.
 
         # System level defaults in /etc/xdg/mimeapps.list.
         xdg.mime = {
