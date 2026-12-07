@@ -193,6 +193,55 @@
         extensionCrx.${slug}
           or (throw "features.helium.extensions.packages: no extension named '${slug}' (add a helium-ext-${slug} input to flake.nix)");
 
+      # Chromium reports an unpacked extension loaded with --load-extension as
+      # newly installed on every start, so an install page turns into a tab on
+      # every launch. Dark Reader's opens darkreader.org/help, which asks for
+      # donations. Removing the call leaves the surrounding if block valid.
+      extensionPatches = {
+        darkreader = ''
+          substituteInPlace $out/background/index.js \
+            --replace-fail 'chrome.tabs.create({url: getHelpURL()});' ';'
+        '';
+
+        # Replace Vimium's defaults, so the mappings apply without a settings
+        # restore. Anything changed in vimium://options is stored separately
+        # and still takes precedence.
+        vimium = ''
+          cat >> $out/lib/settings.js <<'VIMIUM_DEFAULTS'
+          Object.assign(defaultOptions, ${builtins.toJSON vimiumSettings});
+          VIMIUM_DEFAULTS
+        '';
+      };
+
+      # Chromium caches an extension's service worker script against its URL and
+      # never revalidates it, and it re-reads `background.service_worker` only
+      # when the manifest version changes. A changed worker therefore needs both
+      # a new URL and a new version: with only the URL changed, the stored
+      # registration keeps pointing at the old file, the worker never starts
+      # (DidStartWorkerFail 18), and everything that talks to the background dies.
+      #
+      # One build number drives both, so they always move together and can never
+      # disagree. It is the top 16 bits of the tree hash, which is exactly the
+      # range a version component allows. Unpacked extensions accept the number
+      # going down as well as up, so no ordering is needed. The whole tree is
+      # hashed because the worker's module graph is cached with it, and the
+      # worker keeps its directory so relative imports still resolve.
+      hashServiceWorker = ''
+        worker=$(jq -r '.background.service_worker // empty' $out/manifest.json)
+        if [ -n "$worker" ]; then
+          tree_hash=$(cd $out && find . -type f -print0 | sort -z \
+            | xargs -0 sha256sum | sha256sum)
+          build=$(( 0x''${tree_hash:0:4} ))
+          version=$(jq -r '.version' $out/manifest.json | cut -d. -f1-3)
+          target="''${worker%.js}.$build.js"
+          mv "$out/$worker" "$out/$target"
+          jq --arg worker "$target" --arg version "$version.$build" \
+            '.background.service_worker = $worker | .version = $version' \
+            $out/manifest.json > manifest.json
+          mv manifest.json $out/manifest.json
+        fi
+      '';
+
       # A CRX3 file is the "Cr24" magic, a version, a 4 byte header length,
       # then the zip payload.
       unpackCrx =
@@ -219,6 +268,9 @@
             # An unpacked copy must not keep pointing at the store update URL.
             jq 'del(.update_url)' $out/manifest.json > manifest.json
             mv manifest.json $out/manifest.json
+
+            ${extensionPatches.${name} or ""}
+            ${hashServiceWorker}
           '';
 
       extensionPackages = lib.optionalAttrs cfg.extensions.enable (
@@ -236,17 +288,9 @@
         newTabDestination = "browserNewTabPage";
       };
 
-      vimiumExtension = pkgs.runCommandLocal "vimium" { } ''
-        cp -r ${unpackCrx "vimium" inputs.helium-vimium} $out
-        chmod -R u+w $out
-
-        # Replace Vimium's defaults, so the mappings apply without a settings
-        # restore. Anything changed in vimium://options is stored separately
-        # and still takes precedence.
-        cat >> $out/lib/settings.js <<'EOF'
-        Object.assign(defaultOptions, ${builtins.toJSON vimiumSettings});
-        EOF
-      '';
+      # Vimium carries the mappings from vimiumrc as defaults (see
+      # extensionPatches above), so it unpacks like any other extension.
+      vimiumExtension = unpackCrx "vimium" inputs.helium-vimium;
 
       # Every entry is a fixed path under extensionDir, so neither the flag
       # list nor the extension IDs change when an extension is updated.
@@ -586,8 +630,8 @@
               Slugs to load. The default is every extension declared in
               flake.nix as a helium-ext-<slug> CRX input, so adding one there is
               enough; set this explicitly to leave one out. uBlock Origin is
-              among them: the store delisted it, so its input points at the
-              official GitHub release instead.
+              not one of them: Helium bundles its own build, and a second copy
+              filters every request twice.
             '';
           };
         };
@@ -603,17 +647,16 @@
           };
 
           hjem.users."${config.username}" = {
-            enable = true;
             files = managedFiles;
           };
 
-          system.activationScripts.helium-extensions-prune.text = pruneScript;
-          system.activationScripts.helium-extensions-sync.text = syncScript;
+          system.activationScripts.heliumExtensionsPrune.text = pruneScript;
+          system.activationScripts.heliumExtensionsSync.text = syncScript;
         })
 
         # The page files are live links; colours.css is managed above.
         (lib.mkIf (cfg.enable && cfg.enableCustomStartpage) {
-          nixos.liveLinks."helium-startpage" = {
+          nixos.liveLinks.heliumStartpage = {
             source = "${config.nixos.configRepo}/modules/features/apps/startpage";
             target = ".config/helium/startpage";
             contents = true;
