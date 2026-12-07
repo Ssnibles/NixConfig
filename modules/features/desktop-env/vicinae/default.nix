@@ -5,6 +5,7 @@ _: {
       pkgs,
       lib,
       config,
+      mkWaylandService,
       ...
     }:
     let
@@ -24,7 +25,7 @@ _: {
         orange
         ;
 
-      clipboard-history-script = pkgs.writeShellScript "vicinae-clipboard-history" ''
+      clipboardHistoryScript = pkgs.writeShellScript "vicinae-clipboard-history" ''
         # @vicinae.schemaVersion 1
         # @vicinae.title Clipboard History
         # @vicinae.mode silent
@@ -41,10 +42,9 @@ _: {
         environment.systemPackages = with pkgs; [ vicinae ];
 
         hjem.users."${config.username}" = {
-          enable = true;
           files = {
             ".local/share/vicinae/scripts/clipboard-history" = {
-              source = clipboard-history-script;
+              source = clipboardHistoryScript;
               executable = true;
             };
             ".local/share/vicinae/snippets/.keep" = {
@@ -118,30 +118,19 @@ _: {
           };
         };
 
-        systemd.user.services.vicinae-server = {
+        systemd.user.services.vicinae-server = mkWaylandService {
           description = "Vicinae application launcher server";
-          wantedBy = [ "wayland-session.target" ];
-          after = [ "wayland-session.target" ];
-          partOf = [ "wayland-session.target" ];
+          execStart = "${pkgs.vicinae}/bin/vicinae server";
           # Vicinae uses pactl for audio, but PipeWire does not put the
           # PulseAudio tools on PATH. Add them so the audio provider works.
-          path = [
-            config.system.path
-            pkgs.pulseaudio
-          ];
+          path = [ pkgs.pulseaudio ];
           environment = {
             QT_QPA_PLATFORM = "wayland;xcb";
             ELECTRON_OZONE_PLATFORM_HINT = "auto";
           };
-          serviceConfig = {
-            Type = "simple";
-            ExecStartPre = [
-              "${pkgs.coreutils}/bin/mkdir -p %h/.local/share/vicinae/snippets"
-            ];
-            ExecStart = "${pkgs.vicinae}/bin/vicinae server";
-            Restart = "on-failure";
-            RestartSec = 2;
-          };
+          serviceConfig.ExecStartPre = [
+            "${pkgs.coreutils}/bin/mkdir -p %h/.local/share/vicinae/snippets"
+          ];
         };
       };
     };

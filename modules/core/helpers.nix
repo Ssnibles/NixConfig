@@ -12,7 +12,6 @@
     # both read this, so per-system packages and the system do not drift apart.
     lib.nixpkgsConfig = {
       allowUnfree = true;
-      permittedInsecurePackages = [ ];
     };
 
     lib.mkSingleScript =
@@ -75,12 +74,14 @@
             description,
             execStart,
             path ? [ ],
+            environment ? { },
             type ? "simple",
             restart ? "on-failure",
             restartSec ? 2,
+            serviceConfig ? { },
           }:
           {
-            inherit description;
+            inherit description environment;
             wantedBy = [ "wayland-session.target" ];
             after = [ "wayland-session.target" ];
             partOf = [ "wayland-session.target" ];
@@ -95,7 +96,8 @@
               ExecStart = execStart;
               Restart = restart;
               RestartSec = restartSec;
-            };
+            }
+            // serviceConfig;
           };
       };
   };

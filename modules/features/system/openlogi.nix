@@ -8,6 +8,7 @@ _: {
       pkgs,
       lib,
       config,
+      mkWaylandService,
       ...
     }:
     let
@@ -49,25 +50,17 @@ _: {
         # Start after the compositor imports WAYLAND_DISPLAY, DISPLAY, and
         # XDG_CURRENT_DESKTOP into systemd --user so openlogi-overlay can open
         # the Actions Ring window on Wayland.
-        systemd.user.services.openlogi-agent = {
+        systemd.user.services.openlogi-agent = mkWaylandService {
           description = "OpenLogi background agent";
-          wantedBy = [ "wayland-session.target" ];
-          partOf = [ "wayland-session.target" ];
-          after = [ "wayland-session.target" ];
-
+          execStart = lib.getExe' pkgs.openlogi "openlogi-agent";
           # Button scripts run through /bin/sh with this unit's environment.
           # Put the compositor IPC client on PATH so RunShellCommand bindings
           # such as `mmsg dispatch toggle_special_tag` can reach the session.
           path = lib.optionals config.features.mangowc.enable [
             config.programs.mango.package
           ];
-
-          serviceConfig = {
-            Type = "simple";
-            ExecStart = lib.getExe' pkgs.openlogi "openlogi-agent";
-            Restart = "on-failure";
-            RestartSec = 5;
-          };
+          restart = "on-failure";
+          restartSec = 5;
         };
       };
     };

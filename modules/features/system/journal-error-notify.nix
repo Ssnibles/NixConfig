@@ -5,6 +5,7 @@ _: {
       pkgs,
       lib,
       config,
+      mkWaylandService,
       ...
     }:
     let
@@ -37,14 +38,11 @@ _: {
         checkBootJournalErrors
       ];
 
-      systemd.user.services.check-boot-journal-errors = {
+      systemd.user.services.check-boot-journal-errors = mkWaylandService {
         description = "Check journalctl for boot errors and trigger desktop notification";
-        wantedBy = [ "wayland-session.target" ];
-        after = [ "wayland-session.target" ];
-        serviceConfig = {
-          Type = "oneshot";
-          ExecStart = "${checkBootJournalErrors}/bin/check-boot-journal-errors";
-        };
+        execStart = "${checkBootJournalErrors}/bin/check-boot-journal-errors";
+        type = "oneshot";
+        restart = "no";
       };
     };
 }
