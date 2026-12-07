@@ -6,6 +6,10 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 
 ## Wiki Articles
 
+### Learning & Reference
+- **[Learning Nix, NixOS & the Flake Ecosystem](learning-nix.md)**  
+  A staged reading path for the Nix language, the CLI and store, NixOS modules, flakes, packaging and operations: a first read and reference for each stage, exercises against this repository, language traps, and where each concept lives in the tree.
+
 ### Core Desktop & Shell Frameworks
 - **[Wayland Compositors Guide](compositors.md)**  
   Architecture and configuration for MangoWC (DWM-style tiling, gestures, screenshots), Niri (infinite scrollable tiling), Hyprland (Lua configuration), Shikane multi-monitor display daemon, and Vicinae application launcher.
@@ -20,7 +24,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 
 ### Developer Toolchains & Editors
 - **[Development Shells](dev-shells.md)**
-  One flake `devShell` per toolchain in `modules/devshells/`, and one flake template per shell in `templates/`: the per-project `flake.nix`, the `mkDevShell` override helper, the `dev-init` wrapper, the shared environment, how to add a shell and template, the repository shell, and the checks.
+  One shell per language in `templates/<name>/shell.nix`, and one flake template per shell in `templates/<name>/flake.nix`: the standard workflow, the per-project `flake.nix`, adding and removing packages, custom commands, overlays and pinning, adding or removing a template, the repository shell, and troubleshooting.
 - **[Declarative Neovim & Lua Plugins](neovim.md)**  
   Declarative Neovim built from the nightly overlay and customised via modular Lua files in `modules/features/nvim-src/`. Covers language servers (`qmlls` and `zls` wrappers), Blink.cmp, Conform formatters, Gitsigns, the Oil and neo-tree file views, and floating `jjui` integration.
 - **[Jujutsu (jj) Cheat Sheet](jujutsu.md)**  
@@ -70,7 +74,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **Quickshell UI** | `modules/features/desktop-env/quickshell/` | `modules/features/desktop-env/quickshell/config/` | [quickshell.md](quickshell.md) |
 | **Live Link Registry** | `modules/core/live-links.nix` | Declarative symlink engine with `contents = true` | [neovim.md](neovim.md) / [quickshell.md](quickshell.md) |
 | **Terminal & Multiplexers** | `modules/features/apps/kitty.nix`, `modules/features/shell/` | `modules/features/shell/pet/`, `tmux.nix`, `zellij.nix`, `zellij-plugin/` | [terminal-workflow.md](terminal-workflow.md) |
-| **Development Shells** | `modules/devshells/`, `modules/core/checks.nix`, `modules/core/templates.nix` | `templates/`, `modules/packages/dev-init/`, `modules/packages/boilerplate/` | [dev-shells.md](dev-shells.md) |
+| **Development Shells** | `templates/*/shell.nix`, `modules/core/devshells.nix`, `modules/core/checks.nix`, `modules/core/templates.nix` | `templates/`, `modules/packages/dev-init/`, `modules/packages/boilerplate/` | [dev-shells.md](dev-shells.md) |
 | **Declarative Neovim** | `modules/features/apps/neovim.nix` | `modules/features/nvim-src/` | [neovim.md](neovim.md) |
 | **Jujutsu (jj)** | `modules/features/shell/cli.nix` | `~/.config/jj/config.toml` | [jujutsu.md](jujutsu.md) |
 | **Pi Agent** | `modules/features/apps/pi-agent.nix` | `pi-agent/skills/`, `pi.nix` | [ai-tools.md](ai-tools.md) |
