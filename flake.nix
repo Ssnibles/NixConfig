@@ -109,13 +109,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Minecraft Bedrock (Windows GDK build) on Linux, via Wine/Proton with
-    # native Xbox sign-in. The flake exposes a single wrapped package.
-    bedrock-on-linux = {
-      url = "github:Wyze3306/BedrockOnLinux";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Helium extensions, keyed by the slug features.helium.extensions.packages
     # uses: every input named helium-ext-<slug> is loaded. Each input is the CRX
     # file itself, so `nix flake update` moves it and no hash is written down in

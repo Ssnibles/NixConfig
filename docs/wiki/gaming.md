@@ -17,7 +17,7 @@ The gaming stack configured in `modules/features/apps/gaming.nix` provides a hig
 | **MangoHud** | Telemetry Overlay | Real-time on-screen display for FPS, frame times, CPU/GPU temperatures |
 | **DualSense Stack** | PS5 Controller Support | Native `hid-playstation` kernel drivers, udev rules, `dualsense-pair` CLI |
 | **Sober** | Roblox Client | Community-built Roblox client (`org.vinegarhq.Sober`) installed from Flathub as a sandboxed app (see the [Flatpak Guide](flatpak.md)) |
-| **Minecraft** | Java & Bedrock Editions | PrismLauncher (Temurin 21 JDK) & BedrockOnLinux (Wine GDK with Xbox sign-in) |
+| **Minecraft** | Java Edition | PrismLauncher (Temurin 21 JDK) |
 
 ---
 
@@ -35,7 +35,7 @@ nixpkgs.overlays = [
 Millennium injects CSS and JavaScript customisation directly into Steam's Chromium-based interface without breaking across client updates. This allows installing custom dark themes, minimal navigation bars, and custom library views.
 
 ### Managing Compatibility Tools (Proton-GE)
-For titles requiring non-standard Proton builds, you can invoke `protonup` on-demand (also available via navi cheats):
+For titles requiring non-standard Proton builds, you can invoke `protonup` on-demand (also available via pet snippets):
 
 ```bash
 nix shell nixpkgs#protonup-ng -c protonup
@@ -120,15 +120,10 @@ Sober is declared in [`modules/features/system/flatpak/default.nix`](../../modul
 
 ---
 
-## Minecraft (Java & Bedrock Editions)
+## Minecraft (Java Edition)
 
-Gaming capabilities include both Java and Bedrock editions configured in [`modules/features/apps/minecraft.nix`](../../modules/features/apps/minecraft.nix):
+Java Edition is configured in [`modules/features/apps/minecraft.nix`](../../modules/features/apps/minecraft.nix):
 
-### 1. Java Edition (Prism Launcher)
+### Java Edition (Prism Launcher)
 - **Multi-Instance Launcher**: Packaged via `prismlauncher`, allowing isolated instance setups, custom modloader installation (Fabric, Quilt, Forge, NeoForge), and per-instance modpack management.
 - **Optimised Java Runtime**: Bundles Eclipse Temurin 21 OpenJDK (`pkgs.temurin-bin-21`), providing high-performance garbage collection (ZGC / Shenandoah) and mod compatibility for modern Minecraft releases.
-
-### 2. Bedrock Edition (BedrockOnLinux)
-- **Windows GDK Wine Runner**: Uses [BedrockOnLinux](https://github.com/Wyze3306/BedrockOnLinux) to run the official Windows x86_64 GDK build under Wine.
-- **Native Xbox Live Authentication**: Supports full Microsoft / Xbox Live account sign-in, realm connectivity, and crossplay with friends on consoles and mobile devices.
-- **Convenient Launchers**: Provides desktop integration and the CLI command `bedrock-launcher` to automate game startup, Wine environment staging, and Discord Rich Presence.
