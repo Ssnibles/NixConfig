@@ -251,7 +251,6 @@
       hjem.users.${config.username}.files = {
 
         ".config/fish/config.fish" = {
-          clobber = true;
           text = ''
             set -g fish_color_autosuggestion '#${c.fgDim}'
             set -g fish_color_comment '#${c.bgSubtle}'

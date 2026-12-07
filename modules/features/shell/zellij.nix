@@ -54,24 +54,20 @@ _: {
 
       hjem.users.${config.username}.files = {
         ".config/zellij/config.kdl" = {
-          clobber = true;
           text = files.config;
         };
 
         # The keymap is a keybind preset. Zellij reads presets from here by
         # default; the settings screen lists and dumps it too.
         ".config/zellij/keybinds/nixos.kdl" = {
-          clobber = true;
           text = files.keybinds;
         };
 
         ".config/zellij/themes/nixos.kdl" = {
-          clobber = true;
           text = files.theme;
         };
 
         ".config/zellij/layouts/minimal.kdl" = {
-          clobber = true;
           text = files.layout;
         };
 
@@ -79,7 +75,6 @@ _: {
         # store paths in the config. The file has to be writable for zellij to
         # save later changes, hence the copy instead of a store symlink.
         ".cache/zellij/permissions.kdl" = {
-          clobber = true;
           type = "copy";
           permissions = "644";
           text = ''
@@ -97,7 +92,6 @@ _: {
 
         # Session picker, like the tmux ta helper.
         ".config/fish/functions/za.fish" = {
-          clobber = true;
           text = ''
             function za --description "Attach to (or start) a zellij session"
                 if test (count $argv) -gt 0

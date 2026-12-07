@@ -100,7 +100,6 @@ _: {
 
         hjem.users.${config.username}.files = {
           ".config/fish/functions/ta.fish" = {
-            clobber = true;
             text = ''
               function ta --description "Smart tmux session manager with sesh"
                   if test (count $argv) -gt 0
@@ -113,7 +112,6 @@ _: {
           };
 
           ".config/sesh/sesh.toml" = {
-            clobber = true;
             text = ''
               [default_session]
               startup_command = "${pkgs.fish}/bin/fish"

@@ -35,10 +35,8 @@
           fd
           file
           fzf
-          git
           gh
           gh-dash
-          gnupg
           gping
           hexyl
           libnotify
@@ -78,7 +76,6 @@
           };
 
           ".gitconfig" = {
-            clobber = true;
             text = ''
               [user]
                 name = Ssnibles
@@ -95,7 +92,6 @@
           # tealdeer has no pages cached on a fresh system, so fetch them on
           # first use instead of failing with "Page cache not found".
           ".config/tealdeer/config.toml" = {
-            clobber = true;
             text = ''
               [updates]
               auto_update = true
@@ -105,7 +101,6 @@
           # Jujutsu reads its global config from ~/.config/jj/config.toml.
           # Per-repository identity is set with jj config set --repo.
           ".config/jj/config.toml" = {
-            clobber = true;
             text = ''
               [user]
               name = "Ssnibles"
@@ -142,7 +137,6 @@
           # backgrounds, which is hard to read on a dark terminal. Set both
           # cases explicitly.
           ".config/jjui/config.toml" = {
-            clobber = true;
             text =
               let
                 c = config.theme.colours;
