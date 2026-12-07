@@ -50,14 +50,17 @@ loader skips it, as it does with every other `_`-prefixed file.
   above the panes. `pane_frame_style "none"` removes pane frames, so panes touch
   and no title row eats space.
 - **Bar layout.**
-  `[leader] [session] [1 tab] [2 tab] ... [~/path]`
+  `[leader] [session] [1 · nvim] [2 · fish] ... [~/path]`
   - The leader pill appears only while the leader mode is active: yellow
     background, bar-coloured text.
   - The session pill is accent text on the bar background.
   - The focused tab is accent text on `bgSubtle` with wider margins; other tabs
     are `fgMid` on the bar background, so they draw no block.
-  - Tab names are lowercased. Zellij's auto names (`Tab #3`) are hidden, leaving
-    the number only.
+  - Tab labels are lowercased and run `number · program`, where the program is
+    the foreground command in the tab's focused pane (`get_pane_running_command`).
+    Zellij's auto names (`Tab #3`) are hidden. A rename (`leader ,`) replaces
+    the program name with the stored name.
+  - Numbers come from each tab's position, so moving a tab renumbers it.
   - The focused pane's working directory is right-aligned in teal, with `~` for
     the home directory and the head of long paths replaced by `...`.
   - Segments that do not fit are dropped from the right and an ellipsis is
@@ -90,85 +93,112 @@ scroll and search modes stay open so they can repeat.
 
 The preset defines keys only. A preset without a `mousebinds` block inherits
 Zellij's default mouse bindings, so click, drag, wheel scroll, copy on select
-and the 0.46 right-click context menu all keep working.
+and the 0.46 right-click context menu all keep working. Those bindings are not
+in the table below, because they come from Zellij and not from `keybinds.kdl`.
 
-### Leader (`` ` ``)
+### Every keybind
 
-| Keys | Action |
-| :--- | :--- |
-| `` ` `` | Write a literal backtick, for a tmux session nested in a pane |
-| `Esc`, `Ctrl c` | Back to locked |
-| `v`, `\|`, `\` | Split right |
-| `s`, `-`, `_` | Split down |
-| `h` `j` `k` `l`, arrows | Focus pane |
-| `q` | Next pane |
-| `;` | Last pane |
-| `H` `J` `K` `L` | Resize, repeating until `Esc` |
-| `x` | Close pane |
-| `z` | Fullscreen |
-| `b` | Toggle pane frames |
-| `f` | Toggle floating panes |
-| `E` | Embed or float the pane |
-| `B` | Break pane into a new tab |
-| `y` | Sync input to all panes in the tab |
-| `m` | Toggle mouse mode |
-| `=` | Next swap layout |
-| `{`, `}` | Move pane left or right |
-| `Ctrl k` | Clear the pane |
-| `e` | Floating yazi at the focused pane's cwd |
-| `c`, `n` | New tab in the focused pane's cwd |
-| `Q` | Close tab |
-| `[`, `]` | Previous or next tab |
-| `Tab` | Toggle between the last two tabs |
-| `1` to `9` | Go to tab |
-| `<`, `>` | Move tab left or right |
-| `,` | Rename tab |
-| `:` | Command palette (`zjcmd`) |
-| `S` | Session picker (`zjcmd`) |
-| `V` | Scroll and copy mode |
-| `/`, `?` | Search |
-| `d` | Detach |
-| `X` | Quit |
-| `w` | Session manager |
+`keybinds.kdl` is the whole keymap, so this table has one row per `bind`
+statement in file order within each mode. Keys on the same row do the same thing.
+The KDL block names are `locked`, `tmux` (leader), `scroll`, `search`,
+`entersearch`, `renametab`, `renamepane` and `prompt`.
 
-### Scroll and copy (leader + `V`)
+| Mode | Keys | Action |
+| :--- | :--- | :--- |
+| Locked | `` ` `` | Enter leader mode |
+| Leader | `` ` `` | Write one literal backtick, for a tmux session nested in a pane |
+| Leader | `Esc`, `Ctrl c` | Back to locked |
+| Leader | `v`, `\|`, `\` | Split right |
+| Leader | `s`, `-`, `_` | Split down |
+| Leader | `h`, `Left` | Focus the pane to the left |
+| Leader | `j`, `Down` | Focus the pane below |
+| Leader | `k`, `Up` | Focus the pane above |
+| Leader | `l`, `Right` | Focus the pane to the right |
+| Leader | `q` | Focus the next pane |
+| Leader | `;` | Focus the last focused pane |
+| Leader | `H` | Resize the pane left, repeating until `Esc` |
+| Leader | `L` | Resize the pane right, repeating until `Esc` |
+| Leader | `J` | Resize the pane down, repeating until `Esc` |
+| Leader | `K` | Resize the pane up, repeating until `Esc` |
+| Leader | `x` | Close the focused pane |
+| Leader | `z` | Toggle fullscreen for the focused pane |
+| Leader | `b` | Toggle pane frames |
+| Leader | `f` | Toggle floating panes |
+| Leader | `E` | Embed the pane in the tiling, or float it |
+| Leader | `B` | Break the pane into a new tab |
+| Leader | `y` | Sync input to every pane in the tab |
+| Leader | `m` | Toggle mouse mode |
+| Leader | `=` | Next swap layout |
+| Leader | `{` | Move the pane left |
+| Leader | `}` | Move the pane right |
+| Leader | `Ctrl k` | Clear the focused pane |
+| Leader | `e` | Floating yazi at the focused pane's cwd |
+| Leader | `c`, `n` | New tab in the focused pane's cwd |
+| Leader | `Q` | Close the tab |
+| Leader | `[` | Previous tab |
+| Leader | `]` | Next tab |
+| Leader | `Tab` | Toggle between the current and the last tab |
+| Leader | `1` | Go to tab 1 |
+| Leader | `2` | Go to tab 2 |
+| Leader | `3` | Go to tab 3 |
+| Leader | `4` | Go to tab 4 |
+| Leader | `5` | Go to tab 5 |
+| Leader | `6` | Go to tab 6 |
+| Leader | `7` | Go to tab 7 |
+| Leader | `8` | Go to tab 8 |
+| Leader | `9` | Go to tab 9 |
+| Leader | `<` | Move the tab left, renumbering it |
+| Leader | `>` | Move the tab right, renumbering it |
+| Leader | `,` | Rename the tab |
+| Leader | `:` | Command palette (`zjcmd`) |
+| Leader | `S` | Session picker (`zjcmd`) |
+| Leader | `V` | Scroll and copy mode |
+| Leader | `/`, `?` | Search |
+| Leader | `d` | Detach from the session |
+| Leader | `X` | Quit Zellij |
+| Leader | `w` | Session manager |
+| Scroll | `Esc`, `Ctrl c`, `Ctrl s`, `q` | Back to the bottom, locked |
+| Scroll | `j`, `Down` | Scroll down one line |
+| Scroll | `k`, `Up` | Scroll up one line |
+| Scroll | `g` | Scroll to the top |
+| Scroll | `G` | Scroll to the bottom |
+| Scroll | `d` | Half page down |
+| Scroll | `u` | Half page up |
+| Scroll | `Ctrl f`, `PageDown`, `Right`, `l` | Page down |
+| Scroll | `Ctrl b`, `PageUp`, `Left`, `h` | Page up |
+| Scroll | `/`, `?` | Enter search |
+| Scroll | `n` | Next match |
+| Scroll | `N` | Previous match |
+| Scroll | `y` | Copy the mouse selection |
+| Scroll | `[` | Previous shell prompt |
+| Scroll | `]` | Next shell prompt |
+| Scroll | `m` | Select the command at the cursor |
+| Scroll | `c` | Copy the last command's output |
+| Search | `Esc`, `Ctrl c`, `Ctrl s`, `q` | Back to the bottom, locked |
+| Search | `j`, `Down` | Scroll down one line |
+| Search | `k`, `Up` | Scroll up one line |
+| Search | `n` | Next match |
+| Search | `N`, `p` | Previous match |
+| Search | `/`, `?` | Edit the query |
+| Search | `c` | Toggle case sensitivity |
+| Search | `w` | Toggle wrap |
+| Search | `o` | Toggle whole word |
+| Search, typing | `Ctrl c`, `Esc` | Back to scroll mode without searching |
+| Search, typing | `Enter` | Run the search |
+| Rename tab | `Ctrl c`, `Esc` | Restore the old name, back to locked |
+| Rename tab | `Enter` | Accept the name, back to locked |
+| Rename pane | `Ctrl c`, `Esc` | Restore the old name, back to locked |
+| Rename pane | `Enter` | Accept the name, back to locked |
+| Prompt | `y`, `Enter` | Confirm |
+| Prompt | `n`, `Esc` | Deny |
 
-| Keys | Action |
-| :--- | :--- |
-| `Esc`, `Ctrl c`, `Ctrl s`, `q` | Back to the bottom, locked |
-| `j` `k`, arrows | Scroll a line |
-| `g`, `G` | Top, bottom |
-| `d`, `u` | Half page down, up |
-| `Ctrl f`, `PageDown`, `Right`, `l` | Page down |
-| `Ctrl b`, `PageUp`, `Left`, `h` | Page up |
-| `/`, `?` | Enter search |
-| `n`, `N` | Next, previous match |
-| `y` | Copy the mouse selection |
-| `[`, `]` | Previous, next shell prompt |
-| `m` | Select the command at the cursor |
-| `c` | Copy the last command's output |
+`V` opens scroll mode and `/` opens search, so those keys sit one level deeper
+than the leader. Rename and rename pane collect typing until `Enter`, `Esc` or
+`Ctrl c`; the prompt bindings exist so a dialogue can never trap the user.
 
 Zellij cannot select text from the keyboard (there is no selection action), so
 `v`, `V` and `Ctrl v` cannot be bound. Text is selected with the mouse and
 copied by `copy_on_select`; `y` re-copies the active selection.
-
-### Search (leader + `/`)
-
-| Keys | Action |
-| :--- | :--- |
-| `Esc`, `Ctrl c`, `Ctrl s`, `q` | Back to the bottom, locked |
-| `j` `k`, arrows | Scroll a line |
-| `n` | Next match |
-| `N`, `p` | Previous match |
-| `/`, `?` | Edit the query |
-| `c`, `w`, `o` | Toggle case sensitivity, wrap, whole word |
-
-### Prompts
-
-- Rename tab and rename pane: `Enter` accepts, `Esc` or `Ctrl c` restores the
-  old name.
-- Confirmation dialogues: `y` or `Enter` confirms, `n` or `Esc` denies. The
-  prompt bindings exist so a dialogue can never trap the user.
 
 ## Bar behaviour
 
@@ -178,6 +208,12 @@ copied by `copy_on_select`; `y` re-copies the active selection.
   and updates live;
 - caches the stored tab names and only calls `get_tab_info` when the displayed
   name changes, because that call is a blocking host round trip;
+- labels each tab with the program in its focused pane, read through
+  `get_pane_running_command`. A pane or title change triggers a re-read, and a
+  one second poll re-reads every tab. The poll is needed because a shell
+  retitles the pane before it execs the command, so the first answer is the
+  wrapper script's interpreter: Nix-wrapped `nvim` reports `bash` for a moment,
+  and nothing later changes that title to correct it;
 - only acts on a control message in the tab that holds the focused pane, so a
   pipe that reaches every tab still opens one tab or one popup;
 - starts `leader c` tabs through `zellij action new-tab --cwd`, because `NewTab`
@@ -228,4 +264,4 @@ Zellij 0.46 ships `zellij:bars` with `tab-bar`, `status-bar`, `compact-bar`,
 It renders as `Zellij (session) LOCKED  work  [ 4 running v ]`: it shows the
 mode name and only the focused tab, and it has no working-directory segment.
 The custom bar keeps the session pill, the full tab list with tab numbers and
-the right-aligned cwd, so it stays.
+program labels, and the right-aligned cwd, so it stays.

@@ -1,9 +1,11 @@
 //! A minimal, tmux-shaped zellij status bar.
 //!
 //! Renders a single line with:
-//!   [ leader ][ 1 tab ][ 2 tab ]............[ session ][ /path/to/cwd ]
+//!   [ leader ][ session ][ 1 · nvim ][ 2 · fish ]............[ /path/to/cwd ]
 //!
 //! - The leader pill only appears while the leader (`tmux`) mode is active.
+//! - Tabs show their number and the program in their pane, renumbered from the
+//!   tab's position, so moving a tab renumbers it.
 //! - Unfocused tabs have no background; the focused tab is accent-on-bgSubtle.
 //! - The focused pane's working directory is read through the plugin API, so it
 //!   updates live and tracks pane focus (unlike shelling out from a command
@@ -20,6 +22,11 @@ use zellij_tile::prelude::*;
 
 const MAX_PATH: usize = 35;
 
+// Seconds between program re-reads. A shell retitles the pane before it execs
+// the command, so the first answer can be a wrapper script's interpreter; the
+// poll settles that without waiting for another pane event.
+const PROGRAM_POLL_SECONDS: f64 = 1.0;
+
 /// A tab's two names: the `display` name carried by the latest `TabUpdate`,
 /// and the `stored` (user-set) name from `get_tab_info`. Caching the display
 /// name lets `refresh_tab_names` skip the blocking host call when nothing has
@@ -30,6 +37,16 @@ struct TabName {
     stored: String,
 }
 
+/// The program a tab shows: the pane it was read from and that pane's title at
+/// the time. Both are part of the event payload, so comparing them against the
+/// cache avoids the blocking `get_pane_running_command` host call.
+#[derive(Clone, PartialEq)]
+struct TabProgram {
+    pane: PaneId,
+    title: String,
+    program: String,
+}
+
 #[derive(Default)]
 struct State {
     mode: InputMode,
@@ -38,6 +55,9 @@ struct State {
     // Per-tab names keyed by stable tab id: the display name from `TabUpdate`
     // and the stored name from `get_tab_info`. See `TabName` / `refresh_tab_names`.
     tab_names: BTreeMap<usize, TabName>,
+    // Per-tab program labels keyed by tab id. See `TabProgram` /
+    // `refresh_tab_programs`.
+    tab_programs: BTreeMap<usize, TabProgram>,
     // Live pane manifest, used to find an existing yazi pane to focus.
     pane_manifest: PaneManifest,
     // Display form of the last known *terminal* cwd (see `refresh_cwd`).
@@ -87,8 +107,10 @@ impl ZellijPlugin for State {
             EventType::TabUpdate,
             EventType::PaneUpdate,
             EventType::CwdChanged,
+            EventType::Timer,
             EventType::PermissionRequestResult,
         ]);
+        set_timeout(PROGRAM_POLL_SECONDS);
     }
 
     fn update(&mut self, event: Event) -> bool {
@@ -99,6 +121,7 @@ impl ZellijPlugin for State {
                 // permission prompt is up it must remain focusable.
                 set_selectable(false);
                 self.refresh_tab_names();
+                self.refresh_tab_programs(false);
                 self.refresh_cwd()
             },
             Event::PermissionRequestResult(PermissionStatus::Denied) => {
@@ -113,15 +136,25 @@ impl ZellijPlugin for State {
             Event::TabUpdate(tabs) => {
                 self.tabs = tabs;
                 self.refresh_tab_names();
+                self.refresh_tab_programs(false);
                 true
             },
             Event::PaneUpdate(pane_manifest) => {
                 self.pane_manifest = pane_manifest;
                 if self.permitted {
-                    self.refresh_cwd()
+                    // Both run every time: the bar re-renders when either the
+                    // labels or the cwd changed.
+                    let labels_changed = self.refresh_tab_programs(false);
+                    let cwd_changed = self.refresh_cwd();
+                    labels_changed || cwd_changed
                 } else {
                     false
                 }
+            },
+            Event::Timer(_) => {
+                let labels_changed = self.refresh_tab_programs(true);
+                set_timeout(PROGRAM_POLL_SECONDS);
+                labels_changed
             },
             // Focus changes show up as pane updates; cwd changes arrive directly.
             Event::CwdChanged(..) => {
@@ -193,19 +226,7 @@ impl ZellijPlugin for State {
         }
         for tab in &self.tabs {
             let index = tab.position + 1;
-            // Use the stored name (see `tab_names`), not the display name from
-            // the event: zellij swaps that for the pane title when frames draw
-            // titles, which would leak directory names into the bar.
-            let stored_name = self
-                .tab_names
-                .get(&tab.tab_id)
-                .map(|name| name.stored.as_str())
-                .unwrap_or("");
-            let name = if stored_name.is_empty() || is_default_tab_name(stored_name) {
-                String::new()
-            } else {
-                format!(" {}", stored_name.to_lowercase())
-            };
+            let name = self.tab_label(tab);
             // The focused tab gets extra left/right margin around its number.
             let (label, fg, tab_bg, bold) = if tab.active {
                 (format!("  {index}{name}  "), accent, bg_subtle, true)
@@ -286,6 +307,85 @@ impl State {
             }
         }
         self.tab_names = names;
+    }
+
+    /// Cache the program each tab is showing. The foreground command is only
+    /// available through a blocking host call, so a normal pass re-asks for a
+    /// tab only when its pane or that pane's title changed. A forced pass (the
+    /// timer) re-asks for every tab: shells retitle the pane before they exec a
+    /// command, so the answer at that instant can be the wrapper script's
+    /// interpreter rather than the command. Returns whether any label changed,
+    /// so the caller can re-render.
+    fn refresh_tab_programs(&mut self, force: bool) -> bool {
+        if !self.permitted {
+            return false;
+        }
+        let mut programs = BTreeMap::new();
+        for tab in &self.tabs {
+            let Some(pane) = self.label_pane(tab.position) else {
+                continue;
+            };
+            let id = pane_id(pane);
+            if !force {
+                if let Some(cached) = self.tab_programs.get(&tab.tab_id) {
+                    if cached.pane == id && cached.title == pane.title {
+                        programs.insert(tab.tab_id, cached.clone());
+                        continue;
+                    }
+                }
+            }
+            programs.insert(
+                tab.tab_id,
+                TabProgram {
+                    pane: id,
+                    title: pane.title.clone(),
+                    program: program_name(id),
+                },
+            );
+        }
+        let changed = programs != self.tab_programs;
+        self.tab_programs = programs;
+        changed
+    }
+
+    /// The pane whose program names a tab: its focused tiled pane, else the
+    /// first tiled terminal pane, so plugin bars and floating popups do not
+    /// take over the label.
+    fn label_pane(&self, position: usize) -> Option<&PaneInfo> {
+        let panes = self.pane_manifest.panes.get(&position)?;
+        panes
+            .iter()
+            .find(|pane| !pane.is_plugin && !pane.is_floating && pane.is_focused)
+            .or_else(|| {
+                panes
+                    .iter()
+                    .find(|pane| !pane.is_plugin && !pane.is_floating)
+            })
+            .or_else(|| panes.iter().find(|pane| !pane.is_plugin))
+    }
+
+    /// The text after a tab's number: a user-set tab name, else the program in
+    /// the tab's pane, else nothing. The stored name wins because renaming a tab
+    /// is an explicit statement about what belongs in it.
+    fn tab_label(&self, tab: &TabInfo) -> String {
+        let stored = self
+            .tab_names
+            .get(&tab.tab_id)
+            .map(|name| name.stored.as_str())
+            .unwrap_or("");
+        let name = if stored.is_empty() || is_default_tab_name(stored) {
+            self.tab_programs
+                .get(&tab.tab_id)
+                .map(|tab_program| tab_program.program.as_str())
+                .unwrap_or("")
+        } else {
+            stored
+        };
+        if name.is_empty() {
+            String::new()
+        } else {
+            format!(" · {}", name.to_lowercase())
+        }
     }
 
     /// Re-read the focused pane's cwd. Returns whether it changed (so zellij
@@ -480,17 +580,22 @@ fn pane_id(pane: &PaneInfo) -> PaneId {
     }
 }
 
-/// Whether the pane's foreground process is yazi.
-fn is_yazi(pane_id: PaneId) -> bool {
+/// Basename of the command a pane is running, as zellij reports its argv.
+fn program_name(pane_id: PaneId) -> String {
     get_pane_running_command(pane_id)
         .ok()
         .and_then(|argv| argv.into_iter().next())
         .and_then(|command| {
             Path::new(&command)
                 .file_name()
-                .map(|name| name.to_string_lossy() == "yazi")
+                .map(|name| name.to_string_lossy().into_owned())
         })
-        .unwrap_or(false)
+        .unwrap_or_default()
+}
+
+/// Whether the pane's foreground process is yazi.
+fn is_yazi(pane_id: PaneId) -> bool {
+    program_name(pane_id) == "yazi"
 }
 
 /// Whether the pane is currently floating (tiled panes should never be
