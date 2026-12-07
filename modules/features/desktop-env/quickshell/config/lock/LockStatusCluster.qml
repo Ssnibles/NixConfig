@@ -32,7 +32,6 @@ Item {
     NetworkWidget {
       horizontal: true
       interactive: false
-      labelColour: Colours.fgMid
     }
 
     BatteryWidget {
@@ -63,7 +62,6 @@ Item {
     visible: root.isStatusSplit
     horizontal: true
     interactive: false
-    labelColour: Colours.fgMid
     anchors.left: root.left
     anchors.bottom: root.bottom
     anchors.margins: Config.lockStatusMargin

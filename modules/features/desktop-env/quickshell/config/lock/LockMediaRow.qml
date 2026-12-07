@@ -35,7 +35,7 @@ Item {
       Text {
         Layout.fillWidth: true
         text: MediaService.trackTitle || "Unknown Track"
-        color: Colours.fg
+        color: MediaColours.palette.text
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeMd
         font.bold: true
@@ -46,7 +46,7 @@ Item {
       Text {
         Layout.fillWidth: true
         text: MediaService.trackArtist || "Unknown Artist"
-        color: Colours.fgMid
+        color: MediaColours.palette.detail
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeSm
         elide: Text.ElideRight
@@ -61,14 +61,14 @@ Item {
         Rectangle {
           anchors.fill: parent
           radius: height / 2
-          color: Colours.bgSubtle
+          color: MediaColours.palette.track
         }
 
         Rectangle {
           width: parent.width * Math.max(0, Math.min(1, MediaService.progress))
           height: parent.height
           radius: height / 2
-          color: Colours.accent
+          color: MediaColours.palette.accent
         }
       }
     }
@@ -78,6 +78,11 @@ Item {
       canPrevious: MediaService.canGoPrevious
       canNext: MediaService.canGoNext
       isPlaying: MediaService.isPlaying
+      accentColour: MediaColours.palette.accent
+      onAccentColour: MediaColours.palette.onAccent
+      sideIconColour: MediaColours.palette.text
+      sideHoverColour: MediaColours.palette.pillStrong
+      sideHoverIconColour: MediaColours.palette.accent
       onPreviousClicked: MediaService.previous()
       onPlayPauseClicked: MediaService.playPause()
       onNextClicked: MediaService.next()

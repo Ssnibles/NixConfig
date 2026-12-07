@@ -9,7 +9,6 @@ StatusPill {
   icon: "󰌾"
   iconColour: Colours.accent
   label: Session.hostname
-  labelColour: Colours.fgMid
   labelBold: true
   tooltipEnabled: false
 }
