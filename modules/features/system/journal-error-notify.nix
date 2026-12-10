@@ -43,6 +43,9 @@ _: {
         execStart = "${checkBootJournalErrors}/bin/check-boot-journal-errors";
         type = "oneshot";
         restart = "no";
+        # Stay active so a later nixos-rebuild switch does not run the check
+        # again and report errors collected since login as boot errors.
+        serviceConfig.RemainAfterExit = true;
       };
     };
 }

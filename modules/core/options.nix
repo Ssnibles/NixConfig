@@ -48,6 +48,8 @@ _: {
           "gkr-pam: unable to locate daemon control file"
           "bluetoothd.*Failed to set"
           "i2c_hid_acpi.*incomplete report"
+          # The CS35L41 amps report a power-up timeout when they are already up.
+          "cs35l41.*Failed waiting for CS35L41_PUP_DONE_MASK"
           "graphical-session.target"
           "wayland-session.target"
           "systemd-coredump.*vicinae"
