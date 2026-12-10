@@ -373,11 +373,11 @@
         "scenefx": "scenefx"
       },
       "locked": {
-        "lastModified": 1796879888,
-        "narHash": "sha256-quIxZsgG7iTTmFyhAHYSQCa6fuQLut5IkDqYsx3cryk=",
+        "lastModified": 1796888227,
+        "narHash": "sha256-QYNg+IH8UQf3bPBHB3GEcwYNhNCkaMoMn245D9kuUUA=",
         "owner": "mangowm",
         "repo": "mango",
-        "rev": "da23e6ce9eb0a3f13ceb0c609824fe19c815d638",
+        "rev": "35f232827bffc742786c8e845299112491d5b58e",
         "type": "github"
       },
       "original": {
@@ -922,11 +922,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796276933,
-        "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
+        "lastModified": 1796678579,
+        "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
+        "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
         "type": "github"
       },
       "original": {
@@ -943,11 +943,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791547775,
-        "narHash": "sha256-n7n2ld+90S4CrQ+wfKfv68gt5J4xFn+Tg4yuAu6lJiE=",
+        "lastModified": 1796834928,
+        "narHash": "sha256-N8pBj4zKew0VQtvhRyRpptJa5ombwedRA6JE/kq7vFE=",
         "owner": "webstonehq",
         "repo": "tuxedo",
-        "rev": "4a908375b6746ebffefa94b3697ee8dbee818b4a",
+        "rev": "0cc11cbeb7b30981d0479266e13c08451f3eddc7",
         "type": "github"
       },
       "original": {
