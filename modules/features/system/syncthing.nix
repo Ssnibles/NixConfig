@@ -37,7 +37,10 @@ _: {
                   "tcp://homeserver:22000"
                   "dynamic"
                 ];
-                autoAcceptFolders = true;
+                # Off, so a folder shared by the homeserver does not land here
+                # at ~/<label> with no directory and fail every scan. Shares
+                # are accepted in the GUI or added below.
+                autoAcceptFolders = false;
               };
             };
 
