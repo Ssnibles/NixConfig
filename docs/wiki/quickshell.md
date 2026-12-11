@@ -176,9 +176,11 @@ This enables swapping between Wayland compositors while keeping the exact same s
 `SUPER + S` captures the whole screen at once. `SUPER + Shift + S` opens the overlay (`config/screenshot/ScreenshotOverlay.qml`) to select an area, and `SUPER + Ctrl + S` opens the same overlay but copies the recognised text instead of an image.
 
 - **Freeze**: `grim` captures the output under the pointer once. The overlay draws that still frame, so moving video, animations and the pointer cannot change what you selected. The whole-screen binding skips the drawing and hands the frame straight over.
-- **Tools**: Region drags a box and treats a click without dragging as the whole window under the pointer; Window takes the clicked window; Output takes the full screen. `R`, `W` and `O` switch tools, Escape cancels, Enter confirms.
+- **Tools**: Region drags a box and treats a click without dragging as the whole window under the pointer; Window takes the clicked window; Output takes the full screen. `R`, `W` and `O` switch tools, Escape or a right-click cancels, Enter confirms. Hovering a window lifts the dim from it, so you can see what a click would take.
 - **Snapping**: `mmsg get all-clients` supplies the visible clients on the target monitor, which the overlay converts to screen-local rectangles. Only MangoWC exposes that geometry, so Hyprland and Niri get freeform dragging and Output only.
 - **Finish**: `qs-screenshot` (`modules/packages/qs-screenshot/`) crops the frozen frame at device-pixel scale with ImageMagick, saves under `~/Pictures/Screenshots`, and copies the PNG or `tesseract` text with `wl-copy`.
+
+Toasts are held while the overlay is up and appear a second after it closes. A toast mapped during the capture would otherwise land above the frozen frame, since layer shells stack within a layer by map order.
 
 ---
 
