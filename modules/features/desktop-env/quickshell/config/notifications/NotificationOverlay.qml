@@ -25,6 +25,30 @@ Scope {
     }
   }
 
+  // A toast mapped during a capture is stacked above the frozen frame, so hold
+  // them for the capture and let them out a second after it closes.
+  readonly property int releaseDelayMs: 1000
+
+  Timer {
+    id: releaseTimer
+    interval: root.releaseDelayMs
+    onTriggered: NotificationService.held = false
+  }
+
+  Connections {
+    target: UiState
+
+    function onCaptureActiveChanged() {
+      if (UiState.captureActive) {
+        releaseTimer.stop()
+        NotificationService.held = true
+      } else {
+        // Let the desktop settle before the held cards appear.
+        releaseTimer.restart()
+      }
+    }
+  }
+
   readonly property var targetScreens: Utils.resolveOverlayScreens(
     Config.notifAllScreens,
     root.activeCount > 0,
@@ -41,7 +65,9 @@ Scope {
       required property var modelData
       screen: modelData
 
-      WlrLayershell.layer: WlrLayer.Overlay
+      // Top layer, so the frozen capture frame on the overlay layer always
+      // covers a toast that slips through.
+      WlrLayershell.layer: WlrLayer.Top
       exclusionMode: ExclusionMode.Ignore
 
       readonly property var pos: Utils.parseOverlayPosition(root.position, "top-right")
@@ -64,7 +90,7 @@ Scope {
       implicitWidth: Config.notifWidth + Config.notifCardMargins * 2
       implicitHeight: notifColumn.implicitHeight + Config.notifCardMargins * 2
       color: "transparent"
-      visible: root.activeCount > 0
+      visible: root.activeCount > 0 && !NotificationService.held
 
       mask: Region { item: notifColumn }
 

@@ -47,6 +47,10 @@ Singleton {
 
   property int _nextUid: 1
   property var _hoverCounts: ({})
+  // Set while the screenshot overlay owns the screen. Expiry pauses with the
+  // hold so a held toast cannot time out before it is ever shown.
+  property bool held: false
+  property real _heldSince: 0
   property var _notificationsByUid: ({})
   property var _retainedNotifications: []
   property string _lastMediaTrack: ""
@@ -456,6 +460,7 @@ Singleton {
 
   function scheduleDismiss() {
     dismissTimer.stop()
+    if (service.held) return
     if (activeModel.count === 0) return
 
     var now = Date.now()
@@ -485,6 +490,24 @@ Singleton {
         return t > 0 && (now - item.createdAt >= t)
       })
     }
+  }
+
+  // Shift every held toast's clock forward by the hold, so it gets its full
+  // timeout once it is finally on screen.
+  onHeldChanged: {
+    if (service.held) {
+      service._heldSince = Date.now()
+      dismissTimer.stop()
+      return
+    }
+
+    var paused = service._heldSince > 0 ? Date.now() - service._heldSince : 0
+    service._heldSince = 0
+    for (var i = 0; paused > 0 && i < activeModel.count; i++) {
+      var item = activeModel.get(i)
+      if (item && item.createdAt) activeModel.setProperty(i, "createdAt", item.createdAt + paused)
+    }
+    service.scheduleDismiss()
   }
 
   function dismiss(uid, fromHistory) {

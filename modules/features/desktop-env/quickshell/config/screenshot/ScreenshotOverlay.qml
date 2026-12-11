@@ -32,6 +32,10 @@ Scope {
   // instead of starting a region.
   readonly property int dragThreshold: 4
 
+  // Toasts are held while the frozen frame is up; NotificationOverlay releases
+  // them a second after this clears.
+  onActiveChanged: UiState.captureActive = root.active
+
   // The rect that would be captured: the whole output in output mode,
   // otherwise whatever the pointer has selected.
   readonly property var effectiveSelection: {

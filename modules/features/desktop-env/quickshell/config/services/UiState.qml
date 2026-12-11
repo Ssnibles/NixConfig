@@ -11,6 +11,8 @@ Singleton {
   property bool barVisible: true
   property bool commandCentreVisible: false
   property bool launcherVisible: false
+  // A screenshot capture owns the screen, so toasts wait for it to end.
+  property bool captureActive: false
   property var targetScreen: null
   property var lastActiveScreen: null
   // Open status menu: "" | "network" | "bluetooth".
