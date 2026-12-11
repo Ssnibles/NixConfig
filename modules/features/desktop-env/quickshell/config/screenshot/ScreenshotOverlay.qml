@@ -18,10 +18,7 @@ Scope {
   property string tool: "region"
   // Overlay visible. A whole-screen capture never sets it.
   property bool active: false
-  // A whole-screen capture finishes as soon as grim exits, with no overlay.
-  property bool instant: false
   property var targetScreen: null
-  property bool frozenReady: false
   property var windows: []
   property var selection: null
   property var hoveredWindow: null
@@ -31,7 +28,10 @@ Scope {
   readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
   property int freezeId: 0
   readonly property string frozenPath: root.runtimeDir + "/qs-screenshot-" + root.freezeId + ".png"
-  readonly property bool busy: root.active || freezeProc.running
+  readonly property bool busy: root.active || freezeProc.running || WmService.queryingScreen
+  // A press that moves less than this keeps the window under the pointer
+  // instead of starting a region.
+  readonly property int dragThreshold: 4
 
   // The rect that would be captured: the whole output in output mode,
   // otherwise whatever the pointer has selected.
@@ -65,21 +65,20 @@ Scope {
   // Whole screen, no overlay: grim writes the frame and qs-screenshot takes it
   // from there, so the common case costs one process and no drawing.
   function captureScreen(): void {
-    root.start("image", "output", true)
+    root.start("image", "output")
   }
 
   // mode: "image" | "text"; tool: "region" | "window" | "output"
   function open(mode: string, tool: string): void {
-    root.start(mode, tool, false)
+    root.start(mode, tool)
   }
 
-  function start(mode: string, tool: string, instant: bool): void {
+  function start(mode: string, tool: string): void {
     if (root.busy) return
 
     root.reset()
     root.captureMode = mode === "text" ? "text" : "image"
     root.tool = tool
-    root.instant = instant
 
     WmService.resolveTargetScreen(function (screen) {
       var target = screen || Quickshell.screens[0]
@@ -94,16 +93,17 @@ Scope {
   }
 
   function cancel(): void {
-    var frozen = root.frozenReady ? root.frozenPath : ""
+    // Drop a pending screen query, or its callback would start a capture the
+    // user already cancelled.
+    WmService.cancelScreenQuery()
+    var frozen = root.frozenPath
     root.reset()
     // A cancelled capture leaves the frame unconsumed, so remove it here.
-    if (frozen !== "") Quickshell.execDetached(["rm", "-f", frozen])
+    Quickshell.execDetached(["rm", "-f", frozen])
   }
 
   function reset(): void {
     root.active = false
-    root.instant = false
-    root.frozenReady = false
     root.tool = "region"
     root.selection = null
     root.hoveredWindow = null
@@ -186,7 +186,7 @@ Scope {
     if (root.dragging && root.dragOrigin) {
       var rect = root.rectBetween(root.dragOrigin.x, root.dragOrigin.y, root.clampX(x), root.clampY(y))
       // A press and release on a window without dragging keeps the whole window.
-      if (root.dragOrigin.window && rect.width < 4 && rect.height < 4) {
+      if (root.dragOrigin.window && rect.width < root.dragThreshold && rect.height < root.dragThreshold) {
         root.selection = root.dragOrigin.window
       } else {
         root.selection = rect
@@ -220,7 +220,7 @@ Scope {
     root.selection = hit || { x: root.dragOrigin.x, y: root.dragOrigin.y, width: 0, height: 0 }
   }
 
-  function pointerReleased(x: real, y: real): void {
+  function pointerReleased(): void {
     if (!root.dragging) return
 
     root.dragging = false
@@ -229,7 +229,9 @@ Scope {
     if (!origin || !root.selection) return
 
     // A click on empty space with no drag has nothing to capture.
-    if (!origin.window && root.selection.width < 4 && root.selection.height < 4) {
+    if (!origin.window
+      && root.selection.width < root.dragThreshold
+      && root.selection.height < root.dragThreshold) {
       root.selection = null
       return
     }
@@ -250,6 +252,8 @@ Scope {
     root.finish(crop)
   }
 
+  // Only Mango exposes client rectangles, so other compositors keep freeform
+  // dragging and lose window snapping.
   function loadWindows(): void {
     if (Session.wm !== "mangowc") return
     clientsProc.exec(["mmsg", "get", "all-clients"])
@@ -288,6 +292,7 @@ Scope {
         })
       }
     } catch (e) {
+      console.warn("screenshot: could not read the client list:", e)
       list = []
     }
     // Ascending rank, so the topmost window ends up last.
@@ -304,8 +309,9 @@ Scope {
         root.fail("Could not capture the screen")
         return
       }
-      root.frozenReady = true
-      if (root.instant) {
+      // The whole-screen bind is the only capture that starts in output mode,
+      // so it finishes here instead of opening the overlay.
+      if (root.tool === "output") {
         root.finish("")
         return
       }
