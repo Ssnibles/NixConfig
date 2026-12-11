@@ -33,6 +33,14 @@ if [ -z "$frozen" ] || [ ! -f "$frozen" ]; then
   exit 2
 fi
 
+case "$mode" in
+image | text) ;;
+*)
+  echo "qs-screenshot: unknown mode: $mode" >&2
+  exit 2
+  ;;
+esac
+
 # The crop geometry arrives in device pixels, so it maps straight onto the
 # frozen frame, which grim wrote at the output's native resolution. A whole
 # screen capture has no crop and is used as written, with no re-encode.
