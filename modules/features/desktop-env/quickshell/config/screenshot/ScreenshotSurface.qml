@@ -28,21 +28,32 @@ PanelWindow {
   readonly property bool hasSelection: surface.sel !== null
     && surface.sel.width >= 1
     && surface.sel.height >= 1
-  readonly property real selX: surface.hasSelection ? surface.sel.x : 0
-  readonly property real selY: surface.hasSelection ? surface.sel.y : 0
-  readonly property real selW: surface.hasSelection ? surface.sel.width : 0
-  readonly property real selH: surface.hasSelection ? surface.sel.height : 0
 
   readonly property var hovered: surface.overlay.hoveredWindow
   readonly property bool showHover: surface.hovered !== null
     && surface.overlay.tool !== "output"
     && !surface.hasSelection
 
+  // The area kept at full brightness: the selection, or the window under the
+  // pointer before a selection exists. One outline marks either.
+  readonly property var hole: surface.hasSelection
+    ? surface.sel
+    : (surface.showHover ? surface.hovered : null)
+  readonly property bool hasHole: surface.hole !== null
+  readonly property real holeX: surface.hasHole ? surface.hole.x : 0
+  readonly property real holeY: surface.hasHole ? surface.hole.y : 0
+  readonly property real holeW: surface.hasHole ? surface.hole.width : 0
+  readonly property real holeH: surface.hasHole ? surface.hole.height : 0
+
+  // A click captures the window under the pointer, or the whole output in
+  // output mode, so the cursor shows that instead of a crosshair.
+  readonly property bool clickTarget: surface.showHover || surface.overlay.tool === "output"
+
   readonly property color dimColour: Qt.rgba(0, 0, 0, Config.screenshotDimOpacity)
   readonly property string frozenUrl: "file://" + surface.overlay.frozenPath
 
-  // Decoded once and uploaded once: the dimming is four rects around the
-  // selection rather than a masked second copy of the frame.
+  // Decoded once and uploaded once. The dimming is four bands around the hole
+  // rather than a masked second copy of the frame.
   Image {
     anchors.fill: parent
     source: surface.frozenUrl
@@ -51,117 +62,114 @@ PanelWindow {
     cache: false
   }
 
-  Rectangle {
-    x: 0
-    y: 0
-    width: surface.width
-    height: surface.selY
-    visible: surface.hasSelection
-    color: surface.dimColour
-  }
+  Item {
+    anchors.fill: parent
+    visible: surface.hasHole
 
-  Rectangle {
-    x: 0
-    y: surface.selY + surface.selH
-    width: surface.width
-    height: Math.max(0, surface.height - surface.selY - surface.selH)
-    visible: surface.hasSelection
-    color: surface.dimColour
-  }
+    Rectangle {
+      x: 0
+      y: 0
+      width: surface.width
+      height: surface.holeY
+      color: surface.dimColour
+    }
 
-  Rectangle {
-    x: 0
-    y: surface.selY
-    width: surface.selX
-    height: surface.selH
-    visible: surface.hasSelection
-    color: surface.dimColour
-  }
+    Rectangle {
+      x: 0
+      y: surface.holeY + surface.holeH
+      width: surface.width
+      height: Math.max(0, surface.height - surface.holeY - surface.holeH)
+      color: surface.dimColour
+    }
 
-  Rectangle {
-    x: surface.selX + surface.selW
-    y: surface.selY
-    width: Math.max(0, surface.width - surface.selX - surface.selW)
-    height: surface.selH
-    visible: surface.hasSelection
-    color: surface.dimColour
+    Rectangle {
+      x: 0
+      y: surface.holeY
+      width: surface.holeX
+      height: surface.holeH
+      color: surface.dimColour
+    }
+
+    Rectangle {
+      x: surface.holeX + surface.holeW
+      y: surface.holeY
+      width: Math.max(0, surface.width - surface.holeX - surface.holeW)
+      height: surface.holeH
+      color: surface.dimColour
+    }
   }
 
   Rectangle {
     anchors.fill: parent
-    visible: !surface.hasSelection
+    visible: !surface.hasHole
     color: surface.dimColour
   }
 
   MouseArea {
     anchors.fill: parent
     hoverEnabled: true
-    acceptedButtons: Qt.LeftButton
-    cursorShape: Qt.CrossCursor
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    cursorShape: surface.clickTarget ? Qt.PointingHandCursor : Qt.CrossCursor
+
     onPressed: function (mouse) {
+      if (mouse.button === Qt.RightButton) {
+        surface.overlay.cancel()
+        return
+      }
       surface.overlay.pointerPressed(mouse.x, mouse.y)
     }
     onPositionChanged: function (mouse) {
       surface.overlay.pointerMoved(mouse.x, mouse.y)
     }
     onReleased: function (mouse) {
-      surface.overlay.pointerReleased(mouse.x, mouse.y)
+      if (mouse.button !== Qt.LeftButton) return
+      surface.overlay.pointerReleased()
     }
   }
 
+  // Outline for whatever is about to be captured. The fill marks the window
+  // preview, which only appears on hover.
   Rectangle {
-    x: surface.selX
-    y: surface.selY
-    width: surface.selW
-    height: surface.selH
-    visible: surface.hasSelection
-    color: "transparent"
-    border.width: Config.borderWidthFocus
-    border.color: Colours.accent
-  }
-
-  Rectangle {
-    x: surface.hovered ? surface.hovered.x : 0
-    y: surface.hovered ? surface.hovered.y : 0
-    width: surface.hovered ? surface.hovered.width : 0
-    height: surface.hovered ? surface.hovered.height : 0
-    visible: surface.showHover
-    radius: Config.itemRadiusXs
-    color: Qt.rgba(Colours.accent.r, Colours.accent.g, Colours.accent.b, 0.12)
+    x: surface.holeX
+    y: surface.holeY
+    width: surface.holeW
+    height: surface.holeH
+    visible: surface.hasHole
+    radius: surface.showHover ? Config.itemRadiusXs : 0
+    antialiasing: true
+    color: surface.showHover ? Qt.rgba(Colours.accent.r, Colours.accent.g, Colours.accent.b, 0.12) : "transparent"
     border.width: Config.borderWidthFocus
     border.color: Colours.accent
   }
 
   // Live size readout next to the cursor while dragging. A settled selection
   // shows its size in the hint bar instead.
-  Rectangle {
+  Card {
     id: sizePill
 
     readonly property int gap: Config.spaceSm
 
     visible: surface.hasSelection && surface.overlay.dragging
-    x: Math.max(Config.spaceMd, Math.min(surface.selX, surface.width - width - Config.spaceMd))
-    y: surface.selY > height + Config.spaceMd * 2
-      ? surface.selY - height - sizePill.gap
-      : surface.selY + sizePill.gap
+    x: Math.max(Config.spaceMd, Math.min(surface.holeX, surface.width - width - Config.spaceMd))
+    y: surface.holeY > height + Config.spaceMd * 2
+      ? surface.holeY - height - sizePill.gap
+      : surface.holeY + sizePill.gap
     width: sizeText.implicitWidth + Config.spaceMd * 2
     height: sizeText.implicitHeight + Config.spaceXs * 2
-    radius: Config.itemRadiusXs
-    color: Colours.bg
-    border.width: Config.borderWidth
-    border.color: Colours.border
+    cardRadius: Config.itemRadiusXs
+    cardColour: Colours.bg
 
     Text {
       id: sizeText
       anchors.centerIn: parent
-      text: Math.round(surface.selW) + " x " + Math.round(surface.selH)
+      text: Math.round(surface.holeW) + " x " + Math.round(surface.holeH)
       color: Colours.fg
       font.family: Session.monoFont
       font.pixelSize: Config.fontSizeSm
     }
   }
 
-  Rectangle {
+  Card {
     id: hintBar
 
     anchors.horizontalCenter: parent.horizontalCenter
@@ -169,10 +177,8 @@ PanelWindow {
     anchors.bottomMargin: Config.space2xl
     width: hintRow.implicitWidth + Config.spaceLg * 2
     height: Config.pillHeightHorizontal + Config.spaceMd * 2
-    radius: height / 2
-    color: Colours.bgRaised
-    border.width: Config.borderWidth
-    border.color: Colours.border
+    cardRadius: height / 2
+    cardColour: Colours.bgRaised
 
     Row {
       id: hintRow
@@ -185,9 +191,9 @@ PanelWindow {
 
         Repeater {
           model: [
-            { key: "region", label: "Region" },
-            { key: "window", label: "Window" },
-            { key: "output", label: "Output" }
+            { key: "region", label: "Region", shortcut: "R" },
+            { key: "window", label: "Window", shortcut: "W" },
+            { key: "output", label: "Output", shortcut: "O" }
           ]
 
           delegate: Pill {
@@ -197,7 +203,6 @@ PanelWindow {
 
             readonly property bool current: surface.overlay.tool === toolButton.modelData.key
 
-            pillHeight: Config.pillHeightHorizontal
             padding: Config.spaceMd
             radius: Config.itemRadiusSm
             baseColour: toolButton.current ? Colours.accent : "transparent"
@@ -207,12 +212,26 @@ PanelWindow {
             clickable: true
             onClicked: surface.overlay.setTool(toolButton.modelData.key)
 
-            Text {
+            Row {
               anchors.centerIn: parent
-              text: toolButton.modelData.label
-              color: toolButton.current ? Colours.bg : Colours.fgMid
-              font.family: Session.sansFont
-              font.pixelSize: Config.fontSizeSm
+              spacing: Config.spaceSm
+
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: toolButton.modelData.label
+                color: toolButton.current ? Colours.bg : Colours.fgMid
+                font.family: Session.sansFont
+                font.pixelSize: Config.fontSizeSm
+              }
+
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: toolButton.modelData.shortcut
+                color: toolButton.current ? Colours.bg : Colours.fgDim
+                opacity: 0.7
+                font.family: Session.monoFont
+                font.pixelSize: Config.fontSizeXs
+              }
             }
           }
         }
@@ -230,7 +249,7 @@ PanelWindow {
         // Live dimensions once something is selected, otherwise what the tool
         // is waiting for.
         text: surface.hasSelection
-          ? Math.round(surface.selW) + " x " + Math.round(surface.selH)
+          ? Math.round(surface.holeW) + " x " + Math.round(surface.holeH)
           : (surface.overlay.tool === "window"
             ? "Click a window"
             : (surface.overlay.tool === "output" ? "Whole output" : "Drag, or click a window"))
@@ -249,7 +268,7 @@ PanelWindow {
 
       Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: "Esc cancels"
+        text: "Esc or right-click cancels"
         color: Colours.fgDim
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeSm

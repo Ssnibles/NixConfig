@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 import ".."
 
@@ -197,7 +196,6 @@ Scope {
 
     var hit = root.windowAt(x, y)
     if (hit !== root.hoveredWindow) root.hoveredWindow = hit
-    if (root.tool === "region" && root.selection) root.selection = null
   }
 
   function pointerPressed(x: real, y: real): void {
@@ -337,7 +335,6 @@ Scope {
 
     ScreenshotSurface {
       overlay: root
-      screen: root.targetScreen
     }
   }
 }
