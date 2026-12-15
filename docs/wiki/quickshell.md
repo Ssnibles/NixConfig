@@ -176,7 +176,7 @@ This enables swapping between Wayland compositors while keeping the exact same s
 `SUPER + S` captures the whole screen at once. `SUPER + Shift + S` opens the overlay (`config/screenshot/ScreenshotOverlay.qml`) to select an area, and `SUPER + Ctrl + S` opens the same overlay but copies the recognised text instead of an image.
 
 - **Freeze**: `grim` captures the output under the pointer once. The overlay draws that still frame, so moving video, animations and the pointer cannot change what you selected. The whole-screen binding skips the drawing and hands the frame straight over.
-- **Tools**: Region drags a box and treats a click without dragging as the whole window under the pointer; Window takes the clicked window; Output takes the full screen. `R`, `W` and `O` switch tools, Escape or a right-click cancels, Enter confirms. Hovering a window lifts the dim from it, so you can see what a click would take.
+- **Tools**: Region drags a box and treats a click without dragging as the whole window under the pointer; Output takes the full screen. `R` and `O` switch tools, Escape or a right-click cancels, Enter confirms. Hovering a window lifts the dim from it, so you can see what a click would take.
 - **Snapping**: `mmsg get all-clients` supplies the visible clients on the target monitor, which the overlay converts to screen-local rectangles. Only MangoWC exposes that geometry, so Hyprland and Niri get freeform dragging and Output only.
 - **Finish**: `qs-screenshot` (`modules/packages/qs-screenshot/`) crops the frozen frame at device-pixel scale with ImageMagick, saves under `~/Pictures/Screenshots`, and copies the PNG or `tesseract` text with `wl-copy`.
 
@@ -225,7 +225,7 @@ Vicinae remains installed and keeps its own keybinds while the built-in launcher
 ## Notification Daemon & Overlay
 
 Quickshell includes a built-in Freedesktop notification daemon replacement:
-- **`NotificationService.qml`**: Listens for DBus notifications (`org.freedesktop.Notifications`) and MPRIS track transitions, retains live `Notification` objects, and manages active toast and history models. History is mirrored to `notification-history.json` in the Quickshell state directory, so it survives restarts and reloads; media toasts and actions are not saved. Icon, avatar, and glyph resolution lives in `NotificationIcons.qml`. MPRIS track changes are toasted but only kept in history when `Config.notifMediaHistory` is true.
+- **`NotificationService.qml`**: Listens for DBus notifications (`org.freedesktop.Notifications`) and MPRIS track transitions, retains live `Notification` objects, and manages active toast and history models. Body markup links open through `xdg-open`, hovering any toast pauses the whole stack without consuming its time, and resident or zero-timeout notifications stay up. History is mirrored to `notification-history.json` in the Quickshell state directory, so it survives restarts and reloads; media toasts, transient notifications and actions are not saved. Icon, avatar, and glyph resolution lives in `NotificationIcons.qml`. MPRIS track changes are toasted but only kept in history when `Config.notifMediaHistory` is true.
 - **`NotificationOverlay.qml`**: Renders smooth toast cards on the configured corner of the active monitor.
 - Integrates with system daemons like `journal-error-notify` (notifying on boot failures) and `shikane` (display profile changes).
 
