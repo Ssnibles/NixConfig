@@ -836,7 +836,7 @@ This repository exports custom packages under `self.packages.${system}`:
 - **`dualsense-pair`**: Bluetooth helper script to scan, pair, trust, and configure Sony PlayStation 5 DualSense controllers. See [Gaming Guide](docs/wiki/gaming.md).
 - **`html-server`**: High-performance Go web server with live reloading for quick local HTML/CSS previews.
 - **`instrument-serif`**: Custom font derivation packaging Google's Instrument Serif.
-- **`jm21-debloat`**: Disables unused packages on the FiiO JM21 digital audio player over adb, keeps Play Store working but blocked from running in the background, and re-enables everything with one command.
+- **`jm21-debloat`**: Disables unused packages on the FiiO JM21 digital audio player over adb, switches the Play Store stack on or off as a set, and re-enables everything with one command.
 - **`maple-mono`**: Custom font derivation packaging Maple Mono.
 - **`ntfy-done`**: Sends a notification through the self-hosted ntfy server with the exit status and duration of a finished command. The fish `done` function makes it a suffix: `nix build; done`. See [Terminal Workflow](docs/wiki/terminal-workflow.md#long-command-notifications-done).
 - **`plsfail`**: Diagnostic utility that runs a command repeatedly in a loop until it encounters an error.

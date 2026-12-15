@@ -107,9 +107,11 @@ usage() {
   cat <<'EOF'
 usage: jm21-debloat <command>
 
-  apply    disable the bloat packages and turn off animations and logging
+  apply    disable the bloat packages, the store stack and the animation settings
   restore  re-enable every package in the list and put settings back
   status   show which packages are currently disabled
+
+  store on|off  enable or disable Play Store, Play Services and GSF together
 
 Set DRY_RUN=1 to print the commands without running them.
 EOF
@@ -256,19 +258,37 @@ cmd_apply() {
   for pkg in "${all_packages[@]}"; do
     disable_package "$pkg"
   done
-  for pkg in "${store_packages[@]}"; do
-    enable_package "$pkg"
-    block_background "$pkg"
-  done
+  cmd_store_off
   for pkg in "${background_restricted[@]}"; do
     block_background "$pkg"
   done
   apply_settings
 }
 
+# Play Store, Play Services and GSF only work together, so they are switched as
+# a set. GMS is restarted by the system while enabled, so turning the store off
+# means disabling the three and stopping them.
+cmd_store_on() {
+  local pkg
+  for pkg in "${store_packages[@]}"; do
+    enable_package "$pkg"
+    block_background "$pkg"
+  done
+}
+
+cmd_store_off() {
+  local pkg
+  for pkg in "${store_packages[@]}"; do
+    if [[ ${DRY_RUN:-0} != 1 ]]; then
+      adb shell am force-stop "$pkg" >/dev/null 2>&1 || true
+    fi
+    disable_package "$pkg"
+  done
+}
+
 cmd_restore() {
   local pkg
-  for pkg in "${all_packages[@]}"; do
+  for pkg in "${all_packages[@]}" "${store_packages[@]}"; do
     enable_package "$pkg"
   done
   for pkg in "${store_packages[@]}" "${background_restricted[@]}"; do
@@ -303,7 +323,7 @@ cmd_status() {
   echo "$disabled of $total listed packages are disabled"
 }
 
-if [[ $# -ne 1 ]]; then
+if [[ $# -lt 1 ]]; then
   usage
   exit 1
 fi
@@ -314,6 +334,16 @@ case $1 in
 apply) cmd_apply ;;
 restore) cmd_restore ;;
 status) cmd_status ;;
+store)
+  case ${2:-} in
+  on) cmd_store_on ;;
+  off) cmd_store_off ;;
+  *)
+    echo "usage: jm21-debloat store on|off" >&2
+    exit 1
+    ;;
+  esac
+  ;;
 -h | --help | help) usage ;;
 *)
   echo "unknown command: $1" >&2
