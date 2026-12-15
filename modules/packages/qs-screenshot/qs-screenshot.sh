@@ -42,18 +42,23 @@ image | text) ;;
 esac
 
 # The crop geometry arrives in device pixels, so it maps straight onto the
-# frozen frame, which grim wrote at the output's native resolution. A whole
-# screen capture has no crop and is used as written, with no re-encode.
+# frozen frame, which grim wrote at the output's native resolution. Overlay
+# frames arrive as PPM so they open quickly; a whole-screen capture is already
+# PNG and is used as written unless it needs a crop.
 work="$frozen"
-if [ -n "$crop" ]; then
+if [ -n "$crop" ] || [ "${frozen##*.}" != png ]; then
   work=$(mktemp --suffix=.png "${TMPDIR:-/tmp}/qs-screenshot.XXXXXX")
 fi
 trap 'rm -f "$work" "$frozen"' EXIT
 # A capture that dies here would otherwise leave no trace on screen.
 trap 'notify-send -a Screenshot "Screenshot" "Could not finish the capture"' ERR
 
-if [ -n "$crop" ]; then
-  magick "$frozen" -crop "$crop" +repage "PNG24:$work"
+if [ "$work" != "$frozen" ]; then
+  if [ -n "$crop" ]; then
+    magick "$frozen" -crop "$crop" +repage "PNG24:$work"
+  else
+    magick "$frozen" "PNG24:$work"
+  fi
 fi
 
 if [ "$mode" = "text" ]; then

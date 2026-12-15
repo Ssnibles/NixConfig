@@ -13,7 +13,7 @@ Scope {
 
   // "image" saves a PNG and copies it; "text" runs OCR and copies the text.
   property string captureMode: "image"
-  // "region" drags, "window" clicks a window, "output" takes the whole screen.
+  // "region" drags a box or clicks a window, "output" takes the whole screen.
   property string tool: "region"
   // Overlay visible. A whole-screen capture never sets it.
   property bool active: false
@@ -26,7 +26,10 @@ Scope {
 
   readonly property string runtimeDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
   property int freezeId: 0
-  readonly property string frozenPath: root.runtimeDir + "/qs-screenshot-" + root.freezeId + ".png"
+  // The overlay draws a PPM because grim and Qt handle it faster than PNG.
+  // A whole-screen capture skips the overlay and keeps PNG to avoid re-encoding.
+  property string frozenFormat: "ppm"
+  readonly property string frozenPath: root.runtimeDir + "/qs-screenshot-" + root.freezeId + "." + root.frozenFormat
   readonly property bool busy: root.active || freezeProc.running || WmService.queryingScreen
   // A press that moves less than this keeps the window under the pointer
   // instead of starting a region.
@@ -71,7 +74,7 @@ Scope {
     root.start("image", "output")
   }
 
-  // mode: "image" | "text"; tool: "region" | "window" | "output"
+  // mode: "image" | "text"; tool: "region" | "output"
   function open(mode: string, tool: string): void {
     root.start(mode, tool)
   }
@@ -82,6 +85,7 @@ Scope {
     root.reset()
     root.captureMode = mode === "text" ? "text" : "image"
     root.tool = tool
+    root.frozenFormat = tool === "output" ? "png" : "ppm"
 
     WmService.resolveTargetScreen(function (screen) {
       var target = screen || Quickshell.screens[0]
@@ -91,7 +95,7 @@ Scope {
       }
       root.targetScreen = target
       root.freezeId += 1
-      freezeProc.exec(["grim", "-o", target.name, root.frozenPath])
+      freezeProc.exec(["grim", "-t", root.frozenFormat, "-o", target.name, root.frozenPath])
     })
   }
 
@@ -209,14 +213,6 @@ Scope {
     }
 
     var hit = root.windowAt(x, y)
-    if (root.tool === "window") {
-      if (hit) {
-        root.selection = hit
-        root.confirm()
-      }
-      return
-    }
-
     root.dragging = true
     root.dragOrigin = { x: root.clampX(x), y: root.clampY(y), window: hit }
     root.selection = hit || { x: root.dragOrigin.x, y: root.dragOrigin.y, width: 0, height: 0 }

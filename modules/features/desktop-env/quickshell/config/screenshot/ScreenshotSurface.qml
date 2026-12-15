@@ -45,10 +45,6 @@ PanelWindow {
   readonly property real holeW: surface.hasHole ? surface.hole.width : 0
   readonly property real holeH: surface.hasHole ? surface.hole.height : 0
 
-  // A click captures the window under the pointer, or the whole output in
-  // output mode, so the cursor shows that instead of a crosshair.
-  readonly property bool clickTarget: surface.showHover || surface.overlay.tool === "output"
-
   readonly property color dimColour: Qt.rgba(0, 0, 0, Config.screenshotDimOpacity)
   readonly property string frozenUrl: "file://" + surface.overlay.frozenPath
 
@@ -109,7 +105,8 @@ PanelWindow {
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    cursorShape: surface.clickTarget ? Qt.PointingHandCursor : Qt.CrossCursor
+    // The hover outline marks a click target, so keep the cursor steady.
+    cursorShape: Qt.CrossCursor
 
     onPressed: function (mouse) {
       if (mouse.button === Qt.RightButton) {
@@ -180,6 +177,16 @@ PanelWindow {
     cardRadius: height / 2
     cardColour: Colours.bgRaised
 
+    // Swallow clicks on the bar itself so only the tool buttons act.
+    MouseArea {
+      anchors.fill: parent
+      acceptedButtons: Qt.LeftButton | Qt.RightButton
+      onPressed: function (mouse) {
+        if (mouse.button === Qt.RightButton) surface.overlay.cancel()
+        mouse.accepted = true
+      }
+    }
+
     Row {
       id: hintRow
       anchors.centerIn: parent
@@ -192,7 +199,6 @@ PanelWindow {
         Repeater {
           model: [
             { key: "region", label: "Region", shortcut: "R" },
-            { key: "window", label: "Window", shortcut: "W" },
             { key: "output", label: "Output", shortcut: "O" }
           ]
 
@@ -250,9 +256,7 @@ PanelWindow {
         // is waiting for.
         text: surface.hasSelection
           ? Math.round(surface.holeW) + " x " + Math.round(surface.holeH)
-          : (surface.overlay.tool === "window"
-            ? "Click a window"
-            : (surface.overlay.tool === "output" ? "Whole output" : "Drag, or click a window"))
+          : (surface.overlay.tool === "output" ? "Whole output" : "Drag, or click a window")
         color: Colours.fg
         font.family: surface.hasSelection ? Session.monoFont : Session.sansFont
         font.pixelSize: Config.fontSizeSm
@@ -291,9 +295,6 @@ PanelWindow {
         event.accepted = true
       } else if (event.key === Qt.Key_R) {
         surface.overlay.setTool("region")
-        event.accepted = true
-      } else if (event.key === Qt.Key_W) {
-        surface.overlay.setTool("window")
         event.accepted = true
       } else if (event.key === Qt.Key_O) {
         surface.overlay.setTool("output")
