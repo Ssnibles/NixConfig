@@ -91,6 +91,7 @@
             self.packages.${pkgs.stdenv.hostPlatform.system}.html-server
             self.packages.${pkgs.stdenv.hostPlatform.system}.boilerplate
             self.packages.${pkgs.stdenv.hostPlatform.system}.dev-init
+            self.packages.${pkgs.stdenv.hostPlatform.system}.jm21-debloat
             inputs.ytplay.packages.${pkgs.stdenv.hostPlatform.system}.default
           ];
 

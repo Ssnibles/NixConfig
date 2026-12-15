@@ -195,7 +195,10 @@ Singleton {
     for (var i = model.count - 1; i >= 0; i--) {
       var item = model.get(i)
       if (item && predicate(item)) {
-        if (model === activeModel) delete service._hoverCounts[item.uid]
+        if (model === activeModel && service._hoverCounts[item.uid]) {
+          delete service._hoverCounts[item.uid]
+          service._syncHoverState()
+        }
         model.remove(i)
       }
     }
@@ -207,7 +210,10 @@ Singleton {
   function _trimActive() {
     while (activeModel.count >= service.maxVisible) {
       var uid = activeModel.get(0).uid
-      delete service._hoverCounts[uid]
+      if (service._hoverCounts[uid]) {
+        delete service._hoverCounts[uid]
+        service._syncHoverState()
+      }
       activeModel.remove(0)
     }
   }
@@ -457,14 +463,7 @@ Singleton {
     }
   }
 
-  function setHovered(uid, hovered) {
-    if (uid === undefined || uid === null || uid < 0) return
-    var prev = service._hoverCounts[uid] || 0
-    if (!hovered && prev <= 0) return
-    var n = prev + (hovered ? 1 : -1)
-    if (n > 0) service._hoverCounts[uid] = n
-    else delete service._hoverCounts[uid]
-
+  function _syncHoverState() {
     var any = false
     for (var key in service._hoverCounts) {
       if (service._hoverCounts[key] > 0) {
@@ -481,6 +480,16 @@ Singleton {
       service._shiftAllCreatedAt(Math.max(0, end - service._hoverStartedAt))
       service._hoverStartedAt = 0
     }
+  }
+
+  function setHovered(uid, hovered) {
+    if (uid === undefined || uid === null || uid < 0) return
+    var prev = service._hoverCounts[uid] || 0
+    if (!hovered && prev <= 0) return
+    var n = prev + (hovered ? 1 : -1)
+    if (n > 0) service._hoverCounts[uid] = n
+    else delete service._hoverCounts[uid]
+    service._syncHoverState()
     service.scheduleDismiss()
   }
 
