@@ -1,6 +1,6 @@
 # Laptop host settings for the HP EliteBook 865 G9.
-# Power profiles, Wi-Fi workarounds, firmware pin, and DFU rules. Hardware comes
-# from _hardware-generated.nix.
+# Power profiles, Wi-Fi workarounds, and DFU rules. Hardware comes from
+# _hardware-generated.nix.
 {
   pkgs,
   lib,
@@ -65,21 +65,6 @@
 
   # Keep the Bluetooth radio off at boot to save battery.
   hardware.bluetooth.powerOnBoot = false;
-
-  # Pin linux-firmware to 20260810 to avoid the Yellow Carp DMCUB bug in 20260910.
-  nixpkgs.overlays = [
-    (_: prev: {
-      linux-firmware = prev.linux-firmware.overrideAttrs (_: rec {
-        version = "20260810";
-        src = prev.fetchFromGitLab {
-          owner = "kernel-firmware";
-          repo = "linux-firmware";
-          tag = version;
-          hash = "sha256-P/fPpqaatp8Z2GV+I/OChiWGn6AhV+8w1RMFuX/LqHc=";
-        };
-      });
-    })
-  ];
 
   services = {
     tlp = {
