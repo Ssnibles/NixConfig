@@ -88,16 +88,20 @@ Scope {
       }
 
       implicitWidth: Config.notifWidth + Config.notifCardMargins * 2
-      implicitHeight: notifColumn.implicitHeight + Config.notifCardMargins * 2
+      implicitHeight: notifList.contentHeight + Config.notifCardMargins * 2
       color: "transparent"
       visible: root.activeCount > 0 && !NotificationService.held
 
-      mask: Region { item: notifColumn }
+      mask: Region { item: notifList }
 
-      Column {
-        id: notifColumn
+      ListView {
+        id: notifList
         width: parent.width - Config.notifCardMargins * 2
+        height: contentHeight
         spacing: Config.notifSpacing
+        interactive: false
+        clip: false
+        model: NotificationService.activeModel
 
         anchors.margins: Config.notifCardMargins
         anchors.top: panel.pos.onTop ? parent.top : undefined
@@ -105,17 +109,21 @@ Scope {
         anchors.verticalCenter: panel.pos.isVertCentre ? parent.verticalCenter : undefined
         anchors.horizontalCenter: parent.horizontalCenter
 
+        delegate: NotificationCard {
+          width: notifList.width
+          animateEntry: true
+        }
+
         add: Transition {
           NumberAnimation { property: "opacity"; from: 0; duration: Config.notifAnimMs; easing.type: Easing.OutCubic }
         }
 
-        move: Transition {
+        displaced: Transition {
           NumberAnimation { properties: "x,y"; duration: Config.notifAnimMs; easing.type: Easing.OutCubic }
         }
 
-        Repeater {
-          model: NotificationService.activeModel
-          delegate: NotificationCard { animateEntry: true }
+        remove: Transition {
+          NumberAnimation { property: "opacity"; to: 0; duration: Config.animFastMs; easing.type: Easing.InCubic }
         }
       }
     }

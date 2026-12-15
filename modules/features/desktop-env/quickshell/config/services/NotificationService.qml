@@ -47,6 +47,7 @@ Singleton {
 
   property int _nextUid: 1
   property var _hoverCounts: ({})
+  property real _hoverStartedAt: 0
   // Set while the screenshot overlay owns the screen. Expiry pauses with the
   // hold so a held toast cannot time out before it is ever shown.
   property bool held: false
@@ -94,7 +95,7 @@ Singleton {
     var highestUid = 0
     for (var i = 0; i < parsed.length && historyModel.count < service.maxHistory; i++) {
       var entry = parsed[i]
-      if (!entry || typeof entry !== "object" || entry.isMedia) continue
+      if (!entry || typeof entry !== "object" || entry.isMedia || entry.transient) continue
       historyModel.append(entry)
       if (typeof entry.uid === "number" && entry.uid > highestUid) highestUid = entry.uid
     }
@@ -106,7 +107,7 @@ Singleton {
     var items = []
     for (var i = 0; i < historyModel.count; i++) {
       var item = historyModel.get(i)
-      if (!item || item.isMedia) continue
+      if (!item || item.isMedia || item.transient) continue
       items.push({
         uid: item.uid,
         title: item.title,
@@ -205,22 +206,25 @@ Singleton {
 
   function _trimActive() {
     while (activeModel.count >= service.maxVisible) {
-      delete service._hoverCounts[activeModel.get(0).uid]
+      var uid = activeModel.get(0).uid
+      delete service._hoverCounts[uid]
       activeModel.remove(0)
     }
   }
 
   function _pushToModels(item, showToast) {
-    historyModel.insert(0, item)
-    while (historyModel.count > service.maxHistory) {
-      historyModel.remove(historyModel.count - 1)
+    if (!item.transient) {
+      historyModel.insert(0, item)
+      while (historyModel.count > service.maxHistory) {
+        historyModel.remove(historyModel.count - 1)
+      }
+      _scheduleHistorySave()
     }
     if (showToast && !service.dnd) {
       service._trimActive()
       activeModel.append(item)
       service.scheduleDismiss()
     }
-    _scheduleHistorySave()
     _gcNotifications()
   }
 
@@ -255,7 +259,9 @@ Singleton {
       fallbackIcon: NotificationIcons.resolveFallback(appIcon, desktopEntry, appName),
       glyph: NotificationIcons.resolveGlyph(appName, desktopEntry, appIcon, summary, urgency, isMedia),
       hasActions: hasActions,
-      expireTimeout: (notif && notif.expireTimeout > 0) ? notif.expireTimeout : -1,
+      expireTimeout: (notif && notif.expireTimeout !== undefined) ? notif.expireTimeout : -1,
+      resident: Boolean(notif && notif.resident),
+      transient: Boolean(notif && notif.transient),
       appName: appName,
       desktopEntry: desktopEntry,
       appIcon: appIcon,
@@ -398,12 +404,13 @@ Singleton {
     bodySupported: true
     bodyMarkupSupported: true
     bodyHyperlinksSupported: true
-    bodyImagesSupported: true
+    // Body images, action icons and inline replies have no renderer here.
+    bodyImagesSupported: false
     imageSupported: true
     actionsSupported: true
-    actionIconsSupported: true
+    actionIconsSupported: false
     persistenceSupported: true
-    inlineReplySupported: true
+    inlineReplySupported: false
     keepOnReload: true
 
     onNotification: function(notification) {
@@ -442,32 +449,61 @@ Singleton {
 
   // Hover, expiry and dismissal
 
+  function _shiftAllCreatedAt(delta) {
+    if (delta <= 0) return
+    for (var i = 0; i < activeModel.count; i++) {
+      var item = activeModel.get(i)
+      if (item && item.createdAt) activeModel.setProperty(i, "createdAt", item.createdAt + delta)
+    }
+  }
+
   function setHovered(uid, hovered) {
     if (uid === undefined || uid === null || uid < 0) return
-    var n = (service._hoverCounts[uid] || 0) + (hovered ? 1 : -1)
+    var prev = service._hoverCounts[uid] || 0
+    if (!hovered && prev <= 0) return
+    var n = prev + (hovered ? 1 : -1)
     if (n > 0) service._hoverCounts[uid] = n
     else delete service._hoverCounts[uid]
+
+    var any = false
+    for (var key in service._hoverCounts) {
+      if (service._hoverCounts[key] > 0) {
+        any = true
+        break
+      }
+    }
+
+    if (any && service._hoverStartedAt <= 0) {
+      service._hoverStartedAt = Date.now()
+    } else if (!any && service._hoverStartedAt > 0) {
+      // A hold already froze the clock, so only count hover time before it.
+      var end = (service.held && service._heldSince > 0) ? service._heldSince : Date.now()
+      service._shiftAllCreatedAt(Math.max(0, end - service._hoverStartedAt))
+      service._hoverStartedAt = 0
+    }
     service.scheduleDismiss()
   }
 
   function _itemTimeoutMs(item) {
     if (!item) return service.timeoutMs
+    if (item.resident) return 0
+    if (item.expireTimeout === 0) return 0
     if (item.expireTimeout > 0) return item.expireTimeout
-    if (item.urgency === 0 && Config.notifTimeoutLowMs > 0) return Config.notifTimeoutLowMs
+    if (item.urgency === 0) return Config.notifTimeoutLowMs
     if (item.urgency === 2) return Config.notifTimeoutCriticalMs
     return service.timeoutMs
   }
 
   function scheduleDismiss() {
     dismissTimer.stop()
-    if (service.held) return
+    if (service.held || service._hoverStartedAt > 0) return
     if (activeModel.count === 0) return
 
     var now = Date.now()
     var soonest = -1
     for (var i = 0; i < activeModel.count; i++) {
       var item = activeModel.get(i)
-      if (!item || !item.createdAt || (service._hoverCounts[item.uid] || 0) > 0) continue
+      if (!item || !item.createdAt) continue
       var itemTimeout = _itemTimeoutMs(item)
       if (itemTimeout <= 0) continue
       var remaining = Math.max(0, item.createdAt + itemTimeout - now)
@@ -483,9 +519,10 @@ Singleton {
     id: dismissTimer
     repeat: false
     onTriggered: {
+      if (service.held || service._hoverStartedAt > 0) return
       var now = Date.now()
       service._removeFromModel(activeModel, function(item) {
-        if (!item.createdAt || (service._hoverCounts[item.uid] || 0) > 0) return false
+        if (!item.createdAt) return false
         var t = service._itemTimeoutMs(item)
         return t > 0 && (now - item.createdAt >= t)
       })
@@ -501,12 +538,12 @@ Singleton {
       return
     }
 
-    var paused = service._heldSince > 0 ? Date.now() - service._heldSince : 0
+    var now = Date.now()
+    var paused = service._heldSince > 0 ? now - service._heldSince : 0
     service._heldSince = 0
-    for (var i = 0; paused > 0 && i < activeModel.count; i++) {
-      var item = activeModel.get(i)
-      if (item && item.createdAt) activeModel.setProperty(i, "createdAt", item.createdAt + paused)
-    }
+    service._shiftAllCreatedAt(paused)
+    // Hover still in progress continues after the hold, so its clock restarts.
+    if (paused > 0 && service._hoverStartedAt > 0) service._hoverStartedAt = now
     service.scheduleDismiss()
   }
 
@@ -519,6 +556,7 @@ Singleton {
 
   function clearHistory() {
     service._hoverCounts = ({})
+    service._hoverStartedAt = 0
     activeModel.clear()
     historyModel.clear()
     historySaveTimer.stop()
@@ -529,6 +567,11 @@ Singleton {
 
   function toggleDnd() {
     service.dnd = !service.dnd
+  }
+
+  function openLink(url) {
+    var target = String(url || "").trim()
+    if (target !== "") Quickshell.execDetached(["xdg-open", target])
   }
 
   // Actions and window focus

@@ -34,7 +34,8 @@ Card {
     ? primaryIcon
     : ((!fallbackFailed && fallbackIcon !== "") ? fallbackIcon : "")
 
-  readonly property bool isHovered: hoverArea.containsMouse
+  HoverHandler { id: cardHover }
+  readonly property bool isHovered: cardHover.hovered
   onIsHoveredChanged: {
     if (!root.isHistory) NotificationService.setHovered(root.uid, root.isHovered)
   }
@@ -48,12 +49,12 @@ Card {
   width: parent ? parent.width : Config.notifWidth
   height: Math.max(contentCol.implicitHeight, targetIconSize) + Config.notifCardMargins * 2
   cardRadius: Config.notifRadius
-  cardColour: hoverArea.containsMouse ? Colours.bgRaised : Colours.bg
-  borderColour: hoverArea.containsMouse
+  cardColour: root.isHovered ? Colours.bgRaised : Colours.bg
+  borderColour: root.isHovered
     ? (isMedia ? Colours.teal : (urgency === 2 ? Colours.red : Colours.accent))
     : (urgency === 2 ? Colours.red : Colours.border)
 
-  scale: hoverArea.containsMouse ? (hoverArea.pressed ? 0.98 : Config.notifHoverScale) : 1.0
+  scale: root.isHovered ? (hoverArea.pressed ? 0.98 : Config.notifHoverScale) : 1.0
 
   Behavior on scale { NumberAnimation { duration: Config.animFastMs } }
 
@@ -85,7 +86,6 @@ Card {
     id: hoverArea
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: function(mouse) {
       if (mouse.button === Qt.RightButton || Config.notifLeftClickAction === "focus") {
@@ -183,10 +183,13 @@ Card {
       }
     }
 
-    // Body / Track Title
+    // Body / Track Title. Links handle their own clicks; card hover stays on
+    // the root HoverHandler so the text cannot block it.
     Text {
       width: parent.width
       text: root.model.body || ""
+      textFormat: Text.StyledText
+      linkColor: Colours.accent
       color: Colours.fg
       font.pixelSize: Config.fontSizeMd
       font.family: Session.sansFont
@@ -194,6 +197,7 @@ Card {
       elide: Text.ElideRight
       wrapMode: root.isMedia ? Text.NoWrap : Text.Wrap
       visible: text !== ""
+      onLinkActivated: function(link) { NotificationService.openLink(link) }
     }
 
     // Subtext / Media Artist
