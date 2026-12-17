@@ -296,6 +296,18 @@ Tag = ['convert', 'office', 'libreoffice', 'batch']
 Output = ''
 
 [[Snippets]]
+Description = 'Pandoc: docx to PDF with Typst'
+command = 'nix shell nixpkgs#{pandoc,typst} -c pandoc <input=document.docx> -o <output=document.pdf> --pdf-engine=typst'
+Tag = ['convert', 'docx', 'pdf', 'pandoc', 'typst']
+Output = ''
+
+[[Snippets]]
+Description = 'Convert a PDF to DOCX'
+command = 'nix shell nixpkgs#python3Packages.pdf2docx -c pdf2docx convert <input=document.pdf> -d <output=document.docx>'
+Tag = ['convert', 'pdf', 'docx', 'pdf2docx']
+Output = ''
+
+[[Snippets]]
 Description = 'Convert an ebook with Calibre'
 command = 'nix shell nixpkgs#calibre -c ebook-convert <input=book.epub> <output=book.azw3>'
 Tag = ['convert', 'ebook', 'calibre']
