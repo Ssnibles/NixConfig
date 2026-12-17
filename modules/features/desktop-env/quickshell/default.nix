@@ -34,11 +34,13 @@
       config = lib.mkIf cfg.enable {
         environment.systemPackages = with pkgs; [
           # Sonora caches cover art as WebP, which qtbase cannot decode on its
-          # own. Without the extra image format plugins the media card keeps
-          # showing the previous cover and MediaColours has nothing to sample.
-          (quickshell.overrideAttrs (old: {
-            buildInputs = (old.buildInputs or [ ]) ++ [ qt6.qtimageformats ];
-          }))
+          # own. Adding the plugin to buildInputs would change the derivation
+          # and rebuild quickshell from source, so extend the plugin path of
+          # the cached binary instead.
+          (runCommand "quickshell-with-imageformats" { nativeBuildInputs = [ makeWrapper ]; } ''
+            makeWrapper ${lib.getExe quickshell} $out/bin/quickshell \
+              --prefix QT_PLUGIN_PATH : ${qt6.qtimageformats}/lib/qt-6/plugins
+          '')
           # Crops the frozen frame in qs-screenshot.
           imagemagick
           # Exposed as a package so the overlay never depends on PATH alone.
