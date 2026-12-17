@@ -63,6 +63,7 @@ mouse_hover_effects false
 mouse_hover_tips false
 show_startup_tips false
 show_release_notes false
+show_setup_screen false
 
 // Behaviour
 default_shell "@fish_bin@"
