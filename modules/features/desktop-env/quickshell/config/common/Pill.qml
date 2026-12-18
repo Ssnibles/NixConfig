@@ -68,14 +68,15 @@ Rectangle {
   readonly property real contentWidth: root._maxChildExtent(true)
   readonly property real contentHeight: root._maxChildExtent(false)
 
-  // Automatic implicit dimensions for the horizontal or vertical layout
+  // Automatic implicit dimensions for the horizontal or vertical layout.
+  // Text metrics are fractional, so round up to keep the 1px border crisp.
   implicitWidth: root.horizontal
-    ? Math.max(root.contentWidth + root.padding * 2, root.pillHeight)
+    ? Math.ceil(Math.max(root.contentWidth + root.padding * 2, root.pillHeight))
     : root.pillHeight
 
   implicitHeight: root.horizontal
     ? root.pillHeight
-    : Math.max(root.contentHeight + root.padding * 2, root.pillHeight)
+    : Math.ceil(Math.max(root.contentHeight + root.padding * 2, root.pillHeight))
 
   // Fills the whole pill so overlay MouseAreas/Handlers (including the padding)
   // are interactive; visual children centre themselves within it.
