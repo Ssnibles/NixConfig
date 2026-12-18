@@ -12,7 +12,7 @@ from `config.theme.colours`.
 
 | Path (inside `modules/features/shell/`) | Purpose |
 | :--- | :--- |
-| `zellij.nix` | Builds the wasm plugins, renders the templates, writes the hjem files, defines `za` and the `zj*` aliases. |
+| `zellij.nix` | Builds the wasm plugins, renders the templates, writes the hjem files, merges the permission cache, defines `za` and the `zj*` aliases. |
 | `zellij/_render.nix` | Fills `@name@` placeholders in the KDL templates. |
 | `zellij/config.kdl` | Options, plugin configuration, `keybinds preset="nixos"`, theme name and layout name. |
 | `zellij/keybinds.kdl` | The whole keymap, as a Zellij keybind preset. |
@@ -20,7 +20,7 @@ from `config.theme.colours`.
 | `zellij/layout.kdl` | Tab template with the bar, plus the tiled and floating swap layouts. |
 | `zellij-plugin/src/lib.rs` | Shared plugin helpers: palette parsing, ANSI styling, grapheme-aware fitting, fuzzy matching. |
 | `zellij-plugin/src/main.rs` | `zjbar`, the status bar. |
-| `zellij-plugin/src/bin/zjcmd.rs` | `zjcmd`, the command and session palette. |
+| `zellij-plugin/src/bin/zjcmd.rs` | `zjcmd`, the command palette. |
 
 The KDL files are plain KDL with `@token@` placeholders, rendered in Nix. They
 can be read, diffed and checked by Zellij itself without untangling Nix string
@@ -29,18 +29,30 @@ loader skips it, as it does with every other `_`-prefixed file.
 
 ## How the pieces connect
 
-- `zellij.nix` builds both plugins for `wasm32-wasip1`, then hands their store
-  paths to `_render.nix`, which substitutes them into `config.kdl`.
+- `zellij.nix` builds both plugins for `wasm32-wasip1`, links them into
+  `~/.local/share/zellij/plugins/` through Hjem, and hands those stable paths
+  to `_render.nix`, which substitutes them into `config.kdl`.
 - `config.kdl` defines the plugin aliases `zjbar` and `zjcmd`, so the layout can
   refer to `zjbar` by name.
 - The keymap lives in a preset file. Zellij looks for presets in
   `~/.config/zellij/keybinds` by default, so `config.kdl` only has to say
   `keybinds preset="nixos"`. The same preset is listed in the settings screen
   and can be printed with `zellij setup --dump-keybinds nixos`.
-- Plugin permissions are keyed by the absolute `.wasm` path. The module writes
-  `~/.cache/zellij/permissions.kdl` with the same store paths, so a rebuild
-  grants them without a prompt. The file is copied, not symlinked, because
-  Zellij rewrites it when permissions change.
+- Plugin permissions are keyed by the absolute `.wasm` path. Activation
+  merges `zjbar` and `zjcmd` entries into `~/.cache/zellij/permissions.kdl`
+  with every permission granted, keeping existing entries so rebuilds and
+  resurrected sessions never prompt. Paths found in saved session layouts are
+  merged too, because an old session still asks for the plugin path it was
+  created with.
+- Plugin binaries sit behind symlinks in `~/.local/share/zellij/plugins/`, and
+  `config.kdl` references those stable paths. Saved session layouts therefore
+  keep working after a rebuild or garbage collection instead of pointing at an
+  old store path. Plugin config uses command names (`zellij`, `yazi`, `fish`,
+  `setsid`) so saved layouts do not bake in old binaries either.
+- Session resurrection is Zellij's built-in serializer. It saves every 5
+  seconds, and restores each pane's last 1000 lines as well as the layout and
+  cwd. `za`, `leader S` and `leader w` all go through the built-in restoration
+  and session manager.
 - `default_mode "locked"` lives in the preset header, next to the keymap that
   depends on it, rather than in `config.kdl`.
 
@@ -151,12 +163,11 @@ The KDL block names are `locked`, `tmux` (leader), `scroll`, `search`,
 | Leader | `>` | Move the tab right, renumbering it |
 | Leader | `,` | Rename the tab |
 | Leader | `:` | Command palette (`zjcmd`) |
-| Leader | `S` | Session picker (`zjcmd`) |
+| Leader | `S`, `w` | Session manager (built-in, includes resurrection) |
 | Leader | `V` | Scroll and copy mode |
 | Leader | `/`, `?` | Search |
 | Leader | `d` | Detach from the session |
 | Leader | `X` | Quit Zellij |
-| Leader | `w` | Session manager |
 | Scroll | `Esc`, `Ctrl c`, `Ctrl s`, `q` | Back to the bottom, locked |
 | Scroll | `j`, `Down` | Scroll down one line |
 | Scroll | `k`, `Up` | Scroll up one line |
@@ -228,13 +239,12 @@ Keys do not drive the bar directly; the keymap sends it `new-tab` and
 
 `leader :` launches `zjcmd` as a floating pane. It lists Zellij actions with a
 fuzzy filter, prompts for arguments where a command needs one, and closes itself
-before running anything.
-
-`leader S` opens the same plugin straight into its session picker, which lists
-live and resurrectable sessions. Session mutation (rename, kill, delete) goes
-through a separate `zellij` process rather than the plugin API, because those
-API calls run on the plugin's own thread and wait for the screen, which can
-freeze the UI.
+before running anything. Session switching and resurrection are left to the
+built-in session manager (`leader S` or `leader w`), which lists running and
+resurrectable sessions and handles both. Session mutation (rename, kill, delete)
+goes through a separate `zellij` process rather than the plugin API, because
+those API calls run on the plugin's own thread and wait for the screen, which
+can freeze the UI.
 
 ## Checks
 

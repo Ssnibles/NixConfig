@@ -13,7 +13,7 @@ The terminal environment is engineered for low latency, memory efficiency, and f
 | **Terminal** | **Kitty** | Single-instance server mode, shared GPU sprite cache, Maple Mono font | `modules/features/apps/kitty.nix` |
 | **Alternative** | **Foot** | Lightweight Wayland native terminal | `modules/features/apps/foot.nix` |
 | **Multiplexer (Off)** | **Tmux** | Backtick prefix, Sesh session picker, resurrect path sanitiser, floating popups. Enabled with `features.tmux.enable` | `modules/features/shell/tmux.nix` |
-| **Multiplexer (Alt)** | **Zellij** | Locked mode with a backtick leader, custom Rust WASI status bar (`zjbar`) and command palette (`zjcmd`), seeded plugin permissions | `modules/features/shell/zellij.nix` |
+| **Multiplexer (Alt)** | **Zellij** | Locked mode with a backtick leader, custom Rust WASI status bar (`zjbar`) and command palette (`zjcmd`), built-in session resurrection, seeded plugin permissions | `modules/features/shell/zellij.nix` |
 | **File Manager** | **Yazi** | Async Rust file manager, palette-themed, image previews, Neovim bulk rename | `modules/features/apps/yazi.nix` |
 | **Snippets** | **Pet** | Fuzzy command snippet insertion bound to `Ctrl+P` | `modules/features/shell/pet/default.nix` |
 | **Coreutils** | **eza, bat, ripgrep, fd** | `ls`, `cat`, `grep`, and `find` mapped to Rust tools; GNU originals stay reachable | `modules/features/shell/shell.nix` |
@@ -157,11 +157,15 @@ The KDL files are templates with `@token@` placeholders, filled in by `zellij/_r
 Both plugins now build against `zellij-tile` 0.46 and share `src/lib.rs` for palette parsing, ANSI styling, grapheme-aware fitting and fuzzy matching.
 
 - **`zjbar` (`src/main.rs`)**: single-row status bar showing the leader pill, the session name, the tab list with each tab's program (`1 · nvim`) and the focused pane's live working directory on the right. The cwd comes through the plugin API, so it follows pane focus. Each segment carries its own foreground and background, and segments are measured in display columns, not chars, so wide characters no longer shift the right-hand side. Long paths collapse to `~` and keep their tail.
-- **`zjcmd` (`src/bin/zjcmd.rs`)**: floating command palette for `leader :`, with a fuzzy filter and argument prompts, plus a session picker for `leader S` that lists live and resurrectable sessions.
+- **`zjcmd` (`src/bin/zjcmd.rs`)**: floating command palette for `leader :`, with a fuzzy filter and argument prompts. Session switching and resurrection use Zellij's built-in session manager on `leader S` and `leader w`.
+
+### Session restoration
+
+Restoration is Zellij's built-in session serialization, not a custom script. `config.kdl` saves every 5 seconds and restores the last 1000 lines of each pane with the layout and cwd. Plugins are referenced through stable symlinks in `~/.local/share/zellij/plugins/`, and their config uses command names, so a saved layout keeps working after rebuilds and garbage collection.
 
 ### Plugin permissions
 
-Zellij caches plugin permission grants against the absolute `.wasm` path, so a rebuilt plugin would normally prompt again. The module writes `~/.cache/zellij/permissions.kdl` with the same store paths it puts in `config.kdl`, and copies it rather than symlinking it, because Zellij rewrites the file when permissions change.
+Zellij caches plugin permission grants against the absolute `.wasm` path, so a rebuilt plugin would normally prompt again. Activation merges `zjbar` and `zjcmd` entries into `~/.cache/zellij/permissions.kdl`, grants every permission to them, and keeps older entries and paths from saved session layouts. Rebuilds and resurrected sessions therefore never prompt, while entries for other plugins stay untouched.
 
 ## Yazi Terminal File Manager
 

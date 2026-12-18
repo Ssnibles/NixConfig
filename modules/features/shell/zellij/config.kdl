@@ -13,17 +13,17 @@ plugins {
         yellow      "#@yellow@"
         teal        "#@teal@"
         home        "@home@"
-        zellij_bin  "@zellij_bin@"
-        yazi_bin    "@yazi_bin@"
+        zellij_bin  "zellij"
+        yazi_bin    "yazi"
         yazi_x      "7%"
         yazi_y      "7%"
         yazi_width  "86%"
         yazi_height "86%"
     }
     zjcmd location="file:@zjcmd@" {
-        zellij_bin "@zellij_bin@"
-        shell      "@fish_bin@"
-        setsid_bin "@setsid_bin@"
+        zellij_bin "zellij"
+        shell      "fish"
+        setsid_bin "setsid"
         x          "20%"
         y          "25%"
         width      "60%"
@@ -73,4 +73,10 @@ on_force_close "detach"
 copy_command "@wl_copy@"
 copy_on_select true
 osc8_hyperlinks true
+
+// Built-in session resurrection. Save layout changes quickly so a reboot does
+// not lose the last minute of work, and restore the tail of every pane.
 session_serialization true
+serialize_pane_viewport true
+scrollback_lines_to_serialize 1000
+serialization_interval 5

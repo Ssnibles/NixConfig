@@ -2,26 +2,21 @@
 //!
 //! A small floating list of zellij commands with fuzzy search and descriptions.
 //! Most commands are executed by running `zellij action <args>` so the palette
-//! stays in sync with the CLI; a few (session switching/renaming/killing) use
-//! the plugin host API directly, which is the only way to create-or-switch a
-//! session from inside a running one.
+//! stays in sync with the CLI; a few (session creation/renaming/killing) use
+//! the plugin host API directly, which is the only way to create a session
+//! from inside a running one. Session switching and resurrection stay with
+//! zellij's built-in session manager.
 //!
-//! Commands that need a name/argument open an inline prompt after Enter; the
-//! session command opens a live picker of running + resurrectable sessions
-//! (it can also be launched straight into the picker with the `picker
-//! "sessions"` config, which the `leader S` keybind does).
+//! Commands that need a name/argument open an inline prompt after Enter.
 //!
 //! Keys (list): type to filter, ↑/↓ or Ctrl-p/Ctrl-n to move, Enter to run,
 //!              Esc to close.
 //! Keys (prompt): type the argument, Enter to run, Esc/Ctrl-c to cancel.
-//! Keys (sessions): type to filter, ↑/↓ to move, Enter to switch, Ctrl-r to
-//!                  refresh, Esc to go back/close.
 //! zellij draws the surrounding floating-pane frame/title, so the plugin
 //! renders its list directly without its own border.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::time::Duration;
 use zellij_plugins::{fuzzy_score, input_row, row, truncate, Palette, Rgb};
 use zellij_tile::prelude::*;
 
@@ -44,8 +39,6 @@ enum Exec {
     DeleteDeadSession,
     /// Kill and delete the session the palette is running in.
     KillCurrentSession,
-    /// Open the interactive session picker (running + resurrectable sessions).
-    SessionPicker,
 }
 
 struct Command {
@@ -90,12 +83,8 @@ const COMMANDS: &[Command] = &[
     Command { name: "Session manager", desc: "Open the session manager", exec: Exec::Action(&["launch-or-focus-plugin", "zellij:session-manager", "--floating", "--move-to-focused-tab"]), prompt: None },
     Command { name: "Plugin manager", desc: "Open the plugin manager", exec: Exec::Action(&["launch-or-focus-plugin", "zellij:plugin-manager", "--floating", "--move-to-focused-tab"]), prompt: None },
     Command { name: "Detach", desc: "Detach from the session", exec: Exec::Action(&["detach"]), prompt: None },
-    // Sessions
-    // `switch_session` creates the session when it does not exist, so "New
-    // session" and "Switch session" share an implementation. zellij keeps the
-    // old session alive when you switch away (like tmux's switch-client).
+    // Sessions.
     Command { name: "New session", desc: "Create a session and switch to it", exec: Exec::SwitchSession, prompt: Some("new session name ›") },
-    Command { name: "Switch session", desc: "Pick a running session to switch to", exec: Exec::SessionPicker, prompt: None },
     Command { name: "Rename session", desc: "Rename the current session", exec: Exec::RenameSession, prompt: Some("new session name ›") },
     Command { name: "Kill session", desc: "Kill another session by name", exec: Exec::KillSession, prompt: Some("session name ›") },
     Command { name: "Kill+delete this session", desc: "Kill and delete the current session", exec: Exec::KillCurrentSession, prompt: Some("type 'yes' to confirm ›") },
@@ -114,22 +103,11 @@ const COMMANDS: &[Command] = &[
 
 const HELP: &str = " type to filter   ↑/↓ or ctrl-j/k move   ⏎ run (… prompts)   esc close";
 const HELP_INPUT: &str = " type the value   ⏎ run   ctrl-u clear   esc back";
-const HELP_SESSIONS: &str =
-    " type to filter   ↑/↓ or ctrl-j/k move   ⏎ switch   ctrl-r refresh   esc back";
-
 #[derive(Default)]
 enum Mode {
     #[default]
     List,
     Input,
-    Sessions,
-}
-
-/// One row in the session picker.
-struct SessionEntry {
-    name: String,
-    detail: String,
-    current: bool,
 }
 
 #[derive(Default)]
@@ -151,15 +129,6 @@ struct State {
     /// Name of the session the palette is running in, so "Kill session" can
     /// refuse to kill our own client.
     session_name: Option<String>,
-    /// Live + resurrectable sessions shown in the picker.
-    sessions: Vec<SessionEntry>,
-    /// Error from the last `get_session_list` call, shown in the picker.
-    session_error: Option<String>,
-    /// True when the picker was opened directly (`leader S`): Esc closes it
-    /// rather than returning to the command list.
-    session_picker_root: bool,
-    /// Set from the `picker "sessions"` config when launched by a keybind.
-    initial_picker: bool,
 }
 
 register_plugin!(State);
@@ -183,11 +152,6 @@ impl ZellijPlugin for State {
             .get("setsid_bin")
             .cloned()
             .unwrap_or_else(|| "setsid".to_owned());
-        self.initial_picker = self
-            .config
-            .get("picker")
-            .map(|value| value == "sessions")
-            .unwrap_or(false);
         self.plugin_id = get_plugin_ids().plugin_id;
 
         request_permission(&[
@@ -208,12 +172,7 @@ impl ZellijPlugin for State {
                 // Host calls need the grant to be registered first.
                 if status == PermissionStatus::Granted {
                     self.resize_self();
-                    if self.initial_picker {
-                        self.initial_picker = false;
-                        self.open_session_picker(true);
-                    } else {
-                        rename_plugin_pane(self.plugin_id, "Commands");
-                    }
+                    rename_plugin_pane(self.plugin_id, "Commands");
                 }
                 true
             },
@@ -256,7 +215,6 @@ impl State {
         match self.mode {
             Mode::List => self.handle_list_key(key),
             Mode::Input => self.handle_input_key(key),
-            Mode::Sessions => self.handle_sessions_key(key),
         }
     }
 
@@ -351,180 +309,16 @@ impl State {
         }
     }
 
-    fn handle_sessions_key(&mut self, key: KeyWithModifier) -> bool {
-        let ctrl = key.has_modifiers(&[KeyModifier::Ctrl]);
-        match key.bare_key {
-            BareKey::Esc if key.has_no_modifiers() => {
-                self.leave_session_picker();
-                true
-            },
-            BareKey::Char('c') if ctrl => {
-                self.leave_session_picker();
-                true
-            },
-            BareKey::Enter if key.has_no_modifiers() => {
-                self.switch_selected_session();
-                false
-            },
-            BareKey::Down if key.has_no_modifiers() => {
-                let len = self.filtered_sessions().len();
-                self.move_selection_in(1, len);
-                true
-            },
-            BareKey::Up if key.has_no_modifiers() => {
-                let len = self.filtered_sessions().len();
-                self.move_selection_in(-1, len);
-                true
-            },
-            BareKey::Tab if key.has_modifiers(&[KeyModifier::Shift]) => {
-                let len = self.filtered_sessions().len();
-                self.move_selection_in(-1, len);
-                true
-            },
-            BareKey::Tab if key.has_no_modifiers() => {
-                let len = self.filtered_sessions().len();
-                self.move_selection_in(1, len);
-                true
-            },
-            BareKey::Char('n' | 'j') if ctrl => {
-                let len = self.filtered_sessions().len();
-                self.move_selection_in(1, len);
-                true
-            },
-            BareKey::Char('p' | 'k') if ctrl => {
-                let len = self.filtered_sessions().len();
-                self.move_selection_in(-1, len);
-                true
-            },
-            BareKey::Char('r') if ctrl => {
-                self.refresh_sessions();
-                true
-            },
-            BareKey::Backspace if key.has_no_modifiers() => {
-                self.query.pop();
-                self.selected = 0;
-                true
-            },
-            BareKey::Char(c) if key.has_no_modifiers() && !c.is_control() => {
-                self.query.push(c);
-                self.selected = 0;
-                true
-            },
-            _ => false,
-        }
-    }
-
-    /// Open the interactive session picker (from the command list, or directly
-    /// via the `leader S` keybind).
-    fn open_session_picker(&mut self, root: bool) {
-        self.session_picker_root = root;
-        self.mode = Mode::Sessions;
-        self.query.clear();
-        self.selected = 0;
-        rename_plugin_pane(self.plugin_id, "Sessions");
-        self.refresh_sessions();
-    }
-
-    fn leave_session_picker(&mut self) {
-        if self.session_picker_root {
-            close_self();
-        } else {
-            self.mode = Mode::List;
-            self.query.clear();
-            self.selected = 0;
-            rename_plugin_pane(self.plugin_id, "Commands");
-        }
-    }
-
-    fn refresh_sessions(&mut self) {
-        match get_session_list() {
-            Ok(snapshot) => {
-                let mut sessions: Vec<SessionEntry> = snapshot
-                    .live_sessions
-                    .into_iter()
-                    .map(|session| {
-                        let tabs = session.tabs.len();
-                        let clients = session.connected_clients;
-                        SessionEntry {
-                            name: session.name,
-                            detail: format!(
-                                "{} tab{}, {} client{}",
-                                tabs,
-                                plural(tabs),
-                                clients,
-                                plural(clients)
-                            ),
-                            current: session.is_current_session,
-                        }
-                    })
-                    .collect();
-                sessions.extend(
-                    snapshot
-                        .resurrectable_sessions
-                        .into_iter()
-                        .map(|(name, age)| SessionEntry {
-                            name,
-                            detail: format!("exited · {}", humanise_age(age)),
-                            current: false,
-                        }),
-                );
-                self.session_error = None;
-                self.sessions = sessions;
-            },
-            Err(error) => {
-                self.session_error = Some(error);
-                self.sessions.clear();
-            },
-        }
-        self.selected = 0;
-    }
-
-    fn switch_selected_session(&mut self) {
-        let filtered = self.filtered_sessions();
-        let Some(&index) = filtered.get(self.selected.min(filtered.len().saturating_sub(1))) else {
-            return;
-        };
-        let (name, current) = {
-            let entry = &self.sessions[index];
-            (entry.name.clone(), entry.current)
-        };
-        close_self();
-        // Attaching to the session we are already in errors in the server, so
-        // selecting the current entry just closes the picker.
-        if !current {
-            switch_session(Some(&name));
-        }
-    }
-
-    fn filtered_sessions(&self) -> Vec<usize> {
-        if self.query.trim().is_empty() {
-            return (0..self.sessions.len()).collect();
-        }
-        let mut scored: Vec<(i32, usize)> = self
-            .sessions
-            .iter()
-            .enumerate()
-            .filter_map(|(index, entry)| {
-                fuzzy_score(&self.query, &entry.name).map(|score| (score, index))
-            })
-            .collect();
-        scored.sort_by(|a, b| b.0.cmp(&a.0));
-        scored.into_iter().map(|(_, index)| index).collect()
-    }
-
-    /// Enter in list mode: run immediately, or open a prompt/picker for an
-    /// argument. Returns whether the palette must be re-rendered (true when we
-    /// switched into a new mode; false when the command ran and closed us).
+    /// Enter in list mode: run immediately, or open a prompt for an argument.
+    /// Returns whether the palette must be re-rendered (true when we switched
+    /// into a new mode; false when the command ran and closed us).
     fn activate_selected(&mut self) -> bool {
         let filtered = self.filtered();
         let Some(&index) = filtered.get(self.selected.min(filtered.len().saturating_sub(1))) else {
             close_self();
             return false;
         };
-        if matches!(COMMANDS[index].exec, Exec::SessionPicker) {
-            self.open_session_picker(false);
-            true
-        } else if COMMANDS[index].prompt.is_some() {
+        if COMMANDS[index].prompt.is_some() {
             self.pending = Some(index);
             self.input.clear();
             self.mode = Mode::Input;
@@ -638,8 +432,6 @@ impl State {
             Exec::DeleteDeadSession => {
                 self.run_zellij(&["delete-session", arg]);
             },
-            // The picker is opened by `activate_selected`, never executed.
-            Exec::SessionPicker => {},
         }
     }
 
@@ -710,9 +502,6 @@ impl State {
         match self.mode {
             Mode::List => self.draw_list(&mut lines, rows, cols, bg, fg_mid, accent, bg_subtle),
             Mode::Input => self.draw_input(&mut lines, rows, cols, bg, fg_mid, accent, bg_subtle),
-            Mode::Sessions => {
-                self.draw_sessions(&mut lines, rows, cols, bg, fg_mid, accent, bg_subtle)
-            },
         }
 
         print!("\u{1b}[2J");
@@ -803,82 +592,5 @@ impl State {
         if rows > 1 {
             lines.push(row(HELP_INPUT, cols, fg_mid, bg, false));
         }
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn draw_sessions(
-        &self,
-        lines: &mut Vec<String>,
-        rows: usize,
-        cols: usize,
-        bg: Rgb,
-        fg_mid: Rgb,
-        accent: Rgb,
-        bg_subtle: Rgb,
-    ) {
-        let filtered = self.filtered_sessions();
-        let list_rows = rows.saturating_sub(3); // header + spacer + help
-        let start = if list_rows == 0 {
-            0
-        } else {
-            self.selected.saturating_sub(list_rows - 1)
-        };
-
-        lines.push(input_row(
-            &format!(" sessions > {}", self.query),
-            cols,
-            accent,
-            bg,
-            true,
-        ));
-        lines.push(row("", cols, fg_mid, bg, false));
-        if let Some(error) = &self.session_error {
-            lines.push(row(&format!(" ! {error}"), cols, fg_mid, bg, false));
-            for _ in 3..rows.saturating_sub(1) {
-                lines.push(row("", cols, fg_mid, bg, false));
-            }
-        } else {
-            for slot in 0..list_rows {
-                let index = start + slot;
-                if index >= filtered.len() {
-                    lines.push(row("", cols, fg_mid, bg, false));
-                    continue;
-                }
-                let entry = &self.sessions[filtered[index]];
-                let marker = if entry.current { "•" } else { " " };
-                let text = format!(
-                    " {marker} {:<24} {}",
-                    truncate(&entry.name, 24),
-                    entry.detail
-                );
-                if index == self.selected {
-                    lines.push(row(&text, cols, accent, bg_subtle, true));
-                } else {
-                    lines.push(row(&text, cols, fg_mid, bg, false));
-                }
-            }
-        }
-        lines.push(row(HELP_SESSIONS, cols, fg_mid, bg, false));
-    }
-}
-
-fn plural(count: usize) -> &'static str {
-    if count == 1 {
-        ""
-    } else {
-        "s"
-    }
-}
-
-fn humanise_age(age: Duration) -> String {
-    let secs = age.as_secs();
-    if secs < 60 {
-        format!("{secs}s")
-    } else if secs < 3600 {
-        format!("{}m", secs / 60)
-    } else if secs < 86400 {
-        format!("{}h", secs / 3600)
-    } else {
-        format!("{}d", secs / 86400)
     }
 }

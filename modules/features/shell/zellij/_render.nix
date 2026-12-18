@@ -5,12 +5,9 @@
 {
   c,
   home,
-  zellijBin,
   fishBin,
   zjbar,
   zjcmd,
-  yaziBin,
-  setsidBin,
   wlCopy,
 }:
 let
@@ -31,10 +28,7 @@ let
     inherit zjbar;
     inherit zjcmd;
     inherit home;
-    zellij_bin = zellijBin;
     fish_bin = fishBin;
-    yazi_bin = yaziBin;
-    setsid_bin = setsidBin;
     wl_copy = wlCopy;
   };
 

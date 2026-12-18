@@ -90,7 +90,8 @@ keybinds {
         bind ">" { MoveTab "Right"; SwitchToMode "Locked"; }
         bind "," { SwitchToMode "RenameTab"; TabNameInput 0; }
 
-        // zjcmd is the tmux `:` command prompt, plus a session picker.
+        // zjcmd is the tmux `:` command prompt. Sessions use Zellij's built-in
+        // manager, including resurrection after a reboot.
         bind ":" {
             LaunchOrFocusPlugin "zjcmd" {
                 floating true
@@ -98,11 +99,10 @@ keybinds {
             }
             SwitchToMode "Locked"
         }
-        bind "S" {
-            LaunchOrFocusPlugin "zjcmd" {
+        bind "S" "w" {
+            LaunchOrFocusPlugin "session-manager" {
                 floating true
                 move_to_focused_tab true
-                picker "sessions"
             }
             SwitchToMode "Locked"
         }
@@ -115,13 +115,6 @@ keybinds {
         // for the session, so a reattach would otherwise land in leader mode.
         bind "d" { Detach; SwitchToMode "Locked"; }
         bind "X" { Quit; }
-        bind "w" {
-            LaunchOrFocusPlugin "session-manager" {
-                floating true
-                move_to_focused_tab true
-            }
-            SwitchToMode "Locked"
-        }
     }
 
     // Scrollback and copy mode (leader + V).
