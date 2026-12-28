@@ -27,6 +27,8 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
   One shell per language in `templates/<name>/shell.nix`, and one flake template per shell in `templates/<name>/flake.nix`: the standard workflow, the per-project `flake.nix`, adding and removing packages, custom commands, overlays and pinning, adding or removing a template, the repository shell, and troubleshooting.
 - **[Declarative Neovim & Lua Plugins](neovim.md)**  
   Declarative Neovim built from the nightly overlay and customised via modular Lua files in `modules/features/nvim-src/`. Covers language servers (`qmlls` and `zls` wrappers), Blink.cmp, Conform formatters, Gitsigns, the Oil and neo-tree file views, and floating `jjui` integration.
+- **[Godot 4 and Rust](godot.md)**  
+  Godot 4 with gdext, cargo-watch and the project `godot` shell, plus editing Rust, GDScript and shaders in Neovim with the Godot external editor pipe and built-in GDScript language server.
 - **[Jujutsu (jj) Cheat Sheet](jujutsu.md)**  
   Complete reference for the Git-compatible Jujutsu VCS: Git vs jj mental models, daily workflows, bookmarks, remote push/pull flows, history rewriting, conflict resolution, and shell aliases.
 
@@ -84,9 +86,10 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 | **Terminal & Multiplexers** | `modules/features/apps/kitty.nix`, `modules/features/shell/` | `modules/features/shell/pet/`, `tmux.nix`, `zellij.nix`, `zellij-plugin/` | [terminal-workflow.md](terminal-workflow.md) |
 | **Development Shells** | `templates/*/shell.nix`, `modules/core/devshells.nix`, `modules/core/checks.nix`, `modules/core/templates.nix` | `templates/`, `modules/packages/dev-init/`, `modules/packages/boilerplate/` | [dev-shells.md](dev-shells.md) |
 | **Declarative Neovim** | `modules/features/apps/neovim.nix` | `modules/features/nvim-src/` | [neovim.md](neovim.md) |
+| **Godot 4 and Rust** | `modules/features/apps/godot.nix` | `templates/godot/` | [godot.md](godot.md) |
 | **Jujutsu (jj)** | `modules/features/shell/cli.nix` | `~/.config/jj/config.toml` | [jujutsu.md](jujutsu.md) |
 | **Pi Agent** | `modules/features/apps/pi-agent.nix` | `pi-agent/skills/`, `pi.nix` | [ai-tools.md](ai-tools.md) |
-| **ESP32 & Arduino** | `modules/features/apps/development.nix` | `templates/esp32-arduino/` | [esp32-arduino.md](esp32-arduino.md) |
+| **ESP32 & Arduino** | `modules/features/apps/development.nix` | `templates/esp32/` | [esp32-arduino.md](esp32-arduino.md) |
 | **WRAMP Toolchain** | `modules/features/apps/wramp.nix` | `assets/setup_wramp.sh` | [wramp.md](wramp.md) |
 | **Media, Notes & Audio** | `modules/features/apps/media.nix`, `apps/beets.nix`, `system/pipewire.nix` | `modules/packages/uni-notes/`, `mpv.conf`, `zathurarc`, `~/.config/beets/config.yaml` | [media-audio.md](media-audio.md) |
 | **Music Library Pipeline** | `modules/features/apps/beets.nix`, `modules/features/shell/pet/snippet.toml` | `~/.config/beets`, `~/.config/rclone/exfat.conf`, homeserver `nixos/modules/navidrome.nix` | [music-library.md](music-library.md) |
