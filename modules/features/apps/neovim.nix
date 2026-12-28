@@ -73,7 +73,7 @@
         jdk
         marksman
 
-        ltex-ls-plus
+        harper
 
         # qmlls wrapped with the QtQuick and Quickshell types.
         (writeShellScriptBin "qmlls" ''

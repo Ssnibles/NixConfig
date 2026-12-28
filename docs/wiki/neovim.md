@@ -406,12 +406,12 @@ available when the disabled modules in `ui/init.lua` are uncommented.
 | Python | pyright | isort, black | pyright |
 | JavaScript / TypeScript | vtsls, eslint, emmet_ls | prettierd | eslint |
 | Lua | lua-language-server | stylua | lua-language-server |
-| Typst | tinymist, ltex_plus | typstyle | tinymist |
+| Typst | tinymist, harper_ls | typstyle | tinymist, harper_ls |
 | QML / QtQuick | qmlls (QtQuick wrapper) | none | qmlls |
 | Java | jdtls (nvim-jdtls) | google-java-format | jdtls |
 | Kotlin | kotlin-language-server | ktlint | ktlint |
 | Go | gopls | gopls | gopls |
-| Markdown | marksman, ltex_plus | prettierd | ltex_plus |
+| Markdown | marksman, harper_ls | prettierd | harper_ls |
 | HTTP / REST | none (kulala.nvim) | none | none |
 
 jdtls roots a file at its project marker when there is one, otherwise at the
