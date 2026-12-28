@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Install and update GitHub release Flatpak bundles.
 # Arguments are groups of five: app id, owner, repo, asset template and
 # checksums asset. An empty checksums asset skips verification.

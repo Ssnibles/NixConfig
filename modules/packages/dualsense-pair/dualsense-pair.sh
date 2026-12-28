@@ -8,7 +8,6 @@
 set -euo pipefail
 
 MAC_RE='([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}'
-DS_MODALIAS='usb:v054Cp0CE6'
 
 is_dualsense() {
   local mac="$1" info
@@ -33,8 +32,7 @@ power_on_bt() {
 # pairing, so poll the state rather than trusting the connect command.
 wait_connected() {
   local mac="$1"
-  local i
-  for i in $(seq 1 300); do
+  for _ in $(seq 1 300); do
     if bluetoothctl info "$mac" 2>/dev/null | grep -q "Connected: yes"; then
       echo "[*] connected: $mac"
       return 0

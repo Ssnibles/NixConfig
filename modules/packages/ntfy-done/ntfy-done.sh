@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Send an ntfy notification for a command that has just finished.
 # The fish `done` function passes the previous command's status and duration.
 set -euo pipefail

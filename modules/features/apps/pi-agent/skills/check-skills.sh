@@ -121,7 +121,7 @@ unknown=$(
     grep -v -E '^(name|description|license|compatibility|metadata|allowed-tools|disable-model-invocation)$' ||
     true
 )
-[ -z "$unknown" ] || fail "$expect/SKILL.md has unknown frontmatter keys: $(echo $unknown)"
+[ -z "$unknown" ] || fail "$expect/SKILL.md has unknown frontmatter keys: $unknown"
 
 # Every reference the skill points at should exist. Two files are copied in at
 # build time and are not kept in the source tree: the Typst snippet library and

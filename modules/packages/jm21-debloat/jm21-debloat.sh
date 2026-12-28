@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Trim a FiiO JM21 (Android 13) down to a music player over adb.
 #
 # Packages are disabled for user 0 only and stay installed, so `restore` puts

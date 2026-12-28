@@ -50,7 +50,7 @@ tree_listing() {
 }
 
 TREE_BODY=$(tree_listing "$REPO_ROOT" "" 4)
-export TREE_CONTENT=$(
+TREE_CONTENT=$(
   cat <<EOF
 <!-- TREE:START -->
 \`\`\`
@@ -59,6 +59,7 @@ $TREE_BODY
 <!-- TREE:END -->
 EOF
 )
+export TREE_CONTENT
 
 # Detect features
 FEATURES=()
@@ -99,14 +100,14 @@ HOST_EDGES=""
 HOST_CLICKS=""
 i=0
 for h in "${HOSTS[@]}"; do
-  HOST_NODES+="        Host$i[\"nixosConfigurations.$h<br/>hosts/$h/\"]"$'\n'
+  HOST_NODES+="        Host${i}[\"nixosConfigurations.$h<br/>hosts/$h/\"]"$'\n'
   HOST_EDGES+="    Shared --> Host$i"$'\n'
   HOST_CLICKS+="    click Host$i href \"hosts/$h\" \"Open the $h host configuration\""$'\n'
   i=$((i + 1))
 done
 
 # Build new Mermaid diagram
-export DIAGRAM_CONTENT=$(
+DIAGRAM_CONTENT=$(
   cat <<EOF
 <!-- DIAGRAM:START -->
 \`\`\`mermaid
@@ -151,6 +152,7 @@ ${HOST_CLICKS}\`\`\`
 <!-- DIAGRAM:END -->
 EOF
 )
+export DIAGRAM_CONTENT
 
 if [[ $CHECK_ONLY == true ]]; then
   perl -0777 -e '
