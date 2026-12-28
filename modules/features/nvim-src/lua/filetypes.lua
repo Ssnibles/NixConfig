@@ -6,7 +6,11 @@ local M = {}
 -- Filetypes Neovim does not detect on its own. Everything else comes from the
 -- built-in table: `.qml` already maps to `qml`.
 vim.filetype.add({
-	extension = { mdx = "markdown.mdx" },
+	extension = {
+		http = "http",
+		mdx = "markdown.mdx",
+		rest = "http",
+	},
 })
 
 -- Panes hold pickers, tool panes and plugin UIs rather than editor buffers.
@@ -19,8 +23,13 @@ local panes = {
 	["grug-far"] = { close = true, helper = true, label = "GRUG-FAR" },
 	help = { close = true, helper = true, label = "HELP" },
 	jj = { helper = true },
+	["lsp-health"] = { close = true, helper = true, label = "LSP HEALTH" },
 	man = { close = true, label = "MAN" },
+	ministarter = { helper = true, label = "START" },
 	["neo-tree"] = { helper = true, label = "NEO-TREE" },
+	["neotest-output"] = { helper = true, label = "TEST OUTPUT" },
+	["neotest-output-panel"] = { helper = true, label = "TEST OUTPUT" },
+	["neotest-summary"] = { helper = true, label = "TESTS" },
 	notifications = { close = true, label = "NOTIFICATIONS" },
 	oil = { close = true, helper = true, label = "OIL" },
 	qf = { close = true, helper = true, label = "QUICKFIX" },

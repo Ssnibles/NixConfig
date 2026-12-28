@@ -5,7 +5,8 @@ local util = require("util")
 
 local M = {}
 
-M.colours = {
+-- Root has no Hjem palette, so keep the default vague colours as fallback.
+local fallback = {
 	bg = "#141415",
 	fg = "#cdcdcd",
 	comment = "#606079",
@@ -37,6 +38,24 @@ local function blend(fg, bg, alpha)
 		math.floor(b1 * alpha + b2 * (1 - alpha) + 0.5)
 	)
 end
+
+local function load_generated()
+	local path = vim.fs.joinpath(vim.fn.stdpath("data"), "nvim-palette.lua")
+	local chunk = loadfile(path)
+	if not chunk then
+		return nil
+	end
+	local ok, palette = pcall(chunk)
+	if not ok or type(palette) ~= "table" or not (palette.bg and palette.fg and palette.red and palette.purple) then
+		return nil
+	end
+	palette.magenta = blend(palette.red, palette.bg, 0.65)
+	palette.selection = blend(palette.purple, palette.bg, 0.18)
+	palette.search = blend(palette.blue, palette.bg, 0.15)
+	return palette
+end
+
+M.colours = load_generated() or fallback
 
 function M.setup()
 	local c = M.colours

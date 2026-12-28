@@ -33,6 +33,7 @@ conform.setup({
 		kotlin = { "ktlint" },
 		java = { "google-java-format" },
 		rust = { "rustfmt" },
+		gdscript = { "gdformat" },
 		zig = { "zigfmt" },
 		typst = { "typstyle" },
 	},

@@ -64,6 +64,18 @@ function M.search()
 	return text
 end
 
+function M.location()
+	local navic = package.loaded["nvim-navic"]
+	if not navic or not navic.is_available() then
+		return nil
+	end
+	local location = vim.trim(navic.get_location({ separator = " > " }))
+	if location == "" then
+		return nil
+	end
+	return ("%%#StlLocation# %s"):format(util.escape(util.truncate(location, 40)))
+end
+
 function M.git()
 	local branch = vim.b.gitsigns_head
 	if not branch or branch == "" then

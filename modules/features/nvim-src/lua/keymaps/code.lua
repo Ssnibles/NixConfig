@@ -4,6 +4,8 @@ local util = require("util")
 -- Diagnostics
 map("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Show diagnostic" })
 map("n", "<leader>dl", vim.diagnostic.setloclist, { desc = "Diagnostics to loclist" })
+map("n", "<leader>dq", vim.diagnostic.setqflist, { desc = "Diagnostics to quickfix" })
+map("n", "<leader>dW", "<cmd>FzfLua diagnostics_workspace<CR>", { desc = "Workspace diagnostics" })
 local function jump(count, severity)
 	vim.diagnostic.jump({
 		count = count,
@@ -23,6 +25,12 @@ for _, entry in ipairs({
 		jump(entry[2], entry[3])
 	end, { desc = entry[4] })
 end
+map("n", "]T", function()
+	require("edit.todo").jump("next")
+end, { desc = "Next TODO comment" })
+map("n", "[T", function()
+	require("edit.todo").jump("prev")
+end, { desc = "Previous TODO comment" })
 -- Toggles
 map("n", "<leader>tw", "<cmd>set wrap!<CR>", { desc = "Toggle wrap" })
 map("n", "<leader>ts", "<cmd>set spell!<CR>", { desc = "Toggle spell" })
@@ -72,3 +80,6 @@ end, { desc = "Format buffer" })
 map("n", "<leader>cL", function()
 	require("tools.lint").run_and_notify()
 end, { desc = "Lint buffer" })
+map("n", "<leader>cn", function()
+	require("neogen").generate()
+end, { desc = "Generate annotations" })

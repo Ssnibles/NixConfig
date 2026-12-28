@@ -7,8 +7,8 @@ local util = require("util")
 
 -- Servers are the lsp/<name>.lua files in the config directory. Deriving the
 -- list from the files means adding a server needs no second edit here. A
--- server is only enabled when its executable exists, so an optional server
--- that is not installed stays quiet.
+-- server is only enabled when its executable exists, or when its command is a
+-- function that decides where to connect, so optional servers stay quiet.
 local servers = {}
 for name, kind in vim.fs.dir(vim.fs.joinpath(vim.fn.stdpath("config"), "lsp")) do
 	if kind == "file" and name:match("%.lua$") then
@@ -17,10 +17,18 @@ for name, kind in vim.fs.dir(vim.fs.joinpath(vim.fn.stdpath("config"), "lsp")) d
 end
 table.sort(servers)
 
--- First word of a server's command, when it names a binary.
-local function server_command(name)
-	local cmd = vim.tbl_get(lsp.config[name] or {}, "cmd", 1)
-	return type(cmd) == "string" and cmd or nil
+-- Servers are available when their executable exists, or when they define a
+-- command function that decides where to connect.
+local function server_available(name)
+	local cmd = vim.tbl_get(lsp.config[name] or {}, "cmd")
+	if type(cmd) == "function" then
+		return true, nil
+	end
+	local exe = type(cmd) == "table" and cmd[1] or nil
+	if type(exe) == "string" and vim.fn.executable(exe) == 1 then
+		return true, vim.fn.exepath(exe)
+	end
+	return false, type(exe) == "string" and exe or name
 end
 
 require("lsp.attach")
@@ -29,21 +37,19 @@ require("lsp.ui")
 lsp.config("*", { capabilities = util.lsp_capabilities() })
 
 for _, name in ipairs(servers) do
-	local cmd = server_command(name)
-	if cmd and vim.fn.executable(cmd) == 1 then
+	if server_available(name) then
 		lsp.enable(name)
 	end
 end
 
-vim.api.nvim_create_user_command("LspHealth", function()
-	local lines = { "LSP Health" }
+local function health_lines()
+	local lines = {}
 	for _, name in ipairs(servers) do
-		local cmd = server_command(name)
-		local path = cmd and vim.fn.exepath(cmd) or ""
-		if path ~= "" then
-			lines[#lines + 1] = ("- %s: OK (%s)"):format(name, path)
+		local available, detail = server_available(name)
+		if available then
+			lines[#lines + 1] = detail and ("- %s: OK (%s)"):format(name, detail) or ("- %s: OK"):format(name)
 		else
-			lines[#lines + 1] = ("- %s: missing `%s`"):format(name, cmd or name)
+			lines[#lines + 1] = ("- %s: missing `%s`"):format(name, detail)
 		end
 	end
 	local active = lsp.get_clients({ bufnr = 0 })
@@ -56,5 +62,31 @@ vim.api.nvim_create_user_command("LspHealth", function()
 		end
 		lines[#lines + 1] = "Active: " .. table.concat(names, ", ")
 	end
-	vim.notify(table.concat(lines, "\n"), vim.log.levels.INFO, { title = "LSP Health" })
+	return lines
+end
+
+local function show_health(lines)
+	for _, win in ipairs(vim.api.nvim_list_wins()) do
+		local buf = vim.api.nvim_win_get_buf(win)
+		if vim.bo[buf].filetype == "lsp-health" then
+			vim.api.nvim_set_current_win(win)
+			vim.bo[buf].modifiable = true
+			vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+			vim.api.nvim_win_set_height(win, math.min(#lines + 2, math.max(vim.o.lines - 3, 3)))
+			vim.bo[buf].modifiable = false
+			return
+		end
+	end
+	vim.cmd("botright new")
+	local buf = vim.api.nvim_get_current_buf()
+	vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+	vim.api.nvim_win_set_height(0, math.min(#lines + 2, math.max(vim.o.lines - 3, 3)))
+	vim.bo[buf].buftype = "nofile"
+	vim.bo[buf].bufhidden = "wipe"
+	vim.bo[buf].filetype = "lsp-health"
+	vim.bo[buf].modifiable = false
+end
+
+vim.api.nvim_create_user_command("LspHealth", function()
+	show_health(health_lines())
 end, { desc = "Show LSP health details" })

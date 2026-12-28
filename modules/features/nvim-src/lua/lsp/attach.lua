@@ -111,5 +111,28 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		if client:supports_method("textDocument/codeLens", ev.buf) then
 			pcall(lsp.codelens.enable, true, { bufnr = ev.buf })
 		end
+		if client:supports_method("textDocument/documentSymbol", ev.buf) then
+			local navic = require("nvim-navic")
+			if not navic.is_available(ev.buf) then
+				pcall(navic.attach, client, ev.buf)
+			end
+		end
+	end,
+})
+
+-- Highlight references to the symbol under the cursor while it rests.
+vim.api.nvim_create_autocmd("CursorHold", {
+	group = vim.api.nvim_create_augroup("UserLspDocumentHighlight", { clear = true }),
+	callback = function()
+		if vim.bo.buftype == "" and #lsp.get_clients({ bufnr = 0 }) > 0 then
+			lsp.buf.document_highlight()
+		end
+	end,
+})
+
+vim.api.nvim_create_autocmd({ "CursorMoved", "InsertLeave" }, {
+	group = "UserLspDocumentHighlight",
+	callback = function()
+		lsp.buf.clear_references()
 	end,
 })

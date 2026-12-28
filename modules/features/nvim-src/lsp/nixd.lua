@@ -1,7 +1,11 @@
 -- nixd: the flake root and host have to be detected at runtime, so the whole
 -- config is built here rather than being a static table.
-local NIX_FALLBACK_DIR = (vim.env.HOME or "~") .. "/NixConfig"
 local NIX_DEFAULT_HOST = "desktop"
+local function config_flake_root()
+	local config = vim.uv.fs_realpath(vim.fn.stdpath("config")) or vim.fn.stdpath("config")
+	local flake = vim.fs.find("flake.nix", { path = config, upward = true })[1]
+	return flake and vim.fs.dirname(flake) or nil
+end
 local function detect_flake_root()
 	local from_env = vim.env.NIX_CONFIG_FLAKE
 	if from_env and from_env ~= "" then
@@ -14,9 +18,7 @@ local function detect_flake_root()
 	if flake then
 		return vim.fs.dirname(flake)
 	end
-	if vim.uv.fs_stat(NIX_FALLBACK_DIR .. "/flake.nix") then
-		return NIX_FALLBACK_DIR
-	end
+	return config_flake_root()
 end
 local function host_exists(root, host)
 	if not root or host == "" then

@@ -51,6 +51,14 @@ gitsigns.setup({
 		map("<leader>gu", gitsigns.reset_hunk, "Reset hunk")
 		map("<leader>gb", gitsigns.blame_line, "Blame line")
 		map("<leader>gD", gitsigns.diffthis, "Diff this")
+		map("<leader>gA", gitsigns.stage_buffer, "Stage buffer")
+		map("<leader>gR", gitsigns.reset_buffer, "Reset buffer")
+		map("<leader>gt", gitsigns.toggle_current_line_blame, "Toggle line blame")
+		map("<leader>gT", gitsigns.toggle_word_diff, "Toggle word diff")
+		map("<leader>gq", gitsigns.setqflist, "Hunks to quickfix")
+		map("<leader>gQ", function()
+			gitsigns.setqflist("all")
+		end, "All hunks to quickfix")
 	end,
 })
 vim.api.nvim_create_autocmd("DiagnosticChanged", {

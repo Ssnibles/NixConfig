@@ -32,8 +32,36 @@
           "jacocoagent.jar"
         ];
 
-      # Everything the Lua tree calls: language servers, formatters, linters,
-      # debug adapters and helper binaries.
+      # JUnit console runner for neotest-java. Pinned to the version and
+      # checksum the adapter expects, so :NeotestJava setup is unnecessary.
+      junitJar = pkgs.fetchurl {
+        name = "junit-platform-console-standalone-6.0.3.jar";
+        url = "https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.0.3/junit-platform-console-standalone-6.0.3.jar";
+        hash = "sha256-O6DWFQr3khShQR+eovvvhk7vaLaMiaF/ZywLib/506I=";
+      };
+
+      # The Lua theme reads the active Nix palette from this generated file and
+      # falls back to its built-in vague colours when it is absent (for root).
+      paletteLua = ''
+        -- Generated from config.theme.colours in modules/features/apps/neovim.nix.
+        return {
+          bg = "#${config.theme.colours.bg}",
+          fg = "#${config.theme.colours.fg}",
+          comment = "#${config.theme.colours.fgDim}",
+          bgSubtle = "#${config.theme.colours.bgSubtle}",
+          border = "#${config.theme.colours.border}",
+          blue = "#${config.theme.colours.accent}",
+          purple = "#${config.theme.colours.purple}",
+          green = "#${config.theme.colours.green}",
+          red = "#${config.theme.colours.red}",
+          yellow = "#${config.theme.colours.yellow}",
+          cyan = "#${config.theme.colours.teal}",
+          orange = "#${config.theme.colours.orange}",
+        }
+      '';
+
+      # Neovim-specific servers, formatters, linters, debug adapters and helper
+      # binaries. Language toolchains come from the project's development shell.
       extraPackages = with pkgs; [
         nixd
         lua-language-server
@@ -55,22 +83,14 @@
             "$@"
         '')
 
-        nixfmt
         stylua
         black
         isort
         prettierd
-        prettier
         shfmt
         ktlint
         google-java-format
-        statix
-        deadnix
 
-        rust-analyzer
-        rustfmt
-        rustc
-        clippy
         (writeShellScriptBin "zls" ''
           export CPATH="${
             lib.makeSearchPathOutput "dev" "include" [
@@ -98,16 +118,9 @@
         typstyle
         vtsls
 
-        clang-tools
         cppcheck
-        gdb
-        cmake
-        ninja
-        gnumake
 
         python3Packages.debugpy
-        delve
-        gopls
         lldb
         vscode-js-debug
       ];
@@ -127,6 +140,7 @@
           p.latex
           p.bibtex
           p.html
+          p.http
           p.css
           p.typst
           p.c
@@ -134,6 +148,8 @@
           p.zig
           p.rust
           p.go
+          p.gdscript
+          p.gdshader
           p.json
           p.yaml
           p.toml
@@ -184,6 +200,20 @@
         aerial-nvim
         tiny-inline-diagnostic-nvim
         conform-nvim
+
+        plenary-nvim
+        nvim-nio
+        guess-indent-nvim
+        yanky-nvim
+        neogen
+        nvim-navic
+        kulala-nvim
+        neotest
+        neotest-plenary
+        neotest-python
+        neotest-golang
+        neotest-rust
+        neotest-java
       ];
 
       # wrapRc = false keeps VIMINIT unset, so Neovim loads ~/.config/nvim like
@@ -226,6 +256,11 @@
           target = ".config/nvim";
           user = "root";
         };
+      };
+
+      hjem.users."${config.username}".files = {
+        ".local/share/nvim/nvim-palette.lua".text = paletteLua;
+        ".local/share/nvim/neotest-java/junit-platform-console-standalone-6.0.3.jar".source = junitJar;
       };
     };
 }

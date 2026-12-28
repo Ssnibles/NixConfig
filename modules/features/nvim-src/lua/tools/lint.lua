@@ -20,6 +20,7 @@ local linters_by_ft = {
 	nix = { "deadnix", "statix" },
 	c = { "cppcheck" },
 	cpp = { "cppcheck" },
+	gdscript = { "gdlint" },
 }
 lint.linters_by_ft = linters_by_ft
 
