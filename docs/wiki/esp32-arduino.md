@@ -14,7 +14,7 @@ cd my-esp32-project
 direnv allow
 ```
 
-The project gets a `flake.nix`, a `flake.lock`, an `.envrc`, an `arduino-cli.yaml` board index configuration, and a starter sketch at `src/src.ino`. The flake pins NixConfig and selects the `esp32` shell. The board index and the installed cores live in `.arduino15/` inside the project, so the core version belongs to the project.
+The project gets a `flake.nix`, a `flake.lock`, an `.envrc`, an `arduino-cli.yaml` board index configuration, and a starter sketch at `src/src.ino`. The project flake has a single `nixpkgs` input and a `shell.nix` using the `esp32` template. The board index and the installed cores live in `.arduino15/` inside the project, so the core version belongs to the project.
 
 ---
 

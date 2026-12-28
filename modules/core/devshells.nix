@@ -17,7 +17,9 @@ in
       shell = name: import (templates.root + "/${name}/shell.nix") { inherit pkgs; };
       parts = map shell [
         "nix"
+        "lua"
         "rust"
+        "typst"
         "python"
         "node"
       ];
@@ -53,6 +55,8 @@ in
           LOCALE_ARCHIVE = "${pkgs.glibcLocales}/lib/locale/locale-archive";
           SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
 
+          # These match the template shells composed above. Update them if a
+          # new repository-wide shell setting is added to a template.
           RUST_BACKTRACE = "1";
           PYTHONNOUSERSITE = "1";
           COREPACK_ENABLE_STRICT = "0";

@@ -10,11 +10,18 @@ The repository imports the same `shell.nix` files, so
 definition. There is no devenv, no shared shell library, and no second package
 set.
 
+Language toolchains live in the template shells, so each project pins its own
+compiler, language server and test runner. A small set of cross-project tools
+is installed globally by
+[`modules/features/apps/development.nix`](../../modules/features/apps/development.nix):
+Python 3, uv, Typst, the Nix formatters and version control tools.
+
 ## Quick reference
 
 | Task | File to edit |
 | :--- | :--- |
-| Add, remove, or replace a tool | `shell.nix` |
+| Change cross-project tools installed globally | `modules/features/apps/development.nix` |
+| Add, remove, or replace a project tool | `shell.nix` |
 | Add a library to `LD_LIBRARY_PATH` | `shell.nix` |
 | Add an environment variable | `shell.nix` |
 | Add custom commands such as `build`, `check`, or `lint` | `shell.nix` |
@@ -91,7 +98,7 @@ The project contains four files that matter:
 | :--- | :--- |
 | `flake.nix` | Inputs, system, and the `devShells` output |
 | `shell.nix` | Packages, environment variables, and `shellHook` |
-| `.envrc` | `use flake` |
+| `.envrc` | `use flake` and `watch_file shell.nix` |
 | `flake.lock` | The exact revisions the project uses |
 
 Commit `flake.nix`, `shell.nix`, `flake.lock` and `.envrc`. A teammate can then
@@ -136,18 +143,21 @@ nix shell nixpkgs#ripgrep
 
 | Shell | Provides | First command |
 | :--- | :--- | :--- |
-| `default` | The repository itself: Nix tooling, Rust, Python, Node, Wayland headers, pre-commit hook | `nix flake check` |
+| `default` | The repository itself: Nix, Lua, Rust, Typst, Python, Node, Wayland headers, pre-commit hook | `nix flake check` |
 | `nix` | `nixfmt`, `statix`, `deadnix`, `nil`, `nix-tree` | `nix flake check` |
-| `rust` | `rustc`, `cargo`, `clippy`, `rustfmt`, `rust-analyzer`, plus the common cargo subcommands | `cargo run` |
+| `rust` | `rustc`, `cargo`, `clippy`, `rustfmt`, `rust-analyzer`, `cargo-nextest` | `cargo run` |
 | `go` | `go`, `gopls`, `gotools`, `go-tools`, `delve` | `go run .` |
 | `python` | `python3`, `uv`, `ruff`, `basedpyright` | `uv run python main.py` |
 | `node` | `nodejs`, `pnpm`, `typescript`, `typescript-language-server`, `prettier` | `pnpm dev` |
 | `c` | `gcc`, `cmake`, `ninja`, `gdb`, `clang-tools`, `ccls`, `valgrind` | `cmake -S . -B build && cmake --build build` |
 | `zig` | `zig`, `zls` | `zig build run` |
+| `lua` | `lua5_4`, LuaRocks 5.4, `lua-language-server`, `stylua` | `lua main.lua` |
+| `typst` | `typst`, `tinymist`, `typstyle` | `typst compile main.typ` |
+| `godot` | `godot_4`, Rust with `rust-analyzer` and `cargo-watch`, `gdtoolkit_4`, `pkg-config`, `libclang` | `godot --editor --path .` |
 | `esp32` | `arduino-cli`, `esptool`, `picocom`, clangd, and the `esp-*` helpers | `esp-compile` |
 
 Every shell except `default` comes from `templates/<name>/shell.nix`.
-`default` is composed from the `nix`, `rust`, `python` and `node` entries in
+`default` is composed from the `nix`, `lua`, `rust`, `typst`, `python` and `node` entries in
 [`modules/core/devshells.nix`](../../modules/core/devshells.nix), plus the
 repository tooling.
 
@@ -205,7 +215,11 @@ The `.envrc` is just:
 
 ```bash
 use flake
+watch_file shell.nix
 ```
+
+`watch_file` makes nix-direnv reload when the shell file changes, since
+`nix-direnv` watches `flake.nix` and `flake.lock` itself.
 
 Nothing in the project references NixConfig, so it keeps working if this
 repository changes or disappears. The `shell.nix` also works with plain
@@ -638,7 +652,7 @@ A shell is a directory under [`templates/`](../../templates/) with an
 
 ```bash
 mkdir -p templates/ruby
-echo "use flake" > templates/ruby/.envrc
+printf 'use flake\nwatch_file shell.nix\n' > templates/ruby/.envrc
 ```
 
 2. Write the shell. The `meta` block is what `dev-init --list` shows:

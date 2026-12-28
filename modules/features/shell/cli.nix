@@ -51,7 +51,6 @@
           wget
           zip
           unzip
-          typst
         ];
 
         programs = {

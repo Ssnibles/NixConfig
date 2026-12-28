@@ -8,18 +8,7 @@ pkgs.mkShell {
     rustfmt
     clippy
     rust-analyzer
-
-    bacon
-    cargo-audit
-    cargo-deny
-    cargo-edit
-    cargo-expand
     cargo-nextest
-    cargo-outdated
-    sea-orm-cli
-
-    # Inert until RUSTC_WRAPPER=sccache is exported.
-    sccache
   ];
 
   RUST_BACKTRACE = "1";
