@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016
 # WRAMP Development Container Setup
 # Creates (or recreates) a Distrobox / Podman Ubuntu 22.04 container and
 # installs the complete WRAMP (Waikato RISC Architecture MicroProcessor)
@@ -102,7 +103,14 @@ else
 fi
 
 echo "=== [3/4] Installing WRAMP Toolchain, Simulator & Utilities ==="
-distrobox enter "$CONTAINER_NAME" -- bash -c '
+distrobox enter "$CONTAINER_NAME" -- env \
+  WRAMP_TOOLCHAIN_URL="$WRAMP_TOOLCHAIN_URL" \
+  WRAMP_WCC_URL="$WRAMP_WCC_URL" \
+  WRAMP_REMOTE_URL="$WRAMP_REMOTE_URL" \
+  WRAMP_WSIM_URL="$WRAMP_WSIM_URL" \
+  WRAMP_TRIM_URL="$WRAMP_TRIM_URL" \
+  WRAMP_REMOTERC_URL="$WRAMP_REMOTERC_URL" \
+  bash -c '
   set -e
   export DEBIAN_FRONTEND=noninteractive
 
@@ -127,12 +135,12 @@ distrobox enter "$CONTAINER_NAME" -- bash -c '
   rm -rf /tmp/wramp-dl
   mkdir -p /tmp/wramp-dl
   cd /tmp/wramp-dl
-  wget -q -O toolchain.zip "'"$WRAMP_TOOLCHAIN_URL"'"
-  wget -q -O wcc.zip       "'"$WRAMP_WCC_URL"'"
-  wget -q -O remote.zip    "'"$WRAMP_REMOTE_URL"'"
-  wget -q -O wsim.zip      "'"$WRAMP_WSIM_URL"'"
-  wget -q -O trim          "'"$WRAMP_TRIM_URL"'"
-  wget -q -O remoterc.dfl  "'"$WRAMP_REMOTERC_URL"'"
+  wget -q -O toolchain.zip "$WRAMP_TOOLCHAIN_URL"
+  wget -q -O wcc.zip       "$WRAMP_WCC_URL"
+  wget -q -O remote.zip    "$WRAMP_REMOTE_URL"
+  wget -q -O wsim.zip      "$WRAMP_WSIM_URL"
+  wget -q -O trim          "$WRAMP_TRIM_URL"
+  wget -q -O remoterc.dfl  "$WRAMP_REMOTERC_URL"
 
   # Stage the toolchain under /opt/wramp
   sudo rm -rf /opt/wramp
