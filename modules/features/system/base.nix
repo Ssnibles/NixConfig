@@ -38,6 +38,14 @@
                 buildGo127Module = prev.buildGo126Module;
               };
             })
+            # nix-du's integration tests use cli_test_dir, which cannot find
+            # the binary under Cargo 1.100's build directory layout. Skip
+            # checks until nixpkgs or upstream adapts to the new layout.
+            (_: prev: {
+              nix-du = prev.nix-du.overrideAttrs (_: {
+                doCheck = false;
+              });
+            })
           ];
         };
 
