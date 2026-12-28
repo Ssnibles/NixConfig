@@ -12,7 +12,7 @@
 
   features = {
     hyprland.enable = true;
-    minecraft.enable = true;
+    minecraft.enable = false;
     gaming.enable = true;
     flstudio.enable = true;
     nvidia.enable = true;
@@ -25,6 +25,8 @@
     };
 
     openlogi.enable = true;
+    threeDPrinting.enable = true;
+    godot.enable = true;
   };
 
   # The desktop is a fixed, single-user workstation, so CPU mitigations
