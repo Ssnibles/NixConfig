@@ -1,7 +1,7 @@
 -- Theme: a flat dark palette on mini.base16, plus fold text. The highlight
 -- groups are data and live in theme/highlights.lua.
 
-local util = require("util")
+local uitext = require("ui.text")
 
 local M = {}
 
@@ -94,8 +94,8 @@ function M.fold_text()
 	local width = math.max(vim.fn.winwidth(0) - vim.fn.getwinvar(0, "&numberwidth") - 6, 1)
 	local folded = (" %d lines "):format(vim.v.foldend - vim.v.foldstart + 1)
 	local line = vim.fn.getline(vim.v.foldstart):gsub("\t", string.rep(" ", vim.fn.shiftwidth()))
-	local text = util.truncate(line, math.max(width - #folded - 1, 1))
-	local padding = math.max(width - vim.api.nvim_strwidth(text) - #folded, 1)
+	local text = uitext.truncate(line, math.max(width - #folded - 1, 1))
+	local padding = math.max(width - uitext.strwidth(text) - #folded, 1)
 	return text .. string.rep("─", padding) .. folded
 end
 
