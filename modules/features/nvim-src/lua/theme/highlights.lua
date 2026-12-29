@@ -169,6 +169,24 @@ function M.set(c, blend)
 	hl("DiagnosticVirtualTextWarn", { fg = c.yellow, bg = blend(c.yellow, c.bg, 0.10) })
 	hl("DiagnosticVirtualTextHint", { fg = c.cyan, bg = blend(c.cyan, c.bg, 0.08) })
 	hl("DiagnosticVirtualTextInfo", { fg = c.blue, bg = blend(c.blue, c.bg, 0.08) })
+	local diagnostics = {
+		Error = c.red,
+		Warn = c.yellow,
+		Info = c.blue,
+		Hint = c.cyan,
+	}
+	for name, colour in pairs(diagnostics) do
+		local tint = blend(colour, c.bg, 0.35)
+		hl("InlineDiag" .. name, { fg = colour, bg = tint })
+		hl("InlineDiagInv" .. name, { fg = tint, bg = c.bgSubtle })
+		hl("InlineDiagInv" .. name .. "NoBg", { fg = tint })
+		for other, other_colour in pairs(diagnostics) do
+			hl("InlineDiag" .. other .. "Mix" .. name, { fg = other_colour, bg = tint })
+		end
+	end
+	local pointer = blend(c.fg, c.bg, 0.55)
+	hl("InlineDiagPointer", { fg = pointer, bg = c.bgSubtle })
+	hl("InlineDiagPointerNoBg", { fg = pointer })
 	hl("DiagnosticDeprecated", { strikethrough = true, sp = c.comment })
 	hl("DiagnosticFloatingError", { fg = c.red })
 	hl("DiagnosticFloatingWarn", { fg = c.yellow })
@@ -270,12 +288,13 @@ function M.set(c, blend)
 	hl("StlModeR", { fg = c.bg, bg = c.red, bold = true })
 	hl("StlModeT", { fg = c.bg, bg = c.cyan, bold = true })
 	hl("StlModeS", { fg = c.bg, bg = c.orange, bold = true })
-	hl("StlGit", { fg = blend(c.blue, c.comment, 0.5) })
+	hl("StlGit", { fg = blend(c.blue, c.comment, 0.7) })
 	hl("StlDiag", { fg = c.comment })
 	hl("StlFile", { fg = c.fg })
 	hl("StlFT", { fg = c.comment })
-	hl("StlPos", { fg = blend(c.comment, c.bg, 0.6) })
-	hl("StlLocation", { fg = blend(c.blue, c.comment, 0.5) })
+	hl("StlPos", { fg = c.comment })
+	hl("StlPosTotal", { fg = blend(c.comment, c.bg, 0.6) })
+	hl("StlSep", { fg = blend(c.comment, c.bg, 0.55), bg = c.bg })
 	hl("NeotestPassed", { fg = c.green })
 	hl("NeotestFailed", { fg = c.red })
 	hl("NeotestRunning", { fg = c.yellow })
@@ -291,7 +310,7 @@ function M.set(c, blend)
 	hl("NeotestTarget", { fg = c.red })
 	hl("NeotestWatching", { fg = c.yellow })
 	hl("StlBar", { link = "StatusLine" })
-	hl("StlBarNC", { link = "StatusLineNC" })
+	hl("StlBarNC", { fg = c.comment, bg = c.bg })
 	hl("StlGitAdd", { link = "GitSignsAdd" })
 	hl("StlGitChange", { link = "GitSignsChange" })
 	hl("StlGitDelete", { link = "GitSignsDelete" })

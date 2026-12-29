@@ -6,6 +6,12 @@ map("n", "<leader>dd", vim.diagnostic.open_float, { desc = "Show diagnostic" })
 map("n", "<leader>dl", vim.diagnostic.setloclist, { desc = "Diagnostics to loclist" })
 map("n", "<leader>dq", vim.diagnostic.setqflist, { desc = "Diagnostics to quickfix" })
 map("n", "<leader>dW", "<cmd>FzfLua diagnostics_workspace<CR>", { desc = "Workspace diagnostics" })
+map("n", "<leader>dS", function()
+	require("diagnostics").cycle_style()
+end, { desc = "Cycle diagnostic style" })
+map("n", "<leader>dO", function()
+	require("diagnostics").toggle_overlay()
+end, { desc = "Toggle diagnostic overlay" })
 local function jump(count, severity)
 	vim.diagnostic.jump({
 		count = count,
