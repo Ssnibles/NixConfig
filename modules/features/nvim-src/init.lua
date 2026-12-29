@@ -1,6 +1,8 @@
 -- Entry point. Nix installs every plugin and tool; this tree only configures
 -- them. The tree is symlinked into ~/.config/nvim, so edits need no rebuild.
 vim.loader.enable()
+-- Some pinned plugins still call vim.F.if_nil, which Neovim 0.14 deprecates.
+vim.F.if_nil = vim.nonnil
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
