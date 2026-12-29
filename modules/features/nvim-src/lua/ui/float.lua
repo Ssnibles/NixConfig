@@ -7,12 +7,13 @@ local M = {}
 --- @param title string Drawn in the top border
 --- @param width_fraction number Share of the editor columns to use
 --- @param height_fraction number Share of the editor lines to use
+--- @param bufnr integer? Existing buffer to show instead of a scratch buffer
 --- @return integer bufnr
 --- @return integer winid
-function M.centred(title, width_fraction, height_fraction)
+function M.centred(title, width_fraction, height_fraction, bufnr)
 	local width = math.floor(vim.o.columns * width_fraction)
 	local height = math.floor(vim.o.lines * height_fraction)
-	local buf = vim.api.nvim_create_buf(false, true)
+	local buf = bufnr or vim.api.nvim_create_buf(false, true)
 	local win = vim.api.nvim_open_win(buf, true, {
 		relative = "editor",
 		width = width,

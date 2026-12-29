@@ -26,14 +26,16 @@ local function shell_buf()
 	return best
 end
 
-local function open_window(position)
+local function open_window(position, buf)
 	if position == "float" then
-		float.centred("terminal", 0.8, 0.8)
-	elseif position == "right" then
+		return float.centred("terminal", 0.8, 0.8, buf)
+	end
+	if position == "right" then
 		vim.cmd("belowright " .. math.floor(vim.o.columns * 0.3) .. "vsplit")
 	else
 		vim.cmd("belowright " .. math.floor(vim.o.lines * 0.3) .. "split")
 	end
+	return nil, vim.api.nvim_get_current_win()
 end
 
 --- Toggle the shared shell buffer as a bottom split, right split or float.
@@ -48,11 +50,16 @@ function M.toggle(position)
 		end
 		return
 	end
-	open_window(position)
+	local scratch, win = open_window(position, buf)
 	if buf then
-		vim.api.nvim_win_set_buf(0, buf)
+		if scratch ~= buf then
+			vim.api.nvim_win_set_buf(win or 0, buf)
+		end
 	else
 		vim.cmd.terminal()
+		if scratch and scratch ~= vim.api.nvim_get_current_buf() and vim.api.nvim_buf_is_valid(scratch) then
+			vim.api.nvim_buf_delete(scratch, { force = true })
+		end
 	end
 	vim.cmd.startinsert()
 end
