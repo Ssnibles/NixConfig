@@ -35,11 +35,12 @@ opt.winborder = "rounded"
 
 -- Line numbers and the status column. %l follows 'number' and
 -- 'relativenumber' and handles virtual lines, so windows that turn both off
--- (help, pads) leave the column empty.
+-- (help, pads) leave the column empty. The explicit width keeps the absolute
+-- current line number right aligned with the relative numbers.
 opt.number = true
 opt.relativenumber = true
 opt.signcolumn = "yes"
-opt.statuscolumn = "%s%=%l %#WinSeparator#▏%*"
+opt.statuscolumn = "%s%=%3l %#WinSeparator#▏%*"
 
 opt.wrap = false
 opt.linebreak = true
@@ -76,6 +77,23 @@ opt.virtualedit = "block"
 opt.mouse = "a"
 opt.mousemodel = "extend"
 opt.clipboard = "unnamedplus"
+-- wl-paste exits non-zero with "Nothing is copied" when the clipboard is
+-- empty, which Neovim reports as an error on focus sync and paste. An empty
+-- clipboard should paste as empty text instead.
+local wayland = vim.env.WAYLAND_DISPLAY and vim.env.WAYLAND_DISPLAY ~= ""
+if wayland and vim.fn.executable("wl-copy") == 1 and vim.fn.executable("wl-paste") == 1 then
+	vim.g.clipboard = {
+		name = "wl-clipboard",
+		copy = {
+			["+"] = { "wl-copy", "--type", "text/plain" },
+			["*"] = { "wl-copy", "--primary", "--type", "text/plain" },
+		},
+		paste = {
+			["+"] = { "sh", "-c", "wl-paste --no-newline 2>/dev/null || true" },
+			["*"] = { "sh", "-c", "wl-paste --no-newline --primary 2>/dev/null || true" },
+		},
+	}
+end
 opt.wildmode = "longest:full,full"
 opt.wildoptions = "fuzzy"
 opt.wildignorecase = true
