@@ -37,10 +37,13 @@
   ];
 
   # Desktop USB Bluetooth and the Nuvoton sensor chip on the X570 board.
-  boot.kernelModules = [
-    "btusb"
-    "nct6775"
-  ];
+  # The generated hardware config loads kvm-amd, but SVM is disabled in
+  # firmware, so systemd-modules-load fails at boot.
+  boot.kernelModules = {
+    btusb = true;
+    nct6775 = true;
+    "kvm-amd" = lib.mkForce false;
+  };
 
   # asus_wmi blocks the adapter at boot, so unblock it before Bluetooth.
   systemd.services.unblock-bluetooth = {
