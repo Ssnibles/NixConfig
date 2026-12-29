@@ -44,7 +44,14 @@ map("n", "<leader>bo", function()
 		end
 	end
 end, { desc = "Close other buffers" })
-map("n", "<leader>`", "<cmd>b#<CR>", { desc = "Alternate buffer" })
+map("n", "<leader>`", function()
+	-- b# keeps the old number after the alternate buffer is wiped and errors.
+	local bufnr = vim.fn.bufnr("#")
+	if bufnr < 1 or not vim.api.nvim_buf_is_valid(bufnr) then
+		return
+	end
+	vim.cmd.buffer(bufnr)
+end, { desc = "Alternate buffer" })
 map("n", "<C-Tab>", "<cmd>bnext<CR>", { desc = "Next buffer" })
 map("n", "<C-S-Tab>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
 -- Tabs
