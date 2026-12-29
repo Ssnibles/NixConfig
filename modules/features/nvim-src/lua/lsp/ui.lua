@@ -1,5 +1,4 @@
--- LSP UI: the code outline (aerial), peek windows (goto-preview) and
--- breadcrumbs for the statusline (nvim-navic).
+-- LSP UI: the code outline (aerial) and peek windows (goto-preview).
 
 require("aerial").setup({
 	on_attach = function(bufnr)
@@ -15,12 +14,4 @@ require("aerial").setup({
 
 require("goto-preview").setup({
 	references = { provider = "fzf_lua" },
-})
-
-require("nvim-navic").setup({
-	highlight = false,
-	separator = " > ",
-	depth_limit = 5,
-	depth_limit_indicator = "…",
-	lazy_update_context = true,
 })

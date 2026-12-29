@@ -111,12 +111,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		if client:supports_method("textDocument/codeLens", ev.buf) then
 			pcall(lsp.codelens.enable, true, { bufnr = ev.buf })
 		end
-		if client:supports_method("textDocument/documentSymbol", ev.buf) then
-			local navic = require("nvim-navic")
-			if not navic.is_available(ev.buf) then
-				pcall(navic.attach, client, ev.buf)
-			end
-		end
 	end,
 })
 

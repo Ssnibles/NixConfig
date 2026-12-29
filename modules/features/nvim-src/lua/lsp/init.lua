@@ -10,9 +10,19 @@ local util = require("util")
 -- server is only enabled when its executable exists, or when its command is a
 -- function that decides where to connect, so optional servers stay quiet.
 local servers = {}
-for name, kind in vim.fs.dir(vim.fs.joinpath(vim.fn.stdpath("config"), "lsp")) do
-	if kind == "file" and name:match("%.lua$") then
-		servers[#servers + 1] = (name:gsub("%.lua$", ""))
+do
+	local dir = vim.fs.joinpath(vim.fn.stdpath("config"), "lsp")
+	local ok, entries = pcall(function()
+		local found = {}
+		for name, kind in vim.fs.dir(dir) do
+			if kind == "file" and name:match("%.lua$") then
+				found[#found + 1] = (name:gsub("%.lua$", ""))
+			end
+		end
+		return found
+	end)
+	if ok and type(entries) == "table" then
+		servers = entries
 	end
 end
 table.sort(servers)
@@ -65,22 +75,28 @@ local function health_lines()
 	return lines
 end
 
+local function fit_height(lines)
+	return math.max(3, math.min(#lines + 2, vim.o.lines - 3))
+end
+
 local function show_health(lines)
 	for _, win in ipairs(vim.api.nvim_list_wins()) do
-		local buf = vim.api.nvim_win_get_buf(win)
-		if vim.bo[buf].filetype == "lsp-health" then
-			vim.api.nvim_set_current_win(win)
-			vim.bo[buf].modifiable = true
-			vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-			vim.api.nvim_win_set_height(win, math.min(#lines + 2, math.max(vim.o.lines - 3, 3)))
-			vim.bo[buf].modifiable = false
-			return
+		if vim.api.nvim_win_is_valid(win) then
+			local buf = vim.api.nvim_win_get_buf(win)
+			if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].filetype == "lsp-health" then
+				vim.api.nvim_set_current_win(win)
+				vim.bo[buf].modifiable = true
+				vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+				pcall(vim.api.nvim_win_set_height, win, fit_height(lines))
+				vim.bo[buf].modifiable = false
+				return
+			end
 		end
 	end
 	vim.cmd("botright new")
 	local buf = vim.api.nvim_get_current_buf()
 	vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-	vim.api.nvim_win_set_height(0, math.min(#lines + 2, math.max(vim.o.lines - 3, 3)))
+	pcall(vim.api.nvim_win_set_height, 0, fit_height(lines))
 	vim.bo[buf].buftype = "nofile"
 	vim.bo[buf].bufhidden = "wipe"
 	vim.bo[buf].filetype = "lsp-health"
