@@ -178,7 +178,7 @@
         fzf-lua
         oil-nvim
         neo-tree-nvim
-        flash-nvim
+        leap-nvim
         smart-splits-nvim
         no-neck-pain-nvim
 
@@ -198,7 +198,6 @@
         rustaceanvim
         clangd_extensions-nvim
         aerial-nvim
-        tiny-inline-diagnostic-nvim
         conform-nvim
 
         plenary-nvim
@@ -206,7 +205,6 @@
         guess-indent-nvim
         yanky-nvim
         neogen
-        nvim-navic
         kulala-nvim
         neotest
         neotest-plenary

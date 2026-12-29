@@ -1,19 +1,19 @@
--- Motions: flash, treesitter textobjects, and dial increments.
+-- Motions: leap, treesitter textobjects, and dial increments.
 local map = vim.keymap.set
-local flash_ui = require("ui.flash")
+local leap_ui = require("ui.leap")
 local treesitter = require("edit.treesitter")
 local dial_map = require("ui.dial")
--- Flash
+-- Leap
 map({ "n", "x", "o" }, "<leader><leader>", function()
-	if flash_ui.is_main_editor() then
-		flash_ui.flash.jump()
+	if leap_ui.is_main_editor() then
+		leap_ui.jump()
 	end
-end, { desc = "Flash jump" })
+end, { desc = "Leap jump" })
 map({ "n", "x", "o" }, "S", function()
-	if flash_ui.is_main_editor() then
-		flash_ui.flash.treesitter()
+	if leap_ui.is_main_editor() then
+		leap_ui.treesitter()
 	end
-end, { desc = "Flash treesitter" })
+end, { desc = "Leap treesitter" })
 -- Treesitter textobjects
 local textobjects = {
 	["af"] = { query = "@function.outer", desc = "Around function" },

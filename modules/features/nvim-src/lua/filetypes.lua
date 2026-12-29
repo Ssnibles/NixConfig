@@ -15,7 +15,7 @@ vim.filetype.add({
 
 -- Panes hold pickers, tool panes and plugin UIs rather than editor buffers.
 -- One entry per filetype, so a new pane is added in one place: `helper` keeps
--- it out of buffer pickers, flash and the terminal toggle, `close` gives it
+-- it out of buffer pickers, leap and the terminal toggle, `close` gives it
 -- `q` and `<Esc>`, and `label` is the statusline header.
 local panes = {
 	checkhealth = { close = true, label = "HEALTH" },
