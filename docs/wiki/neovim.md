@@ -32,7 +32,7 @@ startup.
 All line counts include comments. Files marked "data" are carried over.
 
 ```
-modules/features/nvim-src/                6535 lines
+modules/features/nvim-src/                7571 lines
 ├── init.lua                               31   leader, loader, ui2, requires
 ├── lsp/                                   one file per server, 18 total
 │   ├── clangd.lua                         43   Nix C flags via before_init
@@ -40,37 +40,46 @@ modules/features/nvim-src/                6535 lines
 │   └── <server>.lua                            declarative tables
 ├── snippets/                              data: java 18, nix 91, typst 979
 └── lua/
-    ├── options.lua                        110  all vim.opt and Neovide globals
+    ├── options.lua                        128  all vim.opt and Neovide globals
     ├── filetypes.lua                      74   filetype mappings and the pane table
     ├── commands.lua                       27   :Mes and :StartupTime
     ├── autocmds.lua                       157  filetype policy, one augroup per feature
-    ├── util.lua                           86   toggles, truncation, capabilities, C flags
+    ├── util.lua                           70   toggles, capabilities, C flags
     ├── external.lua                       48   optional binaries, the only place they are named
-    ├── terminal.lua                       83   reused shell buffer
-    ├── diagnostics.lua                    74   vim.diagnostic and inline text
+    ├── terminal.lua                       90   reused shell buffer
+    ├── diagnostics.lua                   263   vim.diagnostic and inline text
+    ├── diagnostics/
+    │   ├── render.lua                    336   inline layout and extmarks
+    │   ├── related.lua                   54    related LSP diagnostics
+    │   └── styles.lua                    120   styles, highlights and saved choice
     ├── vcs.lua                            107  gitsigns, grug-far, jjui
     ├── project.lua                        60   automatic project root cwd
     ├── session.lua                        26   mini.sessions setup and save
     ├── theme/
     │   ├── init.lua                       102  palette, mini.base16, fold text
-    │   └── highlights.lua                 309  data
+    │   └── highlights.lua                 328  data
     ├── ui/
     │   ├── init.lua                       19
-    │   ├── notify.lua                     811  notifications, borders and LSP progress
+    │   ├── notify.lua                     391  notification and progress provider
+    │   ├── notify/
+    │   │   ├── card.lua                   128  card rendering and highlights
+    │   │   ├── history.lua                73   history storage and :Notifications
+    │   │   └── progress.lua               245  LSP progress floats and spinner
+    │   ├── text.lua                       149  shared text measuring and wrapping
     │   ├── statusline/
-    │   │   ├── init.lua                   64   assembly and width budget
+    │   │   ├── init.lua                   87   assembly, width budget and separators
     │   │   ├── mode.lua                   82   mode, selection, macro
-    │   │   ├── context.lua                128  search, git, diagnostics, breadcrumbs
-    │   │   ├── info.lua                   50   dap, format, filetype, position
-    │   │   ├── filename.lua               80   headers and path truncation
+    │   │   ├── context.lua                116  search, git, diagnostics
+    │   │   ├── info.lua                   49   dap, format, filetype, position
+    │   │   ├── filename.lua               81   headers and path truncation
     │   │   ├── icons.lua                  42   glyphs and highlighted file icons
-    │   │   └── util.lua                   19   statusline string helpers
+    │   │   └── util.lua                   21   statusline string helpers
     │   ├── tabline.lua                    17   optional buffer tabs (disabled)
     │   ├── starter.lua                    28   optional start screen (disabled)
     │   ├── cmdline.lua                    28   ui2 command bar
     │   ├── msg.lua                        103  message routing and pager frames
-    │   ├── float.lua                      29   centred float for terminal programs
-    │   ├── flash.lua                      42
+    │   ├── float.lua                      30   centred float for terminal programs
+    │   ├── leap.lua                       43
     │   ├── splits.lua                     7
     │   ├── dial.lua                       19
     │   ├── render.lua                     19   markview, indent guides, autotag
@@ -91,9 +100,9 @@ modules/features/nvim-src/                6535 lines
     │   ├── sources.lua                    58
     │   └── copilot.lua                    53
     ├── lsp/
-    │   ├── init.lua                       92   registration and :LspHealth pane
-    │   ├── attach.lua                     138  attach maps, highlights and breadcrumbs
-    │   └── ui.lua                         26   aerial, goto-preview, nvim-navic
+    │   ├── init.lua                       108  registration and :LspHealth pane
+    │   ├── attach.lua                     132  attach maps and highlights
+    │   └── ui.lua                         17   aerial, goto-preview
     ├── tools/
     │   ├── init.lua                       6
     │   ├── format.lua                     76   conform and autoformat toggles
@@ -106,7 +115,7 @@ modules/features/nvim-src/                6535 lines
     │   ├── editor.lua                     84   edits, yanks, sessions
     │   ├── motion.lua                     56
     │   ├── windows.lua                    73
-    │   ├── code.lua                       85   diagnostics, TODO, LSP, format, neogen
+    │   ├── code.lua                       91   diagnostics, TODO, LSP, format, neogen
     │   ├── find.lua                       46   pickers, TODO search, yank history
     │   ├── debug.lua                      48
     │   ├── test.lua                       37   neotest keys
@@ -174,8 +183,8 @@ config.
 
 LSP attach enables reference highlighting on `CursorHold` and clears it on
 cursor move, using the `LspReference*` groups in the palette. When a client
-supports document symbols, `nvim-navic` attaches and the statusline shows the
-current code context; see the statusline section.
+Sticky code context comes from `nvim-treesitter-context`, configured in
+`edit/treesitter.lua`.
 
 Specialised wrappers still live in Nix: `qmlls` gets the QtQuick and Quickshell
 import paths, and `zls` gets the Wayland, wlroots and pixman header paths.
@@ -200,15 +209,16 @@ The groups are `a` copilot, `b` buffers, `c` code, `d` diagnostics, `f` find,
 expression:
 
 - Left: mode badge, visual selection size, macro register, search count, git
-  branch with coloured diff counters, error and warning counts, and the
-  nvim-navic breadcrumb (truncated to 40 cells when a client is attached).
-- Right: DAP status, format and encoding warnings, filetype and position.
+  branch with coloured diff counters, and error and warning counts, with a
+  subtle `│` rule between context segments.
+- Right: DAP status, format and encoding warnings, filetype and position. The
+  position segment shows `line:column/total`, with the total dimmed.
 - The filename segment handles quickfix, help, terminal, oil, man and grug-far
   headers, and truncates long paths from the left so the tail stays visible.
-- Inactive windows get a dimmed path and their own line count.
-- File and filetype icons come from mini.icons. Spell and the LSP client count
-  are off, matching the previous zline configuration; nvim-navic breadcrumbs
-  are shown separately on the left.
+- Inactive windows get a dimmed file icon, path and `line:column/total`.
+- File icons come from mini.icons on the filename; the filetype segment shows
+  the label only. Spell and the LSP client count are off, matching the previous
+  zline configuration.
 - `showcmd` is off, so pending keys such as operators and counts never appear
   in the statusline. mini.clue still shows the key menu after a prefix.
 - The status column is `%l` between the sign column and a `▏` rule, so it
@@ -217,9 +227,9 @@ expression:
 
 `ui/statusline/init.lua` measures the left and right segments, gives the
 filename the remaining width with a margin, and leaves the command line alone.
-A segment returns its own text and highlight switches; the assembly pads and
-resets to `StlBar` after each one, so a coloured segment keeps a cell of its own
-either side and none can leak a group into the next.
+A segment returns its own text, highlight switches and internal padding,
+starting with one space; the assembly resets to `StlBar` after each one so a
+coloured segment cannot leak into the next.
 
 ## Disabled UI additions
 
@@ -336,7 +346,12 @@ log to `stdpath("cache")/startuptime.log` and opens it.
 - `gitsigns` also maps `gA` stage buffer, `gR` reset buffer, `gt` toggle blame,
   `gT` toggle word diff, and `gq`/`gQ` hunks to quickfix.
 - `<leader>dq` sends diagnostics to quickfix and `<leader>dW` finds workspace
-  diagnostics through fzf-lua.
+  diagnostics through fzf-lua. `<leader>dS` cycles the inline diagnostic style
+  through `arrow`, `inline` and `minimal`; `:DiagnosticStyle <name>` selects one
+  directly and the choice persists in the Neovim state directory. `<leader>dO`
+  toggles between overlay continuation lines and virtual lines for wrapped
+  diagnostics. `require("diagnostics").configure()` accepts style glyph and
+  highlight overrides.
 
 ## Centred layout
 
@@ -345,7 +360,7 @@ sits at `width = 100` columns in the middle of the screen. It starts off;
 `<leader>wc` toggles it. It reflows around splits and resizes, and treats
 neo-tree, aerial, oil and dap-view as layout integrations rather than ordinary
 windows. The pads are unlisted `nofile` buffers with no number column, so the
-buffer picker, the terminal toggle and flash ignore them. The plugin's own
+buffer picker, the terminal toggle and leap ignore them. The plugin's own
 mappings are off because they carry no descriptions; its commands remain
 (`:NoNeckPain`, `:NoNeckPainWidthUp`, `:NoNeckPainWidthDown`).
 
@@ -367,7 +382,7 @@ project sidebar.
 
 The tree's own mappings are buffer-local and stay out of mini.clue. The
 `neo-tree` filetype is in the pane table, so the statusline shows `NEO-TREE`, the
-buffer pickers skip it, and the window is excluded from flash and the terminal
+buffer pickers skip it, and the window is excluded from leap and the terminal
 toggle.
 
 ## Toggles
@@ -378,7 +393,7 @@ toggle.
 | `<leader>ts` | spell | `spell` |
 | `<leader>tn` | relative numbers | `relativenumber` plus `vim.w.relativenumber_enabled` for insert mode |
 | `<leader>td` | diagnostics | `vim.diagnostic.enable()` |
-| `<leader>tD` | inline diagnostics | tiny-inline-diagnostic |
+| `<leader>tD` | inline diagnostics | custom inline extmarks |
 | `<leader>ti` | inlay hints | `vim.lsp.inlay_hint` |
 | `<leader>tc` | cursor word | `vim.b.minicursorword_disable` |
 | `<leader>tF` | autoformat (global) | module state in `tools/format.lua` |
@@ -391,7 +406,7 @@ No `vim.g.disable_*` or `vim.g.*_enabled` flags are read across files.
 
 `:Mes`, `:StartupTime`, `:ProjectRoot`, `:LspHealth`, `:GenerateCompileFlags`,
 `:Format` (`:Format!` saves), `:OilPasteImage`, `:Notifications`, `:SmartRename`,
-`:Neotree`. `:lsp restart` is built in. `:LspHealth` opens its own pane, so `q`
+`:DiagnosticStyle` (with no argument it cycles), `:DiagnosticOverlay`, `:Neotree`. `:lsp restart` is built in. `:LspHealth` opens its own pane, so `q`
 closes it like help or the notification history. `:Starter` and the tabline are
 available when the disabled modules in `ui/init.lua` are uncommented.
 
