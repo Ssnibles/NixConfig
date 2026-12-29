@@ -4,7 +4,7 @@
 local util = require("ui.statusline.util")
 
 local M = {
-	git = "",
+	git = "󰊢",
 	error = "󰅚",
 	warn = "󰀦",
 	search = "󰍉",

@@ -3,6 +3,7 @@
 
 local filetypes = require("filetypes")
 local icons = require("ui.statusline.icons")
+local uitext = require("ui.text")
 local util = require("ui.statusline.util")
 
 local M = {}
@@ -12,7 +13,7 @@ local M = {}
 --- @param budget integer
 --- @return string
 local function fit_path(path, budget)
-	if vim.api.nvim_strwidth(path) <= budget then
+	if uitext.strwidth(path) <= budget then
 		return path
 	end
 	local segments = vim.split(path, "/")
@@ -20,7 +21,7 @@ local function fit_path(path, budget)
 	local used = 0
 	for index = #segments, 1, -1 do
 		local segment = segments[index]
-		local extra = vim.api.nvim_strwidth(segment) + (#tail > 0 and 1 or 0)
+		local extra = uitext.strwidth(segment) + (#tail > 0 and 1 or 0)
 		if used + extra + 2 > budget then
 			break
 		end
@@ -73,7 +74,7 @@ function M.render(available)
 
 	local path = vim.fn.fnamemodify(name, ":~:.")
 	local icon_text = icons.file_icon(name, filetype, "StlFile")
-	local path_budget = math.max(1, budget - vim.api.nvim_strwidth(suffix) - util.width(icon_text) - 3)
+	local path_budget = math.max(1, budget - uitext.strwidth(suffix) - util.width(icon_text) - 3)
 	return " " .. icon_text .. util.escape(fit_path(path, path_budget)) .. suffix .. " "
 end
 

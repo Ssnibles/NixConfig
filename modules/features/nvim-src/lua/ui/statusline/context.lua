@@ -54,26 +54,14 @@ function M.search()
 	if ok and count and count.total and count.total > 0 then
 		local capped = count.incomplete == 1 and "+" or ""
 		local direction = kind == "/" and " FWD" or kind == "?" and " BWD" or ""
-		text = ("%%#StlSearch# %s %d/%d%s%s"):format(icons.search, count.current or 0, count.total, capped, direction)
+		text = ("%%#StlSearch# %s %d/%d%s%s "):format(icons.search, count.current or 0, count.total, capped, direction)
 	elseif typing then
-		text = ("%%#StlSearch# %s NO MATCH"):format(icons.search)
+		text = ("%%#StlSearch# %s NO MATCH "):format(icons.search)
 	end
 	if not typing then
 		search_cache = { key = key, text = text }
 	end
 	return text
-end
-
-function M.location()
-	local navic = package.loaded["nvim-navic"]
-	if not navic or not navic.is_available() then
-		return nil
-	end
-	local location = vim.trim(navic.get_location({ separator = " > " }))
-	if location == "" then
-		return nil
-	end
-	return ("%%#StlLocation# %s"):format(util.escape(util.truncate(location, 40)))
 end
 
 function M.git()

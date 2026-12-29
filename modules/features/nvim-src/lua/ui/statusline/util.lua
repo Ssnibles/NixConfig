@@ -1,3 +1,5 @@
+local uitext = require("ui.text")
+
 local M = {}
 
 --- Escape literal data for a statusline string.
@@ -13,7 +15,7 @@ end
 --- @return integer
 function M.width(text)
 	local plain = text:gsub("%%#.-#", ""):gsub("%%%%", "%%"):gsub("%%.", "")
-	return vim.api.nvim_strwidth(plain)
+	return uitext.strwidth(plain)
 end
 
 return M

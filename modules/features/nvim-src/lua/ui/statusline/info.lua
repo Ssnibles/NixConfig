@@ -38,13 +38,12 @@ function M.filetype()
 	if ft == "" then
 		return nil
 	end
-	local icon_text = icons.file_icon(vim.api.nvim_buf_get_name(0), ft, "StlFT")
-	return ("%%#StlFT# %s%s"):format(icon_text, util.escape(ft))
+	return ("%%#StlFT# %s"):format(util.escape(ft))
 end
 
 function M.position()
 	local line = vim.api.nvim_win_get_cursor(0)[1]
-	return ("%%#StlPos# %d/%d"):format(line, vim.api.nvim_buf_line_count(0))
+	return ("%%#StlPos# %d:%d%%#StlPosTotal#/%d "):format(line, vim.fn.virtcol("."), vim.api.nvim_buf_line_count(0))
 end
 
 return M
