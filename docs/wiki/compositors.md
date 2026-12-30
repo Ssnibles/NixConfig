@@ -112,6 +112,10 @@ Niri (`modules/features/desktop-env/niri/`) is an infinite-strip scrollable-tili
 - Paired with **`bar.qml`** in vertical left/right sidebar mode powered by Quickshell.
 - Communicates with **`NiriService.qml`** (via **`WmService.qml`**) using `niri msg --json event-stream`, providing live workspace, layout, and window title telemetry.
 
+### Theming
+
+`config.kdl` includes a generated `theme.kdl` that sets the overview backdrop and focus-ring colours from `config.theme.colours`. Niri merges the included sections with the live-linked config, so palette changes arrive on the next rebuild without editing `config.kdl`.
+
 ---
 
 ## 3. Hyprland (Dynamic Workstation Compositor)
@@ -121,7 +125,7 @@ Hyprland (`modules/features/desktop-env/hyprland/`) is configured primarily on t
 ### Architecture
 
 - **`hyprland.lua`**: The compositor configuration is defined in Lua, leveraging modular tables for input, general layout, decorations, animations, and window rules.
-- **Dynamic Theming & Wallpaper**: Colour variables from `config.theme.colours` are passed directly into Hyprland's border and gradient options, and `swaybg` reads `G.wallpaper` dynamically.
+- **Dynamic Theming**: Colour variables from `config.theme.colours` are passed directly into Hyprland's border and gradient options. The shared `swaybg` user service renders the theme's store wallpaper, restarts when the wallpaper changes on rebuild, reloads Mango's configuration, and refreshes Quickshell after the Hjem wallpaper link updates.
 - **Environment Isolation**: `XDG_CURRENT_DESKTOP = "Hyprland"` and `QS_BAR = "hyprland"` are set strictly within Hyprland's internal environment (`hl.env`), preventing cross-compositor variable pollution into the global systemd user profile.
 - **Keybinding Collision Resolution**: `SUPER + Alt + l` is reserved for locking the screen via Quickshell, while moving the active window to the right monitor is bound to `SUPER + Ctrl + Alt + l`.
 - **Display Server**: Runs with full DRM kernel modesetting and Wayland flags configured for NVIDIA GPUs (`nvidia.nix`).

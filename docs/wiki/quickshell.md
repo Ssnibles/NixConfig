@@ -151,10 +151,17 @@ Facts about the running session and everything derived from them, so no expressi
 Resets when the shell restarts: `barVisible`, `commandCentreVisible`, `launcherVisible`, `statusMenu` (`""`, `"network"` or `"bluetooth"`), `targetScreen`, `lastActiveScreen`, and the tray on/off, expand and session-hide lists. `openStatusMenu(menu)` closes the Command Centre first, and `closeStatusMenu()` dismisses the menu.
 
 ### `Colours.qml` (Nix-Generated Colour Tokens)
-Generated automatically by Nix based on `config.theme.colours`:
-- **Surface Colours**: `Colours.bg`, `Colours.bgRaised`, `Colours.bgSubtle`, `Colours.border`
-- **Text Colours**: `Colours.fg`, `Colours.fgMid`, `Colours.fgDim`
-- **Accents**: `Colours.accent`, `Colours.teal`, `Colours.purple`, `Colours.green`, `Colours.yellow`, `Colours.red`, `Colours.orange`
+Generated automatically by Nix from `config.theme.colours` and the derived Material 3-style roles:
+- **Legacy Palette Tokens**: `Colours.bg`, `Colours.bgRaised`, `Colours.bgSubtle`, `Colours.border`, `Colours.fg`, `Colours.fgMid`, `Colours.fgDim`, `Colours.accent`, `Colours.teal`, `Colours.purple`, `Colours.green`, `Colours.yellow`, `Colours.red`, `Colours.orange`
+- **Surfaces**: `surface`, `surfaceContainerLowest`, `surfaceContainerLow`, `surfaceContainer`, `surfaceContainerHigh`, `surfaceContainerHighest`
+- **Content**: `contentSurface`, `contentSurfaceVariant`, `outline`, `outlineVariant`
+- **Primary, Secondary and Tertiary**: `primary`, `primaryContainer`, `secondary`, `secondaryContainer`, `tertiary`, `tertiaryContainer`, each with its matching `content*` token
+- **Error and Inverse**: `error`, `errorContainer`, `contentError`, `contentErrorContainer`, `inverseSurface`, `inverseOnSurface`, `inversePrimary`
+- **Success and Warning**: `success`, `warning`, with matching `contentSuccess` and `contentWarning`
+
+The role generator enforces WCAG contrast for text and icons at 4.5:1 against the highest surface container and 3:1 for stronger outlines. Subtle variant borders keep the palette value so cards do not become visually heavy.
+
+Components use the container and emphasis roles instead of one flat foreground/background pair: primary containers mark active and selected controls, secondary containers mark supporting current state, error containers mark urgent notifications, and tooltips and popups use the low surface container to match the bar widgets and volume module, with primary icons so they stay part of the active theme.
 
 ---
 
