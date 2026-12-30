@@ -1,12 +1,13 @@
--- Theme: a flat dark palette on mini.base16, plus fold text. The highlight
--- groups are data and live in theme/highlights.lua.
+-- Theme: a flat palette on mini.base16, plus fold text. The highlight groups
+-- are data and live in theme/highlights.lua.
 
 local uitext = require("ui.text")
 
 local M = {}
 
--- Root has no Hjem palette, so keep the default vague colours as fallback.
+-- Root has no Hjem palette, so keep the default dark vague palette as fallback.
 local fallback = {
+	isDark = true,
 	bg = "#141415",
 	fg = "#cdcdcd",
 	comment = "#606079",
@@ -59,7 +60,7 @@ M.colours = load_generated() or fallback
 
 function M.setup()
 	local c = M.colours
-	vim.o.background = "dark"
+	vim.o.background = (c.isDark == false) and "light" or "dark"
 
 	require("mini.base16").setup({
 		palette = {

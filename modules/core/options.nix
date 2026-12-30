@@ -21,8 +21,12 @@ _: {
               lib.filterAttrs (_: type: type == "regular") (builtins.readDir ../../assets/wallpapers)
             )
           );
-          default = "blackbird.jpg";
-          description = "Active wallpaper filename located in assets/wallpapers/.";
+          default = config.theme.wallpaper;
+          defaultText = lib.literalExpression "config.theme.wallpaper";
+          description = ''
+            Active wallpaper filename located in assets/wallpapers/. Defaults to
+            the active theme's wallpaper; set it explicitly to override that.
+          '';
         };
 
         wallpaperDestinations = lib.mkOption {
