@@ -34,6 +34,8 @@ Singleton {
     path: Quickshell.statePath("notification-history.json")
     blockLoading: true
     atomicWrites: true
+    // The first run has no history file yet; an empty history is not an error.
+    printErrors: false
     onSaveFailed: function(error) {
       console.warn("notifications: could not save history:", error)
     }

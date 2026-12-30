@@ -15,7 +15,8 @@ Card {
   width: Config.space2xl * 5
   height: contentCol.implicitHeight + Config.popupContentMargins * 2
   cardRadius: Config.popupRadius
-  cardColour: Colours.bg
+  cardColour: Colours.surfaceContainerLow
+  borderColour: Colours.outline
 
   Column {
     id: contentCol
@@ -37,8 +38,8 @@ Card {
         height: Config.buttonSizeMd
         radius: Config.itemRadiusSm
         color: layoutOption.isCurrent
-          ? Colours.accent
-          : (rowMouse.containsMouse ? Colours.bgRaised : "transparent")
+          ? Colours.primaryContainer
+          : (rowMouse.containsMouse ? Colours.surfaceContainerHigh : "transparent")
 
         Behavior on color { ColorAnimation { duration: Config.animFastMs } }
 
@@ -54,7 +55,7 @@ Card {
 
             Text {
               text: layoutOption.modelData.icon
-              color: layoutOption.isCurrent ? Colours.bg : Colours.accent
+              color: layoutOption.isCurrent ? Colours.contentPrimaryContainer : Colours.primary
               font.family: Session.monoFont
               font.pixelSize: Config.iconSizeSm
               anchors.verticalCenter: parent.verticalCenter
@@ -62,7 +63,7 @@ Card {
 
             Text {
               text: layoutOption.modelData.name
-              color: layoutOption.isCurrent ? Colours.bg : Colours.fg
+              color: layoutOption.isCurrent ? Colours.contentPrimaryContainer : Colours.contentSurface
               font.family: Session.sansFont
               font.pixelSize: Config.fontSizeSm
               font.bold: layoutOption.isCurrent
@@ -73,7 +74,7 @@ Card {
           Text {
             text: layoutOption.modelData.key ? ("Super+" + layoutOption.modelData.key) : ""
             visible: layoutOption.modelData.key !== ""
-            color: layoutOption.isCurrent ? Colours.bgSubtle : Colours.fgDim
+            color: layoutOption.isCurrent ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
             font.family: Session.monoFont
             font.pixelSize: Config.fontSizeXs
             anchors.right: parent.right

@@ -107,7 +107,8 @@ Scope {
         anchors.centerIn: parent
         width: Config.statusMenuWidth
         height: Config.statusMenuHeight
-        cardColour: Colours.bg
+        cardColour: Colours.surfaceContainerLow
+        borderColour: Colours.outline
         cardRadius: Config.commandCentreRadius
         opacity: panel.panelOpacity
         transform: Translate { y: panel.panelSlide }

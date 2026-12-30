@@ -27,7 +27,7 @@ Card {
     buttonSize: root.navButtonSize
     iconSize: root.navIconSize
     uiFont: root.uiFont
-    iconColour: Colours.fgMid
+    iconColour: Colours.contentSurfaceVariant
   }
 
   // Largest square cell that fits a card of the given size, leaving room for the
@@ -42,7 +42,8 @@ Card {
     return Math.max(Config.spaceLg * 2, Math.min(byWidth, byHeight))
   }
 
-  cardColour: Colours.bg
+  cardColour: Colours.surfaceContainerLow
+  borderColour: Colours.outline
   cardRadius: Config.popupRadius
   implicitWidth: calCol.implicitWidth + root.contentPadding * 2
   implicitHeight: calCol.implicitHeight + root.contentPadding * 2
@@ -104,7 +105,7 @@ Card {
       Text {
         Layout.fillWidth: true
         text: calCol.monthNames[calCol.viewMonth] + " " + calCol.viewYear
-        color: Colours.fg
+        color: Colours.contentSurface
         font.family: root.uiFont
         font.pixelSize: root.headerFontSize
         font.bold: true
@@ -145,7 +146,7 @@ Card {
             font.family: root.uiFont
             font.pixelSize: root.cellFontSize
             font.bold: true
-            color: Colours.accent
+            color: Colours.primary
           }
         }
       }
@@ -174,7 +175,7 @@ Card {
               width: dayCell.markerSize
               height: dayCell.markerSize
               radius: Math.round(dayCell.markerSize * 0.3)
-              color: dayCell.modelData.isCurrent ? Colours.accent : "transparent"
+              color: dayCell.modelData.isCurrent ? Colours.primary : "transparent"
 
               Text {
                 anchors.centerIn: parent
@@ -182,8 +183,8 @@ Card {
                 font.family: root.uiFont
                 font.pixelSize: root.cellFontSize
                 color: dayCell.modelData.isCurrent
-                  ? Colours.bg
-                  : (dayCell.modelData.inMonth ? Colours.fg : Colours.fgDim)
+                  ? Colours.contentPrimary
+                  : (dayCell.modelData.inMonth ? Colours.contentSurface : Colours.outline)
               }
             }
           }

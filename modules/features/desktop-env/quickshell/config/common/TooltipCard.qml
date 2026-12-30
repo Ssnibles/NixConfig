@@ -32,7 +32,8 @@ Card {
   width: parent ? parent.width : 0
   height: content.implicitHeight + Config.popupContentMargins * 2
   cardRadius: Config.popupRadius
-  cardColour: Colours.bg
+  cardColour: Colours.surfaceContainerLow
+  borderColour: Colours.outline
 
   Column {
     id: content
@@ -51,7 +52,7 @@ Card {
         id: iconLabel
         visible: root.iconText !== ""
         text: root.iconText
-        color: root.tooltip ? root.tooltip.iconColour : Colours.fg
+        color: Colours.primary
         font.family: Session.monoFont
         font.pixelSize: Config.iconSizeLg
         anchors.verticalCenter: parent.verticalCenter
@@ -63,9 +64,10 @@ Card {
         // stays readable.
         width: Math.max(0, root.textMax - root.iconExtent)
         text: root.titleText
-        color: Colours.fg
+        color: Colours.contentSurface
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeLg
+        font.bold: true
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         anchors.verticalCenter: parent.verticalCenter
       }
@@ -83,7 +85,7 @@ Card {
         required property var modelData
         width: root.textMax
         text: modelData
-        color: Colours.fgMid
+        color: Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeMd
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere

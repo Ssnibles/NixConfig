@@ -51,7 +51,7 @@ Item {
     width: board.width + root.boardPadding * 2
     height: board.height + root.boardPadding * 2
     visible: Config.commandCentreBentoSurface
-    cardColour: Colours.bgRaised
+    cardColour: Colours.surfaceContainerLowest
     cardRadius: Config.commandCentreRadius + root.boardPadding
   }
 
@@ -77,7 +77,7 @@ Item {
       // The fixed ratio columns take their widths; the main column gets what is
       // left after them and the two gaps.
       Layout.preferredWidth: board.width - root.notificationWidth - root.sideWidth - Config.spaceXl * 2
-      cardColour: Colours.bg
+      cardColour: Colours.surfaceContainerLow
       cardRadius: Config.commandCentreRadius
 
       ColumnLayout {
@@ -94,7 +94,7 @@ Item {
           // this clock only anchors the column.
           Text {
             text: ClockService.ccTimeStr
-            color: Colours.fg
+            color: Colours.contentSurface
             font.family: Session.serifFont
             font.letterSpacing: Config.displayLetterSpacing
             font.pixelSize: Config.fontSize3xl
@@ -115,7 +115,7 @@ Item {
             IconButton {
               icon: "󰄄"
               iconSize: Config.iconSizeMd
-              iconColour: Colours.fgDim
+              iconColour: Colours.contentSurfaceVariant
               onClicked: {
                 UiState.commandCentreVisible = false
                 screenshotTimer.restart()
@@ -163,7 +163,7 @@ Item {
       Layout.preferredWidth: root.notificationWidth
       Layout.maximumWidth: root.notificationWidth
       Layout.fillHeight: true
-      cardColour: Colours.bg
+      cardColour: Colours.surfaceContainerLow
       cardRadius: Config.commandCentreRadius
     }
 
@@ -185,7 +185,8 @@ Item {
       CalendarPopup {
         id: calendar
         Layout.fillWidth: true
-        cardColour: Colours.bg
+        cardColour: Colours.surfaceContainerLow
+        borderColour: Colours.outlineVariant
         cardRadius: Config.commandCentreRadius
         cellSize: root.calendarCellSize
         cellSpacing: Config.spaceXs

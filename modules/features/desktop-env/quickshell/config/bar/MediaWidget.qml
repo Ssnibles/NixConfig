@@ -49,7 +49,8 @@ Pill {
 
     MediaCard {
       width: parent ? parent.width : Config.mediaPopupWidth
-      cardColour: Colours.bg
+      cardColour: Colours.surfaceContainerLow
+      borderColour: Colours.outline
       cardRadius: Config.popupRadius
       compact: true
       artSize: Config.space3xl - Config.spaceXs
@@ -70,7 +71,7 @@ Pill {
     Text {
       anchors.centerIn: parent
       text: MediaService.isPlaying ? "󰎈" : "󰎆"
-      color: MediaService.isPlaying ? Colours.accent : Colours.fgDim
+      color: MediaService.isPlaying ? Colours.primary : Colours.contentSurfaceVariant
       font.pixelSize: spinner.fontPx
       font.bold: true
       font.family: root.uiFont
@@ -105,7 +106,7 @@ Pill {
       Text {
         anchors.horizontalCenter: parent.horizontalCenter
         text: Utils.formatTime(Math.round(MediaService.estimatedPosition))
-        color: Colours.fgMid
+        color: Colours.contentSurfaceVariant
         font.family: root.uiFont
         font.pixelSize: Config.fontSizeXs
         horizontalAlignment: Text.AlignHCenter
@@ -115,7 +116,7 @@ Pill {
         visible: MediaService.hasPlayer && MediaService.lastLength > 0
         anchors.horizontalCenter: parent.horizontalCenter
         text: Utils.formatTime(Math.round(MediaService.lastLength))
-        color: Colours.fgDim
+        color: Colours.outline
         font.family: root.uiFont
         font.pixelSize: Config.fontSizeXs
         horizontalAlignment: Text.AlignHCenter
@@ -138,7 +139,7 @@ Pill {
 
     Text {
       text: MediaService.mediaText
-      color: Colours.fg
+      color: Colours.contentSurface
       font.family: Session.sansFont
       font.pixelSize: Config.fontSizeSm
       elide: Text.ElideRight

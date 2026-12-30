@@ -17,21 +17,22 @@ Card {
   width: parent ? parent.width : Config.trayMenuWidth
   height: menuCol.implicitHeight + Config.popupContentMargins * 2
   cardRadius: Config.popupRadius
-  cardColour: Colours.bg
+  cardColour: Colours.surfaceContainerLow
+  borderColour: Colours.outline
 
   // Shared action pill for tray menu top actions (focus, hide, toggle expand)
   component ActionPill: Pill {
     id: actRoot
     property string icon: ""
     property string label: ""
-    property color activeIconColour: Colours.accent
-    property color idleIconColour: Colours.fgMid
+    property color activeIconColour: Colours.primary
+    property color idleIconColour: Colours.contentSurfaceVariant
     property bool isBold: false
     property int textSize: Config.fontSizeSm
     pillHeight: Config.buttonSizeSm
     radius: Config.itemRadiusSm
     baseColour: "transparent"
-    hoverColour: Colours.bgSubtle
+    hoverColour: Colours.surfaceContainerHigh
     hoverHighlight: true
     border.color: "transparent"
     clickable: true
@@ -54,7 +55,7 @@ Card {
       Text {
         Layout.fillWidth: true
         text: actRoot.label
-        color: actRoot.hovered ? Colours.fg : actRoot.idleIconColour
+        color: actRoot.hovered ? Colours.contentSurface : actRoot.idleIconColour
         font.family: Session.sansFont
         font.pixelSize: actRoot.textSize
         font.bold: actRoot.isBold
@@ -78,9 +79,9 @@ Card {
     pillHeight: Config.buttonSizeSm
     radius: Config.itemRadiusSm
     baseColour: "transparent"
-    hoverColour: Colours.bgSubtle
+    hoverColour: Colours.surfaceContainerHigh
     hoverHighlight: entryRoot.isEnabled
-    border.color: (entryRoot.hovered && entryRoot.isEnabled) ? Colours.border : "transparent"
+    border.color: (entryRoot.hovered && entryRoot.isEnabled) ? Colours.outlineVariant : "transparent"
     clickable: entryRoot.isEnabled
     opacity: entryRoot.isEnabled ? 1.0 : 0.45
 
@@ -100,7 +101,7 @@ Card {
           }
           return checked ? "󰄲" : "󰄱"
         }
-        color: entryRoot.entry && entryRoot.entry.checkState === Qt.Checked ? Colours.accent : Colours.fgDim
+        color: entryRoot.entry && entryRoot.entry.checkState === Qt.Checked ? Colours.primary : Colours.outline
         font.family: Session.monoFont
         font.pixelSize: Config.iconSizeSm
         Layout.alignment: Qt.AlignVCenter
@@ -109,7 +110,7 @@ Card {
       Text {
         Layout.fillWidth: true
         text: entryRoot.label
-        color: entryRoot.hovered ? Colours.fg : Colours.fgMid
+        color: entryRoot.hovered ? Colours.contentSurface : Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeSm
         elide: Text.ElideRight
@@ -119,7 +120,7 @@ Card {
       Text {
         visible: entryRoot.hasSubmenu
         text: entryRoot.submenuExpanded ? "󰅃" : "󰅂"
-        color: Colours.fgDim
+        color: Colours.outline
         font.family: Session.monoFont
         font.pixelSize: Config.fontSizeSm
         Layout.alignment: Qt.AlignVCenter
@@ -174,7 +175,7 @@ Card {
         Text {
           width: parent.width
           text: menuRoot.appTitle
-          color: Colours.fg
+          color: Colours.contentSurface
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeMd
           font.bold: true
@@ -185,7 +186,7 @@ Card {
           visible: !!(menuRoot.trayItem && menuRoot.trayItem.tooltipDescription)
           width: parent.width
           text: menuRoot.trayItem ? menuRoot.trayItem.tooltipDescription : ""
-          color: Colours.fgMid
+          color: Colours.contentSurfaceVariant
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeXs
           elide: Text.ElideRight
@@ -195,7 +196,7 @@ Card {
           visible: Config.trayShowAppIdInMenu && menuRoot.itemId !== ""
           width: parent.width
           text: menuRoot.itemId
-          color: Colours.fgDim
+          color: Colours.outline
           font.family: Session.monoFont
           font.pixelSize: Config.fontSizeXs
           elide: Text.ElideRight
@@ -212,9 +213,11 @@ Card {
       id: focusAppPill
       width: parent.width
       pillHeight: Config.buttonSizeMd
-      baseColour: Colours.bgSubtle
-      hoverColour: Colours.bgRaised
-      border.color: focusAppPill.hovered ? Colours.accent : Colours.border
+      baseColour: Colours.primaryContainer
+      hoverColour: Colours.surfaceContainerHighest
+      border.color: focusAppPill.hovered ? Colours.primary : Colours.outlineVariant
+      activeIconColour: Colours.primary
+      idleIconColour: Colours.contentPrimaryContainer
       icon: "󰀻"
       label: "Focus Application"
       isBold: true
@@ -295,7 +298,7 @@ Card {
       width: parent.width
       icon: menuRoot.isHiddenItem ? "󰈈" : "󰈉"
       label: menuRoot.isHiddenItem ? "Unhide in Tray" : "Hide from Tray"
-      idleIconColour: Colours.fgDim
+      idleIconColour: Colours.contentSurfaceVariant
       textSize: Config.fontSizeXs
       onClicked: if (menuRoot.trayItem) TrayService.toggleTrayItemHidden(menuRoot.trayItem)
     }
@@ -306,7 +309,7 @@ Card {
       width: parent.width
       icon: UiState.trayShowExpandButton ? "󰅁" : "󰅂"
       label: UiState.trayShowExpandButton ? "Hide Expand Arrow" : "Show Expand Arrow"
-      idleIconColour: Colours.fgDim
+      idleIconColour: Colours.contentSurfaceVariant
       textSize: Config.fontSizeXs
       onClicked: UiState.trayShowExpandButton = !UiState.trayShowExpandButton
     }
