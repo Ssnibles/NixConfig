@@ -10,12 +10,13 @@ _: {
       ...
     }:
     let
-      # Templates use @name@ placeholders so the raw config stays in files.
+      template = import ../../core/_template.nix { inherit lib; };
       subst =
         file:
-        lib.replaceStrings (builtins.attrNames config.theme.templateValues)
-          (builtins.attrValues config.theme.templateValues)
-          (builtins.readFile file);
+        template.substitute {
+          replacements = config.theme.templateValues;
+          inherit file;
+        };
     in
     {
       config = {

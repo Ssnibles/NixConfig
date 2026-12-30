@@ -10,13 +10,8 @@ _: {
     }:
     let
       c = config.theme.colours;
-
-      # Zathura accepts rgba() but not 8 digit hex. Convert a theme hex
-      # triplet and an alpha value to an rgba() string.
-      hexByte = pos: hex: lib.fromHexString (builtins.substring (pos * 2) 2 hex);
-      rgba =
-        alpha: hex:
-        "rgba(${toString (hexByte 0 hex)}, ${toString (hexByte 1 hex)}, ${toString (hexByte 2 hex)}, ${builtins.toJSON alpha})";
+      colour = import ../../core/_colour.nix { inherit lib; };
+      template = import ../../core/_template.nix { inherit lib; };
 
       # Keep search highlights translucent so the text stays readable.
       highlightAlpha = 0.3;
@@ -24,15 +19,11 @@ _: {
       # Templates use @name@ placeholders so the raw config stays in files.
       # Zathura adds the translucent search highlight values.
       replacements = config.theme.templateValues // {
-        "@highlight-yellow@" = rgba highlightAlpha c.yellow;
-        "@highlight-orange@" = rgba highlightAlpha c.orange;
+        "@highlight-yellow@" = colour.rgba highlightAlpha c.yellow;
+        "@highlight-orange@" = colour.rgba highlightAlpha c.orange;
       };
 
-      subst =
-        file:
-        lib.replaceStrings (builtins.attrNames replacements) (builtins.attrValues replacements) (
-          builtins.readFile file
-        );
+      subst = file: template.substitute { inherit replacements file; };
 
       # GTK4's default GSK renderer leaves pages blank on MangoWC until
       # Zathura restarts. The GL renderer keeps rendering correctly.

@@ -11,19 +11,13 @@ _: {
       cfg = config.features.foot;
       home = config.users.users.${config.username}.home;
 
-      inherit (config.theme.colours)
-        bg
-        bgSubtle
-        fg
-        fgDim
-        accent
-        teal
-        purple
-        green
-        yellow
-        red
-        orange
-        ;
+      renderConfig = import ./foot/_config.nix;
+      footConfig = renderConfig {
+        colours = config.theme.colours;
+        inherit (config.theme) isDark;
+        inherit home;
+        monospace = config.theme.fonts.monospace;
+      };
     in
     {
       options.features.foot.enable = lib.mkEnableOption "the Foot terminal emulator with the foot-server service";
@@ -53,42 +47,10 @@ _: {
         hjem.users."${config.username}" = {
           files = {
             ".config/foot/foot.ini" = {
-              text = ''
-                include=${home}/.config/foot/colours.ini
-                font=Maple Mono NR NF:size=12
-                pad=10x10
-
-                [cursor]
-                style=block
-
-                [text-bindings]
-                \x1f = Control+BackSpace
-              '';
+              text = footConfig.footIni;
             };
             ".config/foot/colours.ini" = {
-              text = ''
-                [colors-dark]
-                background=${bg}
-                foreground=${fg}
-                selection-foreground=${bg}
-                selection-background=${accent}
-                regular0=${bgSubtle}
-                regular1=${red}
-                regular2=${green}
-                regular3=${yellow}
-                regular4=${accent}
-                regular5=${purple}
-                regular6=${teal}
-                regular7=${fg}
-                bright0=${fgDim}
-                bright1=${orange}
-                bright2=${green}
-                bright3=${yellow}
-                bright4=${accent}
-                bright5=${purple}
-                bright6=${teal}
-                bright7=${fg}
-              '';
+              text = footConfig.coloursIni;
             };
           };
         };

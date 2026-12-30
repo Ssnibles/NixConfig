@@ -12,25 +12,18 @@ _: {
     let
       cfg = config.features.sioyek;
 
-      # Split a hex triplet into channels and scale each one to 0 to 1.
-      hexChannel = shift: hex: builtins.bitAnd (builtins.div (lib.fromHexString hex) shift) 255;
-      toUnit = channel: toString (channel / 255.0);
-      rgb =
-        hex: "${toUnit (hexChannel 65536 hex)} ${toUnit (hexChannel 256 hex)} ${toUnit (hexChannel 1 hex)}";
+      colour = import ../../core/_colour.nix { inherit lib; };
+      template = import ../../core/_template.nix { inherit lib; };
 
       # Templates use @name@ placeholders so the raw config stays in files.
       # Every shared placeholder is a hex colour today, so the whole map is
       # converted in one go; commands and fonts are added beside it.
-      replacements = lib.mapAttrs (_: rgb) config.theme.templateValues // {
+      replacements = lib.mapAttrs (_: colour.rgbUnit) config.theme.templateValues // {
         "@mono@" = config.theme.fonts.monospace;
         "@wl-copy@" = "${pkgs.wl-clipboard}/bin/wl-copy";
       };
 
-      subst =
-        file:
-        lib.replaceStrings (builtins.attrNames replacements) (builtins.attrValues replacements) (
-          builtins.readFile file
-        );
+      subst = file: template.substitute { inherit replacements file; };
 
       # nixpkgs links the Qt Wayland plugin, but Qt still defaults to X11.
       # Selecting Wayland keeps the viewer off XWayland.
