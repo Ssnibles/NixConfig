@@ -12,6 +12,17 @@ _: {
       noiseEre = lib.escapeShellArg (lib.concatStringsSep "|" config.nixos.journalNoisePatterns);
 
       checkBootJournalErrors = pkgs.writeShellScriptBin "check-boot-journal-errors" ''
+                state_dir="$HOME/.local/state"
+                state_file="$state_dir/check-boot-journal-errors.boot-id"
+                boot_id=$(${pkgs.coreutils}/bin/cat /proc/sys/kernel/random/boot_id)
+                ${pkgs.coreutils}/bin/mkdir -p "$state_dir"
+
+                # A switch can restart the unit because its PATH changes. Only
+                # run the boot check once per boot.
+                if [ -r "$state_file" ] && [ "$(${pkgs.coreutils}/bin/cat "$state_file")" = "$boot_id" ]; then
+                  exit 0
+                fi
+
                 # Give the notification service time to start.
                 sleep 3
 
@@ -29,8 +40,10 @@ _: {
                     "Found $ERROR_COUNT error(s) in journalctl during boot. Check 'journalctl -b -p err' for details.
 
         Sample errors:
-        $ERRORS"
+        $ERRORS" || true
                 fi
+
+                printf '%s\n' "$boot_id" > "$state_file"
       '';
     in
     {
