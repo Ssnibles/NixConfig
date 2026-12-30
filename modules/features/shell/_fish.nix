@@ -183,30 +183,15 @@ in
 
     ".config/fish/functions/nixup.fish" = {
       text = ''
-        function nixup --description "Update NixOS configuration and rebuild"
+        function nixup --description "Fetch upstream changes and rebuild NixOS without committing"
             set -l repo "${configRepo}"
-            if test -d "$repo"
-                cd "$repo"
-                jj git fetch
-                set -l overrides
-                if test -d "$HOME/mango/.git"
-                    set -a overrides --override-input mangowc-local "git+file://$HOME/mango"
-                end
-                if test -d "$HOME/ytplay/.git"
-                    set -a overrides --override-input ytplay "git+file://$HOME/ytplay"
-                end
-                if test -d "$HOME/Projects/pet/.git"
-                    set -a overrides --override-input pet "git+file://$HOME/Projects/pet"
-                end
-                if test (count $overrides) -gt 0
-                    nh os switch -- $overrides
-                else
-                    nh os switch
-                end
-            else
+            if not test -d "$repo"
                 echo "NixConfig not found at $repo" >&2
                 return 1
             end
+            cd "$repo"
+            jj git fetch
+            "${configRepo}/build.sh" --no-commit --yes
         end
       '';
     };

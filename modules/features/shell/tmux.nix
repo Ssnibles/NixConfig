@@ -82,7 +82,7 @@ _: {
           path = with pkgs; [
             "/run/current-system/sw/bin"
             tmux
-            unstable.fish
+            pkgs.fish
             sesh
             zoxide
             fzf

@@ -9,6 +9,7 @@
     }:
     let
       c = config.theme.colours;
+      ourPackages = self.packages.${pkgs.stdenv.hostPlatform.system};
       starshipConfig = import ./_starship.nix;
       aliases = import ./_aliases.nix { configRepo = config.nixos.configRepo; };
       fish = import ./_fish.nix {
@@ -28,8 +29,8 @@
           fishPlugins.fzf-fish
           fishPlugins.autopair
           # Not in nixpkgs; see packages/pokeget.
-          self.packages.${pkgs.stdenv.hostPlatform.system}.pokeget
-          self.packages.${pkgs.stdenv.hostPlatform.system}.ntfy-done
+          ourPackages.pokeget
+          ourPackages.ntfy-done
         ];
         # man and ping are fish functions rather than aliases: both need to fall
         # back to the real utility instead of breaking common invocations.
