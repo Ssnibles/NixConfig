@@ -7,9 +7,9 @@
 plugins {
     zjbar location="file:@zjbar@" {
         bg          "#@bg@"
-        fg_mid      "#@fg_mid@"
+        fg_mid      "#@fgMid@"
         accent      "#@accent@"
-        bg_subtle   "#@bg_subtle@"
+        bg_subtle   "#@bgSubtle@"
         yellow      "#@yellow@"
         teal        "#@teal@"
         home        "@home@"
@@ -29,9 +29,9 @@ plugins {
         width      "60%"
         height     "50%"
         bg         "#@bg@"
-        fg_mid     "#@fg_mid@"
+        fg_mid     "#@fgMid@"
         accent     "#@accent@"
-        bg_subtle  "#@bg_subtle@"
+        bg_subtle  "#@bgSubtle@"
     }
 }
 

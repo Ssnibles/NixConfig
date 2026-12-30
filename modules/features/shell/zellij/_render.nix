@@ -3,7 +3,7 @@
 # The templates are plain KDL with `@name@` placeholders, so they can be read,
 # diffed and checked by Zellij itself without untangling Nix string escapes.
 {
-  c,
+  templateValues,
   home,
   fishBin,
   zjbar,
@@ -11,32 +11,17 @@
   wlCopy,
 }:
 let
-  tokens = {
-    inherit (c) bg;
-    bg_subtle = c.bgSubtle;
-    inherit (c) fg;
-    fg_mid = c.fgMid;
-    fg_dim = c.fgDim;
-    inherit (c) accent;
-    inherit (c) red;
-    inherit (c) orange;
-    inherit (c) yellow;
-    inherit (c) green;
-    inherit (c) teal;
-    inherit (c) purple;
-
-    inherit zjbar;
-    inherit zjcmd;
-    inherit home;
-    fish_bin = fishBin;
-    wl_copy = wlCopy;
+  tokens = templateValues // {
+    "@zjbar@" = zjbar;
+    "@zjcmd@" = zjcmd;
+    "@home@" = home;
+    "@fish_bin@" = fishBin;
+    "@wl_copy@" = wlCopy;
   };
-
-  names = builtins.attrNames tokens;
 
   render =
     file:
-    builtins.replaceStrings (map (name: "@${name}@") names) (map (name: tokens.${name}) names) (
+    builtins.replaceStrings (builtins.attrNames tokens) (builtins.attrValues tokens) (
       builtins.readFile file
     );
 in

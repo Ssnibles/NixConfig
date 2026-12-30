@@ -9,27 +9,27 @@ themes {
             base "#@fg@"; background "#@bg@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
         }
         text_selected {
-            base "#@fg@"; background "#@bg_subtle@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
+            base "#@fg@"; background "#@bgSubtle@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
         }
         // Focused tab: accent on bgSubtle. Unfocused: fgMid on the bar
         // background, which draws no block.
         ribbon_selected {
-            base "#@accent@"; background "#@bg_subtle@"; emphasis_0 "#@red@"; emphasis_1 "#@orange@"; emphasis_2 "#@purple@"; emphasis_3 "#@teal@";
+            base "#@accent@"; background "#@bgSubtle@"; emphasis_0 "#@red@"; emphasis_1 "#@orange@"; emphasis_2 "#@purple@"; emphasis_3 "#@teal@";
         }
         ribbon_unselected {
-            base "#@fg_mid@"; background "#@bg@"; emphasis_0 "#@red@"; emphasis_1 "#@orange@"; emphasis_2 "#@purple@"; emphasis_3 "#@teal@";
+            base "#@fgMid@"; background "#@bg@"; emphasis_0 "#@red@"; emphasis_1 "#@orange@"; emphasis_2 "#@purple@"; emphasis_3 "#@teal@";
         }
         table_title {
             base "#@accent@"; background "#@bg@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
         }
         table_cell_selected {
-            base "#@fg@"; background "#@bg_subtle@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
+            base "#@fg@"; background "#@bgSubtle@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
         }
         table_cell_unselected {
             base "#@fg@"; background "#@bg@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
         }
         list_selected {
-            base "#@fg@"; background "#@bg_subtle@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
+            base "#@fg@"; background "#@bgSubtle@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
         }
         list_unselected {
             base "#@fg@"; background "#@bg@"; emphasis_0 "#@yellow@"; emphasis_1 "#@teal@"; emphasis_2 "#@green@"; emphasis_3 "#@purple@";
@@ -54,8 +54,8 @@ themes {
             player_5  "#@green@";
             player_6  "#@orange@";
             player_7  "#@red@";
-            player_8  "#@fg_mid@";
-            player_9  "#@fg_dim@";
+            player_8  "#@fgMid@";
+            player_9  "#@fgDim@";
             player_10 "#@fg@";
         }
     }
