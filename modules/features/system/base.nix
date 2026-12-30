@@ -8,6 +8,10 @@
       config,
       ...
     }:
+    let
+      ourPackages = self.packages.${pkgs.stdenv.hostPlatform.system};
+      ytplayPackages = inputs.ytplay.packages.${pkgs.stdenv.hostPlatform.system};
+    in
     {
       imports = [
         inputs.hjem.nixosModules.default
@@ -90,17 +94,17 @@
             brightnessctl
             playerctl
             # Patched so window capture works on MangoWC; see packages/grim.
-            self.packages.${pkgs.stdenv.hostPlatform.system}.grim
+            ourPackages.grim
             wlrctl
             tesseract
             jq
             networkmanagerapplet
             adwaita-icon-theme
-            self.packages.${pkgs.stdenv.hostPlatform.system}.html-server
-            self.packages.${pkgs.stdenv.hostPlatform.system}.boilerplate
-            self.packages.${pkgs.stdenv.hostPlatform.system}.dev-init
-            self.packages.${pkgs.stdenv.hostPlatform.system}.jm21-debloat
-            inputs.ytplay.packages.${pkgs.stdenv.hostPlatform.system}.default
+            ourPackages.html-server
+            ourPackages.boilerplate
+            ourPackages.dev-init
+            ourPackages.jm21-debloat
+            ytplayPackages.default
           ];
 
           # Add ~/.local/bin to the session PATH for uv, cargo, and pipx tools.
