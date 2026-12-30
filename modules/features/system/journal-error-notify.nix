@@ -9,6 +9,7 @@ _: {
       ...
     }:
     let
+      cfg = config.features.journalErrorNotify;
       noiseEre = lib.escapeShellArg (lib.concatStringsSep "|" config.nixos.journalNoisePatterns);
 
       checkBootJournalErrors = pkgs.writeShellScriptBin "check-boot-journal-errors" ''
@@ -47,18 +48,22 @@ _: {
       '';
     in
     {
-      environment.systemPackages = [
-        checkBootJournalErrors
-      ];
+      options.features.journalErrorNotify.enable = lib.mkEnableOption "the boot journal error notification service";
 
-      systemd.user.services.check-boot-journal-errors = mkWaylandService {
-        description = "Check journalctl for boot errors and trigger desktop notification";
-        execStart = "${checkBootJournalErrors}/bin/check-boot-journal-errors";
-        type = "oneshot";
-        restart = "no";
-        # Stay active so a later nixos-rebuild switch does not run the check
-        # again and report errors collected since login as boot errors.
-        serviceConfig.RemainAfterExit = true;
+      config = lib.mkIf cfg.enable {
+        environment.systemPackages = [
+          checkBootJournalErrors
+        ];
+
+        systemd.user.services.check-boot-journal-errors = mkWaylandService {
+          description = "Check journalctl for boot errors and trigger desktop notification";
+          execStart = "${checkBootJournalErrors}/bin/check-boot-journal-errors";
+          type = "oneshot";
+          restart = "no";
+          # Stay active so a later nixos-rebuild switch does not run the check
+          # again and report errors collected since login as boot errors.
+          serviceConfig.RemainAfterExit = true;
+        };
       };
     };
 }

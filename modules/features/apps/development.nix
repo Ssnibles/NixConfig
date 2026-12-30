@@ -8,9 +8,20 @@
 }:
 {
   flake.nixosModules.shared =
-    { pkgs, ... }:
     {
-      config = {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
+    let
+      cfg = config.features.development;
+      ourPackages = self.packages.${pkgs.stdenv.hostPlatform.system};
+    in
+    {
+      options.features.development.enable = lib.mkEnableOption "the cross-project development tools";
+
+      config = lib.mkIf cfg.enable {
         environment.systemPackages = with pkgs; [
           # Cross-project tools: a general Python runtime, document tooling,
           # and the Nix formatters and linters used everywhere.
@@ -30,7 +41,7 @@
           fuse
           sshpass
           sqlite
-          self.packages.${pkgs.stdenv.hostPlatform.system}.plsfail
+          ourPackages.plsfail
           antigravity-cli
         ];
       };

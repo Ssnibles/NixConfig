@@ -24,6 +24,16 @@
     frame.enable = lib.mkDefault true;
     sioyek.enable = lib.mkDefault true;
 
+    communications.enable = lib.mkDefault true;
+    contentCreation.enable = lib.mkDefault true;
+    development.enable = lib.mkDefault true;
+    media.enable = lib.mkDefault true;
+    neovim.enable = lib.mkDefault true;
+    yazi.enable = lib.mkDefault true;
+
+    journalErrorNotify.enable = lib.mkDefault true;
+    openssh.enable = lib.mkDefault true;
+
     piAgent = {
       enable = lib.mkDefault true;
       interactiveChoice = lib.mkDefault true;

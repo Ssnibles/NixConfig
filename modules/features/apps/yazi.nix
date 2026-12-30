@@ -10,6 +10,7 @@ _: {
       ...
     }:
     let
+      cfg = config.features.yazi;
       template = import ../../core/_template.nix { inherit lib; };
       subst =
         file:
@@ -19,7 +20,9 @@ _: {
         };
     in
     {
-      config = {
+      options.features.yazi.enable = lib.mkEnableOption "the Yazi file manager";
+
+      config = lib.mkIf cfg.enable {
         environment.systemPackages = [ pkgs.yazi ];
 
         hjem.users."${config.username}".files = {

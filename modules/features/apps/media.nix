@@ -9,6 +9,7 @@ _: {
       ...
     }:
     let
+      cfg = config.features.media;
       c = config.theme.colours;
       colour = import ../../core/_colour.nix { inherit lib; };
       template = import ../../core/_template.nix { inherit lib; };
@@ -34,11 +35,12 @@ _: {
       });
     in
     {
-      config = {
+      options.features.media.enable = lib.mkEnableOption "the media and document applications";
+
+      config = lib.mkIf cfg.enable {
         environment.systemPackages = with pkgs; [
           zathura
           nicotine-plus
-          # tauon
           imv
           (mpv.override {
             scripts = [
@@ -63,8 +65,6 @@ _: {
         # gvfs adds trash, MTP, and network mounts. tumbler makes thumbnails
         # and thunar-volman handles removable media.
         services.gvfs.enable = true;
-
-        # Yazi stays available in the shell.
 
         hjem.users.${config.username} = {
           files = {
