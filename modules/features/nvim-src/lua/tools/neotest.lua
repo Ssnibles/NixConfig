@@ -4,7 +4,16 @@
 
 local M = {}
 
-local junit_jar = vim.fs.joinpath(vim.fn.stdpath("data"), "neotest-java", "junit-platform-console-standalone-6.0.3.jar")
+local function junit_jar_path()
+	local configured = vim.env.NVIM_JUNIT_JAR
+	if configured and configured ~= "" then
+		return configured
+	end
+	local pattern = vim.fs.joinpath(vim.fn.stdpath("data"), "neotest-java", "junit-platform-console-standalone-*.jar")
+	return vim.fn.glob(pattern, false, true)[1]
+end
+
+local junit_jar = junit_jar_path()
 
 function M.setup()
 	-- The Nix store path has a version suffix, so neotest-plenary's suffix

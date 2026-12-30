@@ -3,6 +3,7 @@
   pkgs,
   lib,
   inputs,
+  home,
 }:
 let
   # Jars for eclipse.jdt.ls, taken from the VS Code extensions that ship the
@@ -28,9 +29,10 @@ let
 
   # JUnit console runner for neotest-java. Pinned to the version and
   # checksum the adapter expects, so :NeotestJava setup is unnecessary.
+  junitVersion = "6.0.3";
   junitJar = pkgs.fetchurl {
-    name = "junit-platform-console-standalone-6.0.3.jar";
-    url = "https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.0.3/junit-platform-console-standalone-6.0.3.jar";
+    name = "junit-platform-console-standalone-${junitVersion}.jar";
+    url = "https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/${junitVersion}/junit-platform-console-standalone-${junitVersion}.jar";
     hash = "sha256-O6DWFQr3khShQR+eovvvhk7vaLaMiaF/ZywLib/506I=";
   };
 
@@ -205,6 +207,9 @@ let
           "--set"
           "NVIM_JAVA_BUNDLES"
           (lib.concatStringsSep ":" javaBundles)
+          "--set"
+          "NVIM_JUNIT_JAR"
+          "${home}/.local/share/nvim/neotest-java/${junitJar.name}"
         ];
       };
 in
