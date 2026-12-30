@@ -163,7 +163,7 @@ Scope {
 
       WlSessionLockSurface {
         id: surface
-        color: Colours.bg
+        color: Colours.surface
 
         property real shakeOffset: 0
         // The surface colour stays opaque underneath, so the wallpaper and
@@ -215,7 +215,7 @@ Scope {
         Rectangle {
           id: mainBg
           anchors.fill: parent
-          color: Colours.bg
+          color: Colours.surface
           opacity: surface.contentOpacity
           focus: true
 

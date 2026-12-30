@@ -32,14 +32,14 @@ Singleton {
   property var _lastPalette: root.fallback
 
   readonly property var fallback: ({
-    accent: Colours.accent,
-    onAccent: Colours.bg,
-    text: Colours.fg,
-    detail: Colours.fgMid,
-    track: Colours.bgSubtle,
-    trackStrong: Colours.bgRaised,
-    pill: Colours.bgSubtle,
-    pillStrong: Colours.bgRaised
+    accent: Colours.primary,
+    onAccent: Colours.contentPrimary,
+    text: Colours.contentSurface,
+    detail: Colours.contentSurfaceVariant,
+    track: Colours.surfaceContainerHighest,
+    trackStrong: Colours.surfaceContainerHigh,
+    pill: Colours.surfaceContainerHighest,
+    pillStrong: Colours.surfaceContainerHigh
   })
 
   readonly property var palette: root._cache[root._shown] !== undefined

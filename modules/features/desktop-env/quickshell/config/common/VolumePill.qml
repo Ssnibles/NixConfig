@@ -12,15 +12,15 @@ StatusPill {
   showContent: root.horizontal
   padding: root.horizontal ? Config.pillPaddingHorizontal : Config.spaceXs
 
-  readonly property color levelColour: AudioService.muted ? Colours.red : Colours.accent
+  readonly property color levelColour: AudioService.muted ? Colours.error : Colours.primary
 
   acceptedButtons: Qt.LeftButton | Qt.RightButton
-  border.color: AudioService.muted ? Colours.red : Colours.border
+  border.color: AudioService.muted ? Colours.error : Colours.outlineVariant
   icon: AudioService.volumeIcon
   iconColour: root.levelColour
   iconSize: root.horizontal ? Config.iconSizeSm : Config.iconSizeLg
   label: AudioService.volumePercent + "%"
-  labelColour: AudioService.muted ? Colours.red : Colours.fg
+  labelColour: AudioService.muted ? Colours.error : Colours.contentSurface
   labelBold: true
   tooltipEnabled: root.interactive
   tooltipTitle: AudioService.muted ? "Muted" : ("Volume " + AudioService.volumePercent + "%")
@@ -50,7 +50,7 @@ StatusPill {
       Rectangle {
         anchors.fill: parent
         radius: Config.itemRadiusXs
-        color: Colours.bgSubtle
+        color: Colours.surfaceContainerHighest
         border.width: Config.borderWidth
         border.color: trackMouse.containsMouse ? root.levelColour : "transparent"
 
@@ -90,7 +90,7 @@ StatusPill {
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
       text: AudioService.volumeIcon
-      color: AudioService.muted ? Colours.red : Colours.fg
+      color: AudioService.muted ? Colours.error : Colours.contentSurface
       font.family: Session.monoFont
       font.pixelSize: Config.fontSizeLg
     }
@@ -98,7 +98,7 @@ StatusPill {
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
       text: AudioService.volumePercent + "%"
-      color: AudioService.muted ? Colours.red : Colours.fgMid
+      color: AudioService.muted ? Colours.error : Colours.contentSurfaceVariant
       font.family: Session.monoFont
       font.pixelSize: Config.fontSizeXs
     }

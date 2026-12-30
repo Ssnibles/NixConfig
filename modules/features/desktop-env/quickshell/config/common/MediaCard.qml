@@ -103,8 +103,8 @@ Card {
     id: details
 
     property bool centred: false
-    property color titleColour: Colours.fg
-    property color detailColour: Colours.fgMid
+    property color titleColour: Colours.contentSurface
+    property color detailColour: Colours.contentSurfaceVariant
 
     implicitHeight: trackCol.implicitHeight
 
@@ -127,7 +127,7 @@ Card {
         width: parent.width
         horizontalAlignment: details.centred ? Text.AlignHCenter : Text.AlignLeft
         text: root.hasPlayer ? (MediaService.trackTitle || "Unknown Track") : "Nothing is playing"
-        color: root.hasPlayer ? details.titleColour : Colours.fgDim
+        color: root.hasPlayer ? details.titleColour : Colours.contentSurfaceVariant
         font.bold: true
         font.pixelSize: root.titleSize
         font.family: Session.sansFont
@@ -159,17 +159,17 @@ Card {
 
     property bool cover: false
     readonly property bool canSwitch: root.interactive && Config.mediaAllowPlayerSwitch && MediaService.playerCount > 1
-    readonly property color textColour: badge.cover ? MediaColours.palette.detail : Colours.fgDim
-    readonly property color hoverTextColour: badge.cover ? MediaColours.palette.text : Colours.fg
+    readonly property color textColour: badge.cover ? MediaColours.palette.detail : Colours.contentSurfaceVariant
+    readonly property color hoverTextColour: badge.cover ? MediaColours.palette.text : Colours.contentSurface
 
     visible: root.coverCard === badge.cover && Config.mediaShowPlayerBadge
       && root.hasPlayer && MediaService.playerName !== ""
     pillHeight: Config.spaceLg + Config.space2xs
     padding: Config.pillPaddingHorizontal
     radius: Config.itemRadiusSm
-    baseColour: badge.cover ? MediaColours.palette.pill : Colours.bgSubtle
-    hoverColour: badge.cover ? MediaColours.palette.pillStrong : Colours.bgRaised
-    borderColour: badge.cover ? MediaColours.palette.pillStrong : Colours.border
+    baseColour: badge.cover ? MediaColours.palette.pill : Colours.surfaceContainerHigh
+    hoverColour: badge.cover ? MediaColours.palette.pillStrong : Colours.surfaceContainerHighest
+    borderColour: badge.cover ? MediaColours.palette.pillStrong : Colours.outlineVariant
     hoverHighlight: badge.canSwitch
     clickable: badge.canSwitch
     onClicked: MediaService.cyclePlayer(1)
@@ -257,8 +257,8 @@ Card {
       TrackDetails {
         width: parent.width
         centred: true
-        titleColour: root.coverCard ? MediaColours.palette.text : Colours.fg
-        detailColour: root.coverCard ? MediaColours.palette.detail : Colours.fgMid
+        titleColour: root.coverCard ? MediaColours.palette.text : Colours.contentSurface
+        detailColour: root.coverCard ? MediaColours.palette.detail : Colours.contentSurfaceVariant
       }
 
       Controls {
@@ -266,10 +266,10 @@ Card {
         anchors.horizontalCenter: parent.horizontalCenter
         buttonScale: root.coverCard ? 1.5 : 1
         accentColour: root.coverCard ? MediaColours.palette.accent : "transparent"
-        onAccentColour: root.coverCard ? MediaColours.palette.onAccent : Colours.bg
-        sideIconColour: root.coverCard ? MediaColours.palette.text : Colours.fg
-        sideHoverColour: root.coverCard ? MediaColours.palette.pillStrong : Colours.bgSubtle
-        sideHoverIconColour: root.coverCard ? MediaColours.palette.accent : Colours.accent
+        onAccentColour: root.coverCard ? MediaColours.palette.onAccent : Colours.contentPrimary
+        sideIconColour: root.coverCard ? MediaColours.palette.text : Colours.contentSurfaceVariant
+        sideHoverColour: root.coverCard ? MediaColours.palette.pillStrong : Colours.surfaceContainerHigh
+        sideHoverIconColour: root.coverCard ? MediaColours.palette.accent : Colours.primary
       }
     }
 
@@ -295,9 +295,9 @@ Card {
       visible: root.hasPlayer || root.showWhenIdle
       live: MediaService.isLive
       playing: MediaService.isPlaying
-      fillColour: root.coverCard ? MediaColours.palette.accent : Colours.accent
-      trackColour: root.coverCard ? MediaColours.palette.track : Colours.bgSubtle
-      labelColour: root.coverCard ? MediaColours.palette.detail : Colours.fgDim
+      fillColour: root.coverCard ? MediaColours.palette.accent : Colours.primary
+      trackColour: root.coverCard ? MediaColours.palette.track : Colours.surfaceContainerHighest
+      labelColour: root.coverCard ? MediaColours.palette.detail : Colours.contentSurfaceVariant
       position: MediaService.estimatedPosition
       length: MediaService.lastLength
       progress: MediaService.progress

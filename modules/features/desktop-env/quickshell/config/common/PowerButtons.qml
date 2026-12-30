@@ -20,11 +20,11 @@ RowLayout {
   readonly property var buttonModel: {
     var m = []
     if (root.showLock) {
-      m.push({ icon: "󰌾", label: "Lock", cmd: Config.cmdLock, hoverColour: Colours.accent })
+      m.push({ icon: "󰌾", label: "Lock", cmd: Config.cmdLock, hoverColour: Colours.primary })
     }
-    m.push({ icon: "󰤄", label: "Sleep", cmd: Config.cmdSleep, hoverColour: Colours.accent })
-    m.push({ icon: "󰜉", label: "Reboot", cmd: Config.cmdReboot, hoverColour: Colours.orange })
-    m.push({ icon: "󰐥", label: "Power", cmd: Config.cmdPoweroff, hoverColour: Colours.red })
+    m.push({ icon: "󰤄", label: "Sleep", cmd: Config.cmdSleep, hoverColour: Colours.primary })
+    m.push({ icon: "󰜉", label: "Reboot", cmd: Config.cmdReboot, hoverColour: Colours.warning })
+    m.push({ icon: "󰐥", label: "Power", cmd: Config.cmdPoweroff, hoverColour: Colours.error })
     return m
   }
 
@@ -38,8 +38,8 @@ RowLayout {
       Layout.preferredWidth: 1
       height: Config.buttonSizeLg
       radius: root.buttonRadius
-      color: hoverArea.containsMouse ? Colours.bgSubtle : Colours.bgRaised
-      border.color: hoverArea.containsMouse ? buttonDelegate.modelData.hoverColour : Colours.border
+      color: hoverArea.containsMouse ? Colours.surfaceContainerHighest : Colours.surfaceContainerHigh
+      border.color: hoverArea.containsMouse ? buttonDelegate.modelData.hoverColour : Colours.outlineVariant
       border.width: Config.borderWidth
       scale: hoverArea.pressed ? Config.pressScale : (hoverArea.containsMouse ? Config.hoverScale : 1.0)
 
@@ -64,7 +64,7 @@ RowLayout {
 
         Text {
           text: buttonDelegate.modelData.icon
-          color: hoverArea.containsMouse ? buttonDelegate.modelData.hoverColour : Colours.fg
+          color: hoverArea.containsMouse ? buttonDelegate.modelData.hoverColour : Colours.contentSurface
           font.family: Session.monoFont
           font.pixelSize: Config.iconSizeLg
           anchors.verticalCenter: parent.verticalCenter
@@ -72,7 +72,7 @@ RowLayout {
 
         Text {
           text: buttonDelegate.modelData.label
-          color: hoverArea.containsMouse ? Colours.fg : Colours.fgMid
+          color: hoverArea.containsMouse ? Colours.contentSurface : Colours.contentSurfaceVariant
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeMd
           anchors.verticalCenter: parent.verticalCenter

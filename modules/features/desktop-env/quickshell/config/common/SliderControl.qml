@@ -6,9 +6,9 @@ Item {
   id: root
 
   property real value: 0
-  property color fillColour: Colours.accent
+  property color fillColour: Colours.primary
   // Colour of the quiet part of the track. The cover card tints it.
-  property color trackColour: Colours.bgSubtle
+  property color trackColour: Colours.surfaceContainerHighest
   property real snapPercent: 0
   // Track style: "solid", "gradient", "segmented", "ticks", "hairline", "wavy"
   // or "shimmer".

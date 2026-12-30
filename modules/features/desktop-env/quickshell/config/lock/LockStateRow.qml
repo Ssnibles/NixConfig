@@ -14,8 +14,8 @@ Row {
   property int textSize: Config.fontSizeLg
 
   readonly property color stateColour: root.errorMessage !== ""
-    ? Colours.red
-    : (root.typedLength > 0 ? Colours.fg : (root.authenticating ? Colours.accent : Colours.fgDim))
+    ? Colours.error
+    : (root.typedLength > 0 ? Colours.contentSurface : (root.authenticating ? Colours.primary : Colours.contentSurfaceVariant))
 
   spacing: Config.spaceSm
 

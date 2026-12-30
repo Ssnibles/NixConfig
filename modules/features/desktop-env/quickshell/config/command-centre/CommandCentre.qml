@@ -161,7 +161,7 @@ Scope {
       Rectangle {
         anchors.fill: parent
         visible: panel.isBento && panel.isTargetScreen
-        color: Colours.bg
+        color: Colours.surface
         opacity: Config.commandCentreBentoScrim * panel.panelOpacity
       }
 

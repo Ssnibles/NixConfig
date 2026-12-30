@@ -29,7 +29,7 @@ Item {
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
       text: ClockService.hourStr
-      color: Colours.accent
+      color: Colours.primary
       font.family: root.uiFont
       font.pixelSize: Config.fontSizeLg
       font.bold: true
@@ -38,7 +38,7 @@ Item {
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
       text: ClockService.minuteStr
-      color: Colours.fg
+      color: Colours.contentSurface
       font.family: root.uiFont
       font.pixelSize: Config.fontSizeLg
       font.bold: true
@@ -50,7 +50,7 @@ Item {
     visible: root.horizontal
     anchors.centerIn: parent
     text: root.timeStr
-    color: Colours.accent
+    color: Colours.primary
     font.family: root.uiFont
     font.pixelSize: Config.fontSizeLg
     font.bold: true
@@ -59,7 +59,7 @@ Item {
   Tooltip {
     target: root
     icon: "\u{F017}"
-    iconColour: Colours.accent
+    iconColour: Colours.primary
     // Matches the default calendar grid plus its padding.
     contentWidth: Config.calendarContentPadding * 2 + Config.calendarCellSize * 7 + Config.calendarCellSpacing * 6
     contentComponent: Component {

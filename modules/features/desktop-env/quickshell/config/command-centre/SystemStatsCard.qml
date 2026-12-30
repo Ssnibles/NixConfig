@@ -17,7 +17,7 @@ Card {
   property real _prevTotal: -1
   property real _prevBusy: -1
 
-  cardColour: Colours.bg
+  cardColour: Colours.surfaceContainerLow
   cardRadius: Config.commandCentreRadius
   // The side column reserves this much for the card when it sizes the calendar.
   implicitHeight: Config.space3xl * 2
@@ -84,15 +84,16 @@ Card {
       Text {
         Layout.fillWidth: true
         text: meter.label
-        color: Colours.fgDim
+        color: Colours.contentSurfaceVariant
         font.family: Session.monoFont
         font.pixelSize: Config.fontSizeSm
       }
 
       Text {
         text: Math.round(meter.value) + "%"
-        color: Colours.fg
+        color: Colours.primary
         font.family: Session.monoFont
+        font.bold: true
         font.pixelSize: Config.fontSizeSm
       }
     }

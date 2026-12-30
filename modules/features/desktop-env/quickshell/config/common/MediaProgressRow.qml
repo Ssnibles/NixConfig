@@ -16,11 +16,11 @@ RowLayout {
   property bool seekable: true
   property bool live: false   // live stream: no finite length, not seekable
   // Seek bar colour; the cover card tints it from the artwork.
-  property color fillColour: Colours.accent
+  property color fillColour: Colours.primary
   // Quiet part of the seek bar; tinted on a cover card.
-  property color trackColour: Colours.bgSubtle
+  property color trackColour: Colours.surfaceContainerHighest
   // Elapsed and total time colour; follows the cover text on a cover card.
-  property color labelColour: Colours.fgDim
+  property color labelColour: Colours.contentSurfaceVariant
   // Drives the wave on the seek bar: flat and still while paused.
   property bool playing: true
   // Squiggly by default so the seek bar reads as an audio wave.
@@ -68,7 +68,7 @@ RowLayout {
   Text {
     visible: root.live
     text: "● LIVE"
-    color: Colours.red
+    color: Colours.error
     font.family: Session.sansFont
     font.pixelSize: Config.fontSizeXs
     font.bold: true

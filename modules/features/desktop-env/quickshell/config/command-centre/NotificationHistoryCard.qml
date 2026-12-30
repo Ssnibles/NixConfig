@@ -38,10 +38,10 @@ Card {
           id: mutePill
           pillHeight: Config.pillHeightHorizontal
           padding: Config.pillPaddingHorizontal
-          baseColour: NotificationService.dnd ? Colours.red : "transparent"
-          hoverColour: NotificationService.dnd ? Colours.red : Colours.bgSubtle
+          baseColour: NotificationService.dnd ? Colours.errorContainer : "transparent"
+          hoverColour: NotificationService.dnd ? Colours.errorContainer : Colours.surfaceContainerHigh
           hoverHighlight: true
-          border.color: NotificationService.dnd ? Colours.red : Colours.border
+          border.color: NotificationService.dnd ? Colours.error : Colours.outlineVariant
           clickable: true
           onClicked: NotificationService.toggleDnd()
 
@@ -51,7 +51,7 @@ Card {
 
             Text {
               text: NotificationService.dnd ? "󰂛" : "󰂚"
-              color: NotificationService.dnd ? Colours.bg : (mutePill.hovered ? Colours.red : Colours.fgDim)
+              color: NotificationService.dnd ? Colours.contentErrorContainer : (mutePill.hovered ? Colours.error : Colours.contentSurfaceVariant)
               font.family: Session.monoFont
               font.pixelSize: Config.iconSizeSm
               anchors.verticalCenter: parent.verticalCenter
@@ -59,7 +59,7 @@ Card {
 
             Text {
               text: NotificationService.dnd ? "Muted" : "Mute"
-              color: NotificationService.dnd ? Colours.bg : (mutePill.hovered ? Colours.fg : Colours.fgMid)
+              color: NotificationService.dnd ? Colours.contentErrorContainer : (mutePill.hovered ? Colours.contentSurface : Colours.contentSurfaceVariant)
               font.family: Session.sansFont
               font.pixelSize: Config.fontSizeSm
               anchors.verticalCenter: parent.verticalCenter
@@ -74,7 +74,7 @@ Card {
           pillHeight: Config.pillHeightHorizontal
           padding: Config.pillPaddingHorizontal
           baseColour: "transparent"
-          hoverColour: Colours.bgSubtle
+          hoverColour: Colours.surfaceContainerHigh
           hoverHighlight: true
           clickable: true
           onClicked: NotificationService.clearHistory()
@@ -85,7 +85,7 @@ Card {
 
             Text {
               text: "󰎟"
-              color: clearPill.hovered ? Colours.red : Colours.fgDim
+              color: clearPill.hovered ? Colours.error : Colours.contentSurfaceVariant
               font.family: Session.monoFont
               font.pixelSize: Config.iconSizeSm
               anchors.verticalCenter: parent.verticalCenter
@@ -93,7 +93,7 @@ Card {
 
             Text {
               text: "Clear"
-              color: clearPill.hovered ? Colours.fg : Colours.fgMid
+              color: clearPill.hovered ? Colours.contentSurface : Colours.contentSurfaceVariant
               font.family: Session.sansFont
               font.pixelSize: Config.fontSizeSm
               anchors.verticalCenter: parent.verticalCenter

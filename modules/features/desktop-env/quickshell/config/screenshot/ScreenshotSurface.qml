@@ -134,9 +134,9 @@ PanelWindow {
     visible: surface.hasHole
     radius: surface.showHover ? Config.itemRadiusXs : 0
     antialiasing: true
-    color: surface.showHover ? Qt.rgba(Colours.accent.r, Colours.accent.g, Colours.accent.b, 0.12) : "transparent"
+    color: surface.showHover ? Qt.rgba(Colours.primary.r, Colours.primary.g, Colours.primary.b, 0.12) : "transparent"
     border.width: Config.borderWidthFocus
-    border.color: Colours.accent
+    border.color: Colours.primary
   }
 
   // Live size readout next to the cursor while dragging. A settled selection
@@ -154,13 +154,13 @@ PanelWindow {
     width: sizeText.implicitWidth + Config.spaceMd * 2
     height: sizeText.implicitHeight + Config.spaceXs * 2
     cardRadius: Config.itemRadiusXs
-    cardColour: Colours.bg
+    cardColour: Colours.surfaceContainerHigh
 
     Text {
       id: sizeText
       anchors.centerIn: parent
       text: Math.round(surface.holeW) + " x " + Math.round(surface.holeH)
-      color: Colours.fg
+      color: Colours.contentSurface
       font.family: Session.monoFont
       font.pixelSize: Config.fontSizeSm
     }
@@ -175,7 +175,7 @@ PanelWindow {
     width: hintRow.implicitWidth + Config.spaceLg * 2
     height: Config.pillHeightHorizontal + Config.spaceMd * 2
     cardRadius: height / 2
-    cardColour: Colours.bgRaised
+    cardColour: Colours.surfaceContainerHigh
 
     // Swallow clicks on the bar itself so only the tool buttons act.
     MouseArea {
@@ -211,8 +211,8 @@ PanelWindow {
 
             padding: Config.spaceMd
             radius: Config.itemRadiusSm
-            baseColour: toolButton.current ? Colours.accent : "transparent"
-            hoverColour: toolButton.current ? Colours.accent : Colours.bgSubtle
+            baseColour: toolButton.current ? Colours.primary : "transparent"
+            hoverColour: toolButton.current ? Colours.primary : Colours.surfaceContainerHigh
             hoverHighlight: !toolButton.current
             borderColour: "transparent"
             clickable: true
@@ -225,7 +225,7 @@ PanelWindow {
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: toolButton.modelData.label
-                color: toolButton.current ? Colours.bg : Colours.fgMid
+                color: toolButton.current ? Colours.contentPrimary : Colours.contentSurfaceVariant
                 font.family: Session.sansFont
                 font.pixelSize: Config.fontSizeSm
               }
@@ -233,7 +233,7 @@ PanelWindow {
               Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: toolButton.modelData.shortcut
-                color: toolButton.current ? Colours.bg : Colours.fgDim
+                color: toolButton.current ? Colours.contentPrimary : Colours.outline
                 opacity: 0.7
                 font.family: Session.monoFont
                 font.pixelSize: Config.fontSizeXs
@@ -247,7 +247,7 @@ PanelWindow {
         width: Config.borderWidth
         height: Config.pillHeightHorizontal - Config.spaceSm * 2
         anchors.verticalCenter: parent.verticalCenter
-        color: Colours.border
+        color: Colours.outlineVariant
       }
 
       Text {
@@ -257,7 +257,7 @@ PanelWindow {
         text: surface.hasSelection
           ? Math.round(surface.holeW) + " x " + Math.round(surface.holeH)
           : (surface.overlay.tool === "output" ? "Whole output" : "Drag, or click a window")
-        color: Colours.fg
+        color: Colours.contentSurface
         font.family: surface.hasSelection ? Session.monoFont : Session.sansFont
         font.pixelSize: Config.fontSizeSm
       }
@@ -265,7 +265,7 @@ PanelWindow {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: surface.overlay.captureMode === "text" ? "Text to clipboard" : "Image to clipboard"
-        color: Colours.fgDim
+        color: Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeSm
       }
@@ -273,7 +273,7 @@ PanelWindow {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: "Esc or right-click cancels"
-        color: Colours.fgDim
+        color: Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeSm
       }

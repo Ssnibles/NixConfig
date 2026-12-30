@@ -12,12 +12,12 @@ Rectangle {
   property int buttonSize: Config.buttonSizeSm
 
   property color baseColour: "transparent"
-  property color hoverColour: Colours.bgSubtle
+  property color hoverColour: Colours.surfaceContainerHigh
   property color borderColour: "transparent"
   property color hoverBorderColour: borderColour
-  property color iconColour: Colours.fg
-  property color hoverIconColour: Colours.accent
-  property color disabledIconColour: Colours.fgDim
+  property color iconColour: Colours.contentSurfaceVariant
+  property color hoverIconColour: Colours.primary
+  property color disabledIconColour: Colours.outline
   property real hoverScale: Config.hoverScale
 
   readonly property bool hovered: mouseArea.containsMouse

@@ -9,7 +9,7 @@ Column {
   Text {
     anchors.horizontalCenter: parent.horizontalCenter
     text: ClockService.lockTimeStr
-    color: Colours.fg
+    color: Colours.contentSurface
     font.family: Session.serifFont
     font.pixelSize: Config.fontSize4xl
     font.italic: true
@@ -19,7 +19,7 @@ Column {
   Text {
     anchors.horizontalCenter: parent.horizontalCenter
     text: ClockService.lockDateStr
-    color: Colours.fgDim
+    color: Colours.contentSurfaceVariant
     font.family: Session.sansFont
     font.pixelSize: Config.fontSizeLg
   }

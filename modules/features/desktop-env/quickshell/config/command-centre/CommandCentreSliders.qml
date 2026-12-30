@@ -73,8 +73,8 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: root.showBrightness
     icon: "󰃠"
-    iconColour: Colours.yellow
-    accent: Colours.yellow
+    iconColour: Colours.warning
+    accent: Colours.warning
     sliderValue: BrightnessService.brightness
     onSliderMoved: function(v) {
       BrightnessService.setBrightness(v)

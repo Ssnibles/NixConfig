@@ -36,7 +36,7 @@ Scope {
       implicitHeight: root.isHorizontal ? Config.barHeight : 0
       implicitWidth: root.isHorizontal ? 0 : Config.barWidth
       exclusionMode: ExclusionMode.Auto
-      color: Colours.bg
+      color: Colours.surface
 
       // Absorbs every hover and pointer event so the bar never click-throughs
       // to the windows underneath.
@@ -56,7 +56,7 @@ Scope {
         anchors.right: (root.isHorizontal || root.sideLeft) ? parent.right : undefined
         height: root.isHorizontal ? Config.borderWidth : 0
         width: root.isHorizontal ? 0 : Config.borderWidth
-        color: Colours.border
+        color: Colours.outlineVariant
       }
 
       Item {

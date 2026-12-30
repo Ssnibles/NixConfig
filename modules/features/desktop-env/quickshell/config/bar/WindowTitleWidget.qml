@@ -7,7 +7,7 @@ Item {
 
   property string titleText: WmService.currentTitle
   property string uiFont: Session.monoFont
-  property color textColour: Colours.fgMid
+  property color textColour: Colours.contentSurface
   property int fontSize: Config.fontSizeMd
   property real targetRotation: horizontal ? 0 : 270
   property bool horizontal: false
@@ -38,9 +38,9 @@ Item {
     visible: root.horizontal
     anchors.fill: parent
     radius: height / 2
-    color: Colours.bgRaised
+    color: Colours.surfaceContainerLow
     border.width: Config.borderWidth
-    border.color: Colours.border
+    border.color: Colours.outlineVariant
     antialiasing: true
   }
 

@@ -19,8 +19,8 @@ Pill {
 
   readonly property var layoutInfo: WmService.getLayoutInfo(root.currentLayoutSymbol)
 
-  pillColour: Colours.bgSubtle
-  border.color: Colours.accent
+  pillColour: Colours.secondaryContainer
+  border.color: Colours.secondary
   clickable: true
   onClicked: WmService.nextLayout()
 
@@ -30,7 +30,7 @@ Pill {
 
     Text {
       text: root.layoutInfo.icon
-      color: Colours.accent
+      color: Colours.contentSecondaryContainer
       font.family: Session.monoFont
       font.pixelSize: Config.iconSizeSm
       anchors.verticalCenter: parent.verticalCenter
@@ -38,7 +38,7 @@ Pill {
 
     Text {
       text: root.layoutInfo.name
-      color: Colours.fg
+      color: Colours.contentSecondaryContainer
       font.family: Session.sansFont
       font.pixelSize: Config.fontSizeSm
       font.bold: true

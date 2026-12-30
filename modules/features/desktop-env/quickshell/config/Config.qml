@@ -13,7 +13,7 @@ import QtQuick
 Singleton {
     // Fonts and type scale. Nix generates the real values into Colours.qml;
     // these are the fallbacks Session uses when a generated value is missing.
-    readonly property string monoFont: "JetBrainsMono Nerd Font"
+    readonly property string monoFont: "Maple Mono NR NF"
     readonly property string sansFont: "SF Pro Text"
     readonly property string serifFont: "Instrument Serif"
 

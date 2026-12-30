@@ -52,11 +52,11 @@ Singleton {
   readonly property string label: root.present ? root.percentage + "%" : ""
 
   readonly property color colour: {
-    if (!root.present) return Colours.fg
-    if (root.charging) return Colours.green
-    if (root.percentage <= 15) return Colours.red
-    if (root.percentage <= 30) return Colours.yellow
-    return Colours.fg
+    if (!root.present) return Colours.contentSurface
+    if (root.charging) return Colours.success
+    if (root.percentage <= 15) return Colours.error
+    if (root.percentage <= 30) return Colours.warning
+    return Colours.contentSurface
   }
 
   readonly property string title: {

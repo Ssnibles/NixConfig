@@ -14,14 +14,14 @@ Rectangle {
   implicitWidth: root.artSize
   implicitHeight: root.artSize
   radius: Config.itemRadiusMd
-  color: Colours.bgSubtle
-  border.color: Colours.border
+  color: Colours.surfaceContainerHigh
+  border.color: Colours.outlineVariant
   border.width: Config.borderWidth
 
   Text {
     visible: !art.ready
     text: "󰎇"
-    color: Colours.fgDim
+    color: Colours.contentSurfaceVariant
     font.family: Session.monoFont
     font.pixelSize: root.glyphSize
     font.bold: true

@@ -26,9 +26,9 @@ Flow {
     padding: Config.pillPaddingHorizontal
     radius: Config.itemRadiusSm
     baseColour: "transparent"
-    hoverColour: Colours.bgSubtle
+    hoverColour: Colours.surfaceContainerHigh
     hoverHighlight: true
-    border.color: mixerChip.hovered ? Colours.accent : Colours.border
+    border.color: mixerChip.hovered ? Colours.primary : Colours.outlineVariant
     clickable: true
     onClicked: {
       // The panel would cover the mixer window.
@@ -42,7 +42,7 @@ Flow {
 
       Text {
         text: "󰒓"
-        color: mixerChip.hovered ? Colours.accent : Colours.fgDim
+        color: mixerChip.hovered ? Colours.primary : Colours.contentSurfaceVariant
         font.family: Session.monoFont
         font.pixelSize: Config.iconSizeSm
         anchors.verticalCenter: parent.verticalCenter
@@ -51,7 +51,7 @@ Flow {
       Text {
         visible: Config.ccAudioMixerLabel !== ""
         text: Config.ccAudioMixerLabel
-        color: mixerChip.hovered ? Colours.fg : Colours.fgMid
+        color: mixerChip.hovered ? Colours.contentSurface : Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeSm
         anchors.verticalCenter: parent.verticalCenter
@@ -70,12 +70,12 @@ Flow {
 
       pillHeight: Config.pillHeightHorizontal
       radius: Config.itemRadiusSm
-      baseColour: sinkChip.isCurrent ? Colours.bgSubtle : "transparent"
-      hoverColour: Colours.bgSubtle
+      baseColour: sinkChip.isCurrent ? Colours.primaryContainer : "transparent"
+      hoverColour: Colours.surfaceContainerHigh
       // The current output is a status indicator, so it does not react to the
       // pointer and cannot be re-selected.
       hoverHighlight: !sinkChip.isCurrent
-      border.color: (sinkChip.isCurrent || sinkChip.hovered) ? Colours.accent : Colours.border
+      border.color: (sinkChip.isCurrent || sinkChip.hovered) ? Colours.primary : Colours.outlineVariant
       clickable: !sinkChip.isCurrent
       onClicked: AudioService.selectAudioSink(sinkChip.modelData)
 
@@ -85,7 +85,7 @@ Flow {
 
         Text {
           text: sinkChip.isCurrent ? "󰄬" : "󰓃"
-          color: sinkChip.isCurrent ? Colours.accent : Colours.fgDim
+          color: sinkChip.isCurrent ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
           font.family: Session.monoFont
           font.pixelSize: Config.iconSizeSm
           anchors.verticalCenter: parent.verticalCenter
@@ -93,7 +93,7 @@ Flow {
 
         Text {
           text: AudioService.sinkLabel(sinkChip.modelData)
-          color: sinkChip.isCurrent ? Colours.fg : Colours.fgMid
+          color: sinkChip.isCurrent ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeSm
           font.bold: sinkChip.isCurrent

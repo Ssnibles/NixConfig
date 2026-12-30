@@ -375,6 +375,7 @@ Scope {
         width: Config.launcherWidth
         height: Config.launcherHeight
         anchors.centerIn: parent
+        cardColour: Colours.surfaceContainerHigh
         cardRadius: Config.commandCentreRadius
         opacity: panel.panelOpacity
         transform: Translate { y: panel.panelSlide }
@@ -394,9 +395,9 @@ Scope {
             Layout.fillWidth: true
             implicitHeight: Config.space2xl
             radius: height / 2
-            color: Colours.bgSubtle
+            color: Colours.surfaceContainerHighest
             border.width: Config.borderWidth
-            border.color: Colours.border
+            border.color: input.activeFocus ? Colours.primary : Colours.outlineVariant
 
             TextInput {
               id: input
@@ -404,9 +405,9 @@ Scope {
               anchors.leftMargin: Config.spaceLg
               anchors.rightMargin: Config.spaceLg
               verticalAlignment: TextInput.AlignVCenter
-              color: Colours.fg
-              selectionColor: Colours.accent
-              selectedTextColor: Colours.bg
+              color: Colours.contentSurface
+              selectionColor: Colours.primary
+              selectedTextColor: Colours.contentPrimary
               font.family: Session.sansFont
               font.pixelSize: Config.fontSizeLg
               focus: true
@@ -455,7 +456,7 @@ Scope {
               anchors.leftMargin: Config.spaceLg
               visible: input.text === ""
               text: "Search apps or calculate"
-              color: Colours.fgDim
+              color: Colours.contentSurfaceVariant
               font.family: Session.sansFont
               font.pixelSize: Config.fontSizeLg
             }
@@ -465,7 +466,7 @@ Scope {
             Layout.fillWidth: true
             visible: root.actionMenuVisible
             text: root.actionItem ? (root.actionItem.kind === "calc" ? "Calculator actions" : "Actions for " + root.actionItem.name) : "Actions"
-            color: Colours.fgMid
+            color: Colours.contentSurfaceVariant
             font.family: Session.sansFont
             font.pixelSize: Config.fontSizeSm
             leftPadding: Config.spaceXs
@@ -494,7 +495,7 @@ Scope {
                 width: list.width - resultsBar.gutter
                 height: row.modelData.kind === "calc" ? (root.results.length === 1 ? list.height : Config.space3xl + Config.iconSizeXl) : Config.space2xl + Config.spaceSm
                 radius: Config.itemRadiusMd
-                color: (index === root.selected && !(row.modelData.kind === "calc" && root.results.length === 1)) ? Colours.bgSubtle : "transparent"
+                color: (index === root.selected && !(row.modelData.kind === "calc" && root.results.length === 1)) ? Colours.primaryContainer : "transparent"
 
                 RowLayout {
                   anchors.fill: parent
@@ -520,7 +521,7 @@ Scope {
                     Layout.preferredWidth: Config.iconSizeXl
                     horizontalAlignment: Text.AlignHCenter
                     text: row.modelData.kind === "calc" ? "=" : "•"
-                    color: Colours.accent
+                    color: index === root.selected ? Colours.contentPrimaryContainer : Colours.primary
                     font.family: Session.monoFont
                     font.pixelSize: Config.iconSizeMd
                   }
@@ -532,7 +533,7 @@ Scope {
                     Text {
                       Layout.fillWidth: true
                       text: row.modelData.name
-                      color: Colours.fg
+                      color: index === root.selected ? Colours.contentPrimaryContainer : Colours.contentSurface
                       font.family: Session.sansFont
                       font.pixelSize: Config.fontSizeLg
                       elide: Text.ElideRight
@@ -542,7 +543,7 @@ Scope {
                       Layout.fillWidth: true
                       visible: text !== ""
                       text: row.modelData.comment
-                      color: Colours.fgDim
+                      color: index === root.selected ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
                       font.family: Session.sansFont
                       font.pixelSize: Config.fontSizeXs
                       elide: Text.ElideRight
@@ -558,7 +559,7 @@ Scope {
                   Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: row.modelData.name
-                    color: Colours.fg
+                    color: index === root.selected ? Colours.contentPrimaryContainer : Colours.contentSurface
                     font.family: Session.sansFont
                     font.pixelSize: root.results.length === 1 ? Config.fontSize3xl : Config.fontSize2xl
                     font.bold: true
@@ -567,7 +568,7 @@ Scope {
                   Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: row.modelData.comment
-                    color: Colours.fgDim
+                    color: index === root.selected ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
                     font.family: Session.sansFont
                     font.pixelSize: Config.fontSizeXs
                   }
@@ -606,7 +607,7 @@ Scope {
                 width: actionList.width - actionsBar.gutter
                 height: Config.space2xl + Config.spaceSm
                 radius: Config.itemRadiusMd
-                color: index === root.actionSelected ? Colours.bgSubtle : "transparent"
+                color: index === root.actionSelected ? Colours.primaryContainer : "transparent"
 
                 RowLayout {
                   anchors.fill: parent
@@ -618,7 +619,7 @@ Scope {
                     Layout.preferredWidth: Config.spaceLg
                     horizontalAlignment: Text.AlignHCenter
                     text: "•"
-                    color: Colours.accent
+                    color: index === root.actionSelected ? Colours.contentPrimaryContainer : Colours.primary
                     font.family: Session.monoFont
                     font.pixelSize: Config.fontSizeMd
                   }
@@ -630,7 +631,7 @@ Scope {
                     Text {
                       Layout.fillWidth: true
                       text: actionRow.modelData.name
-                      color: Colours.fg
+                      color: index === root.actionSelected ? Colours.contentPrimaryContainer : Colours.contentSurface
                       font.family: Session.sansFont
                       font.pixelSize: Config.fontSizeLg
                       elide: Text.ElideRight
@@ -640,7 +641,7 @@ Scope {
                       Layout.fillWidth: true
                       visible: text !== ""
                       text: actionRow.modelData.detail || ""
-                      color: Colours.fgDim
+                      color: index === root.actionSelected ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
                       font.family: Session.sansFont
                       font.pixelSize: Config.fontSizeXs
                       elide: Text.ElideRight

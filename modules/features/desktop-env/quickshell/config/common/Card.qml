@@ -7,8 +7,8 @@ import ".."
 Rectangle {
   id: root
 
-  property color cardColour: Colours.bgRaised
-  property color borderColour: Colours.border
+  property color cardColour: Colours.surfaceContainer
+  property color borderColour: Colours.outlineVariant
   property real cardRadius: Config.itemRadiusMd
 
   color: root.cardColour

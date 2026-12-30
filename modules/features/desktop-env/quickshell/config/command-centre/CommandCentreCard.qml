@@ -9,7 +9,7 @@ Card {
   id: root
 
   anchors.fill: parent
-  cardColour: Colours.bg
+  cardColour: Colours.surfaceContainerLow
   cardRadius: Config.commandCentreRadius
 
   // Swallow clicks inside the card so they cannot reach the dismiss backdrop.
@@ -34,7 +34,7 @@ Card {
 
         Text {
           text: ClockService.ccTimeStr
-          color: Colours.fg
+          color: Colours.contentSurface
           font.family: Session.serifFont
           font.letterSpacing: Config.displayLetterSpacing
           font.pixelSize: Config.fontSize2xl
@@ -43,7 +43,7 @@ Card {
 
         Text {
           text: ClockService.ccDateStr
-          color: Colours.fgDim
+          color: Colours.contentSurfaceVariant
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeMd
         }

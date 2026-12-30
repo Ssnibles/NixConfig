@@ -6,5 +6,5 @@ import ".."
 Rectangle {
   implicitHeight: Config.borderWidth
   height: Config.borderWidth
-  color: Colours.border
+  color: Colours.outlineVariant
 }

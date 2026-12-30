@@ -16,9 +16,9 @@ ColumnLayout {
       pillHeight: Config.pillHeightHorizontal
       padding: Config.pillPaddingHorizontal
       radius: Config.itemRadiusSm
-      baseColour: BluetoothService.btPowered ? Colours.bgSubtle : "transparent"
-      hoverColour: Colours.bgSubtle
-      border.color: BluetoothService.btPowered ? Colours.accent : Colours.border
+      baseColour: BluetoothService.btPowered ? Colours.primaryContainer : "transparent"
+      hoverColour: BluetoothService.btPowered ? Colours.primaryContainer : Colours.surfaceContainerHigh
+      border.color: BluetoothService.btPowered ? Colours.primary : Colours.outlineVariant
       hoverHighlight: true
       clickable: true
       onClicked: BluetoothService.setBtPowered(!BluetoothService.btPowered)
@@ -26,7 +26,7 @@ ColumnLayout {
       Text {
         anchors.centerIn: parent
         text: BluetoothService.btPowered ? "On" : "Off"
-        color: BluetoothService.btPowered ? Colours.fg : Colours.fgMid
+        color: BluetoothService.btPowered ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeSm
       }
@@ -44,7 +44,7 @@ ColumnLayout {
 
       width: deviceList.width - deviceList.gutter
       icon: "󰂯"
-      iconColour: modelData.connected ? Colours.accent : Colours.fgMid
+      iconColour: modelData.connected ? Colours.primary : Colours.contentSurfaceVariant
       label: modelData.deviceName || modelData.name || modelData.address
       labelBold: modelData.connected
       onClicked: BluetoothService.toggleBtDevice(modelData)
@@ -52,7 +52,7 @@ ColumnLayout {
       Text {
         visible: modelData.batteryAvailable
         text: BluetoothService.deviceBattery(modelData)
-        color: Colours.fgDim
+        color: Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeXs
       }
@@ -60,7 +60,7 @@ ColumnLayout {
       Text {
         visible: modelData.connected
         text: "󰄬"
-        color: Colours.accent
+        color: Colours.primary
         font.family: Session.monoFont
         font.pixelSize: Config.iconSizeSm
       }

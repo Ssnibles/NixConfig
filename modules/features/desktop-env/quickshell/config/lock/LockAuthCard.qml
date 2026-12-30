@@ -39,7 +39,7 @@ Card {
   // Extra top padding gives the avatar room to breathe.
   implicitHeight: authCol.implicitHeight + Config.spaceXl + Config.spaceLg
   cardRadius: Config.commandCentreRadius
-  borderColour: root.errorMessage !== "" ? Colours.red : Colours.border
+  borderColour: root.errorMessage !== "" ? Colours.error : Colours.outlineVariant
 
   transform: Translate {
     x: root.shakeOffset
@@ -68,15 +68,15 @@ Card {
         width: Config.lockAvatarSize
         height: Config.lockAvatarSize
         radius: Config.itemRadiusMd
-        color: Colours.bgSubtle
-        border.color: Colours.border
+        color: Colours.surfaceContainerHigh
+        border.color: Colours.outlineVariant
         border.width: Config.borderWidth
 
         // Fallback Icon
         Text {
           anchors.centerIn: parent
           text: Config.lockFallbackIcon
-          color: Colours.accent
+          color: Colours.primary
           font.family: Session.monoFont
           font.pixelSize: Config.fontSize2xl
           visible: !avatarImage.ready
@@ -100,7 +100,7 @@ Card {
         Text {
           Layout.alignment: Qt.AlignHCenter
           text: Session.user
-          color: Colours.fg
+          color: Colours.contentSurface
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeXl
           font.bold: true
@@ -121,8 +121,8 @@ Card {
       Layout.fillWidth: true
       height: Config.space2xl + Config.spaceSm
       radius: Config.lockInputRadius
-      color: Colours.bgSubtle
-      border.color: authCol.isInputActive ? Colours.accent : Colours.border
+      color: Colours.surfaceContainerHigh
+      border.color: authCol.isInputActive ? Colours.primary : Colours.outlineVariant
       border.width: authCol.isInputActive ? Config.borderWidthFocus : Config.borderWidth
 
       Behavior on border.color { ColorAnimation { duration: Config.animSmoothMs } }
@@ -144,7 +144,7 @@ Card {
         Text {
           id: authIcon
           text: root.authenticating ? "󱎟" : "󰌾"
-          color: authCol.isInputActive ? Colours.accent : Colours.fgDim
+          color: authCol.isInputActive ? Colours.primary : Colours.outline
           font.family: Session.monoFont
           font.pixelSize: Config.iconSizeLg
           Layout.alignment: Qt.AlignVCenter
@@ -174,7 +174,7 @@ Card {
           Layout.fillWidth: true
           Layout.alignment: Qt.AlignVCenter
           echoMode: root.revealPassword ? TextInput.Normal : TextInput.Password
-          color: Colours.fg
+          color: Colours.contentSurface
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeLg
           clip: true
@@ -211,7 +211,7 @@ Card {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
             text: "Enter password..."
-            color: Colours.fgDim
+            color: Colours.outline
             font.family: Session.sansFont
             font.pixelSize: Config.fontSizeLg
             visible: root.enteredPassword.length === 0 && !passInput.activeFocus
@@ -227,9 +227,9 @@ Card {
           visible: root.enteredPassword.length > 0
           icon: root.revealPassword ? "󰈉" : "󰈈"
           baseColour: "transparent"
-          hoverColour: Colours.bgRaised
-          iconColour: root.revealPassword ? Colours.accent : Colours.fgDim
-          hoverIconColour: Colours.accent
+          hoverColour: Colours.surfaceContainerHighest
+          iconColour: root.revealPassword ? Colours.primary : Colours.contentSurfaceVariant
+          hoverIconColour: Colours.primary
           onClicked: {
             root.revealPassword = !root.revealPassword
           }
@@ -242,8 +242,8 @@ Card {
       visible: root.capsLockOn
       Layout.alignment: Qt.AlignHCenter
       radius: Config.itemRadiusSm
-      pillColour: Colours.bgSubtle
-      border.color: Colours.yellow
+      pillColour: Colours.surfaceContainerHigh
+      border.color: Colours.warning
       padding: Config.spaceMd
 
       Row {
@@ -252,7 +252,7 @@ Card {
 
         Text {
           text: "󰌎"
-          color: Colours.yellow
+          color: Colours.warning
           font.family: Session.monoFont
           font.pixelSize: Config.iconSizeMd
           anchors.verticalCenter: parent.verticalCenter
@@ -260,7 +260,7 @@ Card {
 
         Text {
           text: "Caps Lock is active"
-          color: Colours.yellow
+          color: Colours.warning
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeMd
           anchors.verticalCenter: parent.verticalCenter

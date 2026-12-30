@@ -50,7 +50,7 @@ Singleton {
     return "󰂲"
   }
 
-  readonly property color btColour: (root.btConnected || root.btPowered) ? Colours.accent : Colours.fgDim
+  readonly property color btColour: (root.btConnected || root.btPowered) ? Colours.primary : Colours.contentSurfaceVariant
 
   readonly property string btStatusText: {
     if (root.btConnected) {

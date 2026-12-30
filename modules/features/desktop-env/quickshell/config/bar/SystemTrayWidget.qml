@@ -32,7 +32,7 @@ Pill {
       width: Config.iconSizeLg
       height: Config.trayButtonSize
       radius: Config.itemRadiusXs
-      color: toggleMouse.containsMouse || UiState.trayExpanded ? Colours.bgRaised : "transparent"
+      color: UiState.trayExpanded ? Colours.primaryContainer : (toggleMouse.containsMouse ? Colours.surfaceContainerHigh : "transparent")
       Behavior on color { ColorAnimation { duration: Config.animFastMs } }
 
       Text {
@@ -40,7 +40,7 @@ Pill {
         text: root.horizontal
           ? (UiState.trayExpanded ? "󰅂" : "󰅁")
           : (UiState.trayExpanded ? "󰅃" : "󰅀")
-        color: UiState.trayExpanded ? Colours.accent : Colours.fgDim
+        color: UiState.trayExpanded ? Colours.contentPrimaryContainer : Colours.contentSurfaceVariant
         font.family: Session.monoFont
         font.pixelSize: Config.fontSizeSm
       }
@@ -80,7 +80,7 @@ Pill {
         radius: Config.itemRadiusXs
         opacity: trayDelegate.isHiddenItem ? 0.55 : 1.0
         color: (trayTip.hovered || trayDelegate.menuActive)
-          ? Colours.bgRaised
+          ? Colours.surfaceContainerHigh
           : "transparent"
         Behavior on color { ColorAnimation { duration: Config.animFastMs } }
 

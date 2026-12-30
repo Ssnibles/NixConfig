@@ -12,7 +12,7 @@ Item {
   property string icon: ""
   property string title: ""
   property var details: []
-  property color iconColour: Colours.fg
+  property color iconColour: Colours.contentSurfaceVariant
   property int showDelay: Config.popupShowDelay
   // Width cap for the card. Longer titles and details wrap below it.
   property int maxWidth: Config.popupMaxWidth

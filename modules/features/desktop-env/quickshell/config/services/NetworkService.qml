@@ -46,7 +46,7 @@ Singleton {
     return "Offline"
   }
 
-  readonly property color netColour: (root.isWired || root.isWifi) ? Colours.accent : Colours.fgDim
+  readonly property color netColour: (root.isWired || root.isWifi) ? Colours.primary : Colours.contentSurfaceVariant
 
   readonly property string netTitle: {
     if (root.isWired) return "Wired (" + root.wiredDev.name + ")"

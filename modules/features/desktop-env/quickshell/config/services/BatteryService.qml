@@ -20,11 +20,11 @@ Singleton {
   readonly property string batIcon: Utils.batteryIcon(root.batPct, root.batCharging, root.batPlugged, root.batPresent)
 
   readonly property color batColour: {
-    if (!root.batPresent) return Colours.fg
-    if (root.batCharging || root.batPlugged) return Colours.green
-    if (root.batPct <= 15) return Colours.red
-    if (root.batPct <= 30) return Colours.yellow
-    return Colours.fg
+    if (!root.batPresent) return Colours.contentSurface
+    if (root.batCharging || root.batPlugged) return Colours.success
+    if (root.batPct <= 15) return Colours.error
+    if (root.batPct <= 30) return Colours.warning
+    return Colours.contentSurface
   }
 
   readonly property string batTitle: {

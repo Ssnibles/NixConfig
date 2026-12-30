@@ -17,20 +17,20 @@ RowLayout {
   property real buttonScale: 1
   // Fills the play button with this colour. Transparent keeps the neutral look.
   property color accentColour: "transparent"
-  property color onAccentColour: Colours.bg
+  property color onAccentColour: Colours.contentPrimary
   // Skip buttons follow the cover too: tinted glyphs and a tinted hover.
-  property color sideIconColour: Colours.fg
-  property color sideHoverColour: Colours.bgSubtle
-  property color sideHoverIconColour: Colours.accent
+  property color sideIconColour: Colours.contentSurfaceVariant
+  property color sideHoverColour: Colours.surfaceContainerHigh
+  property color sideHoverIconColour: Colours.primary
 
   signal previousClicked()
   signal playPauseClicked()
   signal nextClicked()
 
   // The play button keeps its colours on hover and only grows.
-  readonly property color playBaseColour: root.accentColour.a > 0 ? root.accentColour : Colours.bgSubtle
-  readonly property color playIconColour: root.accentColour.a > 0 ? root.onAccentColour : Colours.fg
-  readonly property color playBorderColour: root.accentColour.a > 0 ? "transparent" : Colours.border
+  readonly property color playBaseColour: root.accentColour.a > 0 ? root.accentColour : Colours.primaryContainer
+  readonly property color playIconColour: root.accentColour.a > 0 ? root.onAccentColour : Colours.contentPrimaryContainer
+  readonly property color playBorderColour: root.accentColour.a > 0 ? "transparent" : "transparent"
 
   // Skip buttons share their look; only the glyph and the signal differ. The
   // idle background is the hover tint at zero alpha, so the fade in keeps the

@@ -10,23 +10,7 @@
     }:
     let
       cfg = config.features.quickshell;
-
-      inherit (config.theme.colours)
-        bg
-        bgRaised
-        bgSubtle
-        border
-        fg
-        fgMid
-        fgDim
-        accent
-        teal
-        purple
-        green
-        yellow
-        red
-        orange
-        ;
+      renderColours = import ./_colours-qml.nix { inherit lib; };
     in
     {
       options.features.quickshell.enable = lib.mkEnableOption "the Quickshell UI engine (bars, command centre, lock screen, notifications)";
@@ -38,6 +22,8 @@
           # and rebuild quickshell from source, so extend the plugin path of
           # the cached binary instead.
           (runCommand "quickshell-with-imageformats" { nativeBuildInputs = [ makeWrapper ]; } ''
+            mkdir -p $out/share
+            cp -r ${quickshell}/share/applications ${quickshell}/share/icons $out/share/
             makeWrapper ${lib.getExe quickshell} $out/bin/quickshell \
               --prefix QT_PLUGIN_PATH : ${qt6.qtimageformats}/lib/qt-6/plugins
           '')
@@ -53,43 +39,36 @@
             set -eu
 
             # Nothing to kill still leaves a fresh instance behind, so a failed
-            # match is not an error.
+            # match is not an error. Wait for the old process to exit so the
+            # replacement can claim the notification service name cleanly.
             ${pkgs.procps}/bin/pkill -f quickshell || true
-            ${pkgs.util-linux}/bin/setsid quickshell >/dev/null 2>&1 &
+            tries=0
+            while ${pkgs.procps}/bin/pgrep -f quickshell >/dev/null 2>&1 && [ "$tries" -lt 40 ]; do
+              ${pkgs.coreutils}/bin/sleep 0.05
+              tries=$((tries + 1))
+            done
+            shell_bin=$(command -v quickshell)
+            unit="quickshell-$(${pkgs.coreutils}/bin/date +%s)-$$"
+            # Run under a transient service so stopping the caller (for example
+            # swaybg during a switch) does not kill the new shell with its cgroup.
+            ${pkgs.systemd}/bin/systemd-run --user --quiet \
+              --unit="$unit" --collect \
+              --property=StandardOutput=null \
+              --property=StandardError=null \
+              --property=Restart=no \
+              --setenv=QT_QPA_PLATFORM=wayland \
+              "$shell_bin"
           '')
         ];
 
         hjem.users."${config.username}" = {
           files = {
             ".config/quickshell/Colours.qml" = {
-              text = ''
-                pragma Singleton
-                pragma ComponentBehavior: Bound
-
-                import Quickshell
-                import QtQuick
-
-                Singleton {
-                  readonly property string monoFont: "${config.theme.fonts.monospace}"
-                  readonly property string sansFont: "${config.theme.fonts.sans}"
-                  readonly property string serifFont: "${config.theme.fonts.serif}"
-
-                  readonly property color bg:       "#${bg}"
-                  readonly property color bgRaised: "#${bgRaised}"
-                  readonly property color bgSubtle: "#${bgSubtle}"
-                  readonly property color border:   "#${border}"
-                  readonly property color fg:       "#${fg}"
-                  readonly property color fgMid:    "#${fgMid}"
-                  readonly property color fgDim:    "#${fgDim}"
-                  readonly property color accent:   "#${accent}"
-                  readonly property color teal:     "#${teal}"
-                  readonly property color purple:   "#${purple}"
-                  readonly property color green:    "#${green}"
-                  readonly property color yellow:   "#${yellow}"
-                  readonly property color red:      "#${red}"
-                  readonly property color orange:   "#${orange}"
-                }
-              '';
+              text = renderColours {
+                colours = config.theme.colours;
+                roles = config.theme.roles;
+                fonts = config.theme.fonts;
+              };
             };
           };
         };

@@ -9,7 +9,7 @@ Rectangle {
   id: root
 
   property string icon: ""
-  property color iconColour: Colours.fgMid
+  property color iconColour: Colours.contentSurfaceVariant
   property string label: ""
   property bool labelBold: false
 
@@ -20,7 +20,7 @@ Rectangle {
   width: parent ? parent.width : 0
   height: Config.space2xl + Config.spaceMd
   radius: Config.itemRadiusSm
-  color: hover.containsMouse ? Colours.bgSubtle : "transparent"
+  color: hover.containsMouse ? Colours.surfaceContainerHigh : "transparent"
 
   RowLayout {
     anchors.fill: parent
@@ -39,7 +39,7 @@ Rectangle {
     Text {
       Layout.fillWidth: true
       text: root.label
-      color: Colours.fg
+      color: Colours.contentSurface
       font.family: Session.sansFont
       font.pixelSize: Config.fontSizeMd
       font.bold: root.labelBold

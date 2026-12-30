@@ -69,7 +69,7 @@ Item {
     height: root._thumbHeight
     y: root._thumbHeightY
     radius: width / 2
-    color: Colours.fgMid
+    color: Colours.contentSurfaceVariant
     antialiasing: true
 
     // The pill keeps one colour; hovering only thickens it into the gutter.

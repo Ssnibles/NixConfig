@@ -70,7 +70,7 @@ ColumnLayout {
 
       width: networkList.width - networkList.gutter
       icon: Utils.wifiSignalIcon(modelData.signalStrength)
-      iconColour: modelData.connected ? Colours.accent : Colours.fgMid
+      iconColour: modelData.connected ? Colours.primary : Colours.contentSurfaceVariant
       label: modelData.name
       labelBold: modelData.connected
       onClicked: root.selectNetwork(modelData)
@@ -78,7 +78,7 @@ ColumnLayout {
       Text {
         visible: NetworkService.isSecured(modelData)
         text: "󰌾"
-        color: Colours.fgDim
+        color: Colours.outline
         font.family: Session.monoFont
         font.pixelSize: Config.iconSizeSm
       }
@@ -86,7 +86,7 @@ ColumnLayout {
       Text {
         visible: modelData.connected
         text: "󰄬"
-        color: Colours.accent
+        color: Colours.primary
         font.family: Session.monoFont
         font.pixelSize: Config.iconSizeSm
       }
@@ -108,7 +108,7 @@ ColumnLayout {
     Text {
       Layout.fillWidth: true
       text: "Password for " + (root.pendingNetwork ? root.pendingNetwork.name : "")
-      color: Colours.fgMid
+      color: Colours.contentSurfaceVariant
       font.family: Session.sansFont
       font.pixelSize: Config.fontSizeSm
       elide: Text.ElideRight
@@ -121,9 +121,9 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: Config.space2xl
         radius: Config.itemRadiusSm
-        color: Colours.bgSubtle
+        color: Colours.surfaceContainerHigh
         border.width: Config.borderWidth
-        border.color: passwordInput.activeFocus ? Colours.accent : Colours.border
+        border.color: passwordInput.activeFocus ? Colours.primary : Colours.outlineVariant
 
         TextInput {
           id: passwordInput
@@ -132,9 +132,9 @@ ColumnLayout {
           anchors.rightMargin: Config.spaceMd
           verticalAlignment: TextInput.AlignVCenter
           echoMode: TextInput.Password
-          color: Colours.fg
-          selectionColor: Colours.accent
-          selectedTextColor: Colours.bg
+          color: Colours.contentSurface
+          selectionColor: Colours.primary
+          selectedTextColor: Colours.contentPrimary
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeMd
           onTextChanged: root.password = text
@@ -151,7 +151,7 @@ ColumnLayout {
           anchors.leftMargin: Config.spaceMd
           visible: passwordInput.text === ""
           text: "Password"
-          color: Colours.fgDim
+          color: Colours.outline
           font.family: Session.sansFont
           font.pixelSize: Config.fontSizeMd
         }
@@ -161,7 +161,7 @@ ColumnLayout {
         buttonSize: Config.buttonSizeSm
         radius: Config.itemRadiusSm
         icon: "󰄬"
-        iconColour: Colours.accent
+        iconColour: Colours.primary
         Layout.alignment: Qt.AlignVCenter
         onClicked: root.submitPassword()
       }

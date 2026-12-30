@@ -10,7 +10,8 @@ Pill {
 
   padding: Config.spaceXs
   clickable: true
-  pillColour: (root.hovered || UiState.commandCentreVisible) ? Colours.bgSubtle : Colours.bgRaised
+  pillColour: UiState.commandCentreVisible ? Colours.primaryContainer : (root.hovered ? Colours.surfaceContainerHigh : Colours.surfaceContainerLow)
+  borderColour: UiState.commandCentreVisible ? Colours.primary : (root.hovered ? Colours.outline : Colours.outlineVariant)
 
   onClicked: {
     if (UiState.commandCentreVisible) {
@@ -26,7 +27,7 @@ Pill {
 
   Text {
     text: "󰘳" // Dashboard/Control Centre icon
-    color: (root.hovered || UiState.commandCentreVisible) ? Colours.accent : Colours.fg
+    color: UiState.commandCentreVisible ? Colours.contentPrimaryContainer : (root.hovered ? Colours.primary : Colours.contentSurfaceVariant)
     font.family: Session.monoFont
     font.pixelSize: Config.iconSizeMd
     anchors.centerIn: parent
@@ -35,7 +36,7 @@ Pill {
   Tooltip {
     target: root
     icon: "󰘳"
-    iconColour: Colours.accent
+    iconColour: Colours.primary
     title: "Command Centre"
     details: [UiState.commandCentreVisible ? "Left click · Close" : "Left click · Open"]
   }

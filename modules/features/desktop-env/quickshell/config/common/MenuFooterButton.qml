@@ -15,10 +15,10 @@ Pill {
   pillHeight: Config.buttonSizeMd
   padding: Config.pillPaddingHorizontal
   radius: Config.itemRadiusSm
-  baseColour: Colours.bgSubtle
-  hoverColour: Colours.bgRaised
+  baseColour: Colours.surfaceContainerHigh
+  hoverColour: Colours.surfaceContainerHighest
   hoverHighlight: true
-  border.color: Colours.border
+  border.color: Colours.outlineVariant
   clickable: true
 
   Row {
@@ -27,7 +27,7 @@ Pill {
 
     Text {
       text: root.icon
-      color: Colours.fgDim
+      color: Colours.primary
       font.family: Session.monoFont
       font.pixelSize: Config.iconSizeSm
       anchors.verticalCenter: parent.verticalCenter
@@ -35,7 +35,7 @@ Pill {
 
     Text {
       text: root.label
-      color: Colours.fgMid
+      color: Colours.contentSurface
       font.family: Session.sansFont
       font.pixelSize: Config.fontSizeSm
       anchors.verticalCenter: parent.verticalCenter

@@ -9,7 +9,7 @@ Card {
   id: root
 
   implicitHeight: content.implicitHeight + Config.commandCentreCardPadding * 2
-  cardColour: Colours.bg
+  cardColour: Colours.surfaceContainerLow
   cardRadius: Config.commandCentreRadius
   readonly property bool showForecast: Config.weatherShowForecast
     && WeatherService.hasData
@@ -33,7 +33,7 @@ Card {
 
         Text {
           text: WeatherService.weatherIcon
-          color: Colours.yellow
+          color: Colours.warning
           font.family: Session.monoFont
           font.pixelSize: Config.iconSizeXl * 3
           Layout.alignment: Qt.AlignVCenter
@@ -41,7 +41,7 @@ Card {
 
         Text {
           text: WeatherService.temperatureText
-          color: Colours.fg
+          color: Colours.contentSurface
           font.family: Session.serifFont
           font.pixelSize: Config.fontSize3xl
           font.italic: true
@@ -54,7 +54,7 @@ Card {
         text: WeatherService.hasData
           ? WeatherService.description
           : (WeatherService.loading ? "Fetching weather..." : (WeatherService.error || "No weather data"))
-        color: Colours.fgMid
+        color: Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeLg
         elide: Text.ElideRight
@@ -64,7 +64,7 @@ Card {
         Layout.fillWidth: true
         visible: WeatherService.hasData
         text: WeatherService.locationText
-        color: Colours.fgDim
+        color: Colours.contentSurfaceVariant
         font.family: Session.sansFont
         font.pixelSize: Config.fontSizeMd
         elide: Text.ElideRight
@@ -93,7 +93,7 @@ Card {
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: modelData.label
-            color: Colours.fgMid
+            color: Colours.contentSurfaceVariant
             font.family: Session.sansFont
             font.pixelSize: Config.fontSizeSm
           }
@@ -101,7 +101,7 @@ Card {
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: modelData.icon
-            color: Colours.yellow
+            color: Colours.warning
             font.family: Session.monoFont
             font.pixelSize: Config.iconSizeLg
           }
@@ -109,7 +109,7 @@ Card {
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: modelData.high + "° / " + modelData.low + "°"
-            color: Colours.fg
+            color: Colours.contentSurface
             font.family: Session.sansFont
             font.pixelSize: Config.fontSizeSm
           }
@@ -122,7 +122,7 @@ Card {
       visible: WeatherService.hasData
       text: (root.showForecast ? "" : "H " + WeatherService.highText + " · L " + WeatherService.lowText + " · ")
         + "Feels " + WeatherService.feelsLikeText + " · " + WeatherService.humidity + "% · " + WeatherService.wind + " km/h"
-      color: Colours.fgDim
+      color: Colours.contentSurfaceVariant
       font.family: Session.sansFont
       font.pixelSize: Config.fontSizeSm
       horizontalAlignment: Text.AlignHCenter

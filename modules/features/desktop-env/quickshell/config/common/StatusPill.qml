@@ -12,7 +12,7 @@ Pill {
   property bool interactive: true
 
   property string icon: ""
-  property color iconColour: Colours.fg
+  property color iconColour: Colours.contentSurfaceVariant
   property int iconSize: Config.iconSizeSm
   property string iconFont: Session.monoFont
   // Widgets that render their own content hide the built-in icon and label row.
@@ -21,7 +21,7 @@ Pill {
   property string label: ""
   // The label is only meaningful in the horizontal layout.
   property bool showLabel: root.horizontal
-  property color labelColour: Colours.fg
+  property color labelColour: Colours.contentSurface
   property int labelSize: Config.fontSizeSm
   property string labelFont: Session.sansFont
   property bool labelBold: false

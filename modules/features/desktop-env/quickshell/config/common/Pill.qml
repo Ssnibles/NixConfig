@@ -10,9 +10,9 @@ Rectangle {
   property int pillHeight: root.horizontal ? Config.pillHeightHorizontal : Config.pillHeightVertical
   property int padding: root.horizontal ? Config.pillPaddingHorizontal : 0
 
-  property color baseColour: Colours.bgRaised
-  property color hoverColour: Colours.bgSubtle
-  property color borderColour: Colours.border
+  property color baseColour: Colours.surfaceContainerLow
+  property color hoverColour: Colours.surfaceContainerHigh
+  property color borderColour: Colours.outlineVariant
   property bool hoverHighlight: false
   property color pillColour: (root.hoverHighlight && root.hovered) ? root.hoverColour : root.baseColour
 

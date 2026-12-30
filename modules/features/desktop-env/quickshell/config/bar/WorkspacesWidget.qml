@@ -19,10 +19,10 @@ Item {
   property int dotSizeFocused: Config.workspaceDotSizeFocused
   property int dotSpacing: Config.workspaceDotSpacing
 
-  property color dotColourFocused: Colours.accent
-  property color dotColourActive: Colours.fgMid
-  property color dotColourUrgent: Colours.red
-  property color dotColourEmpty: Colours.fgDim
+  property color dotColourFocused: Colours.primary
+  property color dotColourActive: Colours.contentSurfaceVariant
+  property color dotColourUrgent: Colours.error
+  property color dotColourEmpty: Colours.outline
 
   readonly property int focusedIndex: {
     if (!workspaces || workspaces.length === 0) return 0

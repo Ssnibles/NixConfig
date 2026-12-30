@@ -10,11 +10,11 @@ RowLayout {
   property string icon: ""
   // Red tint for muted/unavailable states; drives all the derived colours.
   property bool alert: false
-  property color accent: Colours.accent
-  property color iconColour: rowRoot.alert ? Colours.red : Colours.fg
-  property color iconBorderColour: rowRoot.alert ? Colours.red : Colours.border
-  property color sliderFillColour: rowRoot.alert ? Colours.red : rowRoot.accent
-  property color percentColour: rowRoot.alert ? Colours.red : Colours.fg
+  property color accent: Colours.primary
+  property color iconColour: rowRoot.alert ? Colours.error : Colours.contentSurfaceVariant
+  property color iconBorderColour: rowRoot.alert ? Colours.error : Colours.outlineVariant
+  property color sliderFillColour: rowRoot.alert ? Colours.error : rowRoot.accent
+  property color percentColour: rowRoot.alert ? Colours.error : Colours.contentSurface
   property bool iconClickable: false
   signal iconClicked()
   property real sliderValue: 0
@@ -29,8 +29,8 @@ RowLayout {
     buttonSize: Config.buttonSizeMd
     radius: Config.itemRadiusSm
     icon: rowRoot.icon
-    baseColour: Colours.bgSubtle
-    hoverColour: Colours.bgRaised
+    baseColour: Colours.surfaceContainerHigh
+    hoverColour: Colours.surfaceContainerHighest
     borderColour: rowRoot.iconBorderColour
     hoverBorderColour: rowRoot.iconBorderColour
     iconColour: rowRoot.iconColour

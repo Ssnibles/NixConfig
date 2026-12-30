@@ -96,9 +96,9 @@ Scope {
       readonly property real targetSlide: revealing ? panel.slideDir * (1 - panel.revealProgress) : panel.slideDir
 
       readonly property color activeAccent: {
-        if (SystemService.osdMuted) return Colours.red
-        if (SystemService.osdKind === "brightness") return Colours.yellow
-        return Colours.accent
+        if (SystemService.osdMuted) return Colours.error
+        if (SystemService.osdKind === "brightness") return Colours.warning
+        return Colours.primary
       }
 
       Card {
@@ -107,8 +107,8 @@ Scope {
         height: Config.osdHeight
         anchors.centerIn: parent
         cardRadius: Config.osdRadius >= 0 ? Config.osdRadius : (Config.osdHeight / 2)
-        cardColour: Colours.bg
-        borderColour: SystemService.osdMuted ? Colours.red : Colours.border
+        cardColour: Colours.surfaceContainerHigh
+        borderColour: SystemService.osdMuted ? Colours.error : Colours.outlineVariant
         opacity: panel.targetOpacity
         Behavior on opacity { NumberAnimation { duration: Config.animNormalMs; easing.type: Easing.OutCubic } }
 
@@ -141,9 +141,9 @@ Scope {
             Layout.preferredHeight: Config.spaceMd
             Layout.alignment: Qt.AlignVCenter
             radius: Config.itemRadiusXs
-            color: Colours.bgSubtle
+            color: Colours.surfaceContainerHighest
             border.width: Config.borderWidth
-            border.color: Colours.border
+            border.color: Colours.outlineVariant
 
             Rectangle {
               anchors.left: parent.left
@@ -168,7 +168,7 @@ Scope {
           Text {
             id: osdLabelText
             text: SystemService.osdLabel
-            color: SystemService.osdMuted ? Colours.red : Colours.fg
+            color: SystemService.osdMuted ? Colours.error : Colours.contentSurface
             font.family: Session.monoFont
             font.pixelSize: Config.fontSizeMd
             font.bold: true

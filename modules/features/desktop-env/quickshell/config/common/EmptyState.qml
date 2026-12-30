@@ -15,7 +15,7 @@ Row {
   Text {
     visible: root.icon !== ""
     text: root.icon
-    color: Colours.fgDim
+    color: Colours.outline
     font.family: Session.monoFont
     font.pixelSize: Config.iconSizeXl
     anchors.verticalCenter: parent.verticalCenter
@@ -23,7 +23,7 @@ Row {
 
   Text {
     text: root.label
-    color: Colours.fgDim
+    color: Colours.contentSurfaceVariant
     font.family: Session.sansFont
     font.pixelSize: Config.fontSizeMd
     anchors.verticalCenter: parent.verticalCenter

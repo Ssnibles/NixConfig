@@ -46,13 +46,16 @@ Card {
   readonly property int targetIconSize: isMedia ? Config.notifMediaIconSize : Config.notifIconSize
   readonly property int targetIconRadius: Config.notifIconRadius
 
+  readonly property color detailColour: urgency === 2 ? Colours.contentErrorContainer : (isMedia ? Colours.contentSecondaryContainer : Colours.contentSurfaceVariant)
+  readonly property color bodyColour: urgency === 2 ? Colours.contentErrorContainer : (isMedia ? Colours.contentSecondaryContainer : Colours.contentSurface)
+  readonly property color titleColour: urgency === 2 ? Colours.contentErrorContainer : (isMedia ? Colours.contentSecondaryContainer : Colours.primary)
+  readonly property color accentColour: urgency === 2 ? Colours.error : (isMedia ? Colours.secondary : Colours.primary)
+
   width: parent ? parent.width : Config.notifWidth
   height: Math.max(contentCol.implicitHeight, targetIconSize) + Config.notifCardMargins * 2
   cardRadius: Config.notifRadius
-  cardColour: root.isHovered ? Colours.bgRaised : Colours.bg
-  borderColour: root.isHovered
-    ? (isMedia ? Colours.teal : (urgency === 2 ? Colours.red : Colours.accent))
-    : (urgency === 2 ? Colours.red : Colours.border)
+  cardColour: urgency === 2 ? Colours.errorContainer : (isMedia ? Colours.secondaryContainer : (isHovered ? Colours.surfaceContainerHighest : Colours.surfaceContainerHigh))
+  borderColour: root.isHovered ? accentColour : (urgency === 2 ? Colours.error : (isMedia ? Colours.secondary : Colours.outlineVariant))
 
   scale: root.isHovered ? (hoverArea.pressed ? 0.98 : Config.notifHoverScale) : 1.0
 
@@ -109,14 +112,14 @@ Card {
     Rectangle {
       anchors.fill: parent
       radius: root.targetIconRadius
-      color: Colours.bgSubtle
-      border.color: Colours.border
+      color: urgency === 2 ? Colours.error : (isMedia ? Colours.secondary : Colours.primaryContainer)
+      border.color: Colours.outlineVariant
       border.width: Config.borderWidth
 
       Text {
         anchors.centerIn: parent
         text: root.glyph
-        color: root.isMedia ? Colours.fgDim : (root.urgency === 2 ? Colours.red : Colours.accent)
+        color: root.urgency === 2 ? Colours.contentError : (root.isMedia ? Colours.contentSecondary : Colours.contentPrimaryContainer)
         font.pixelSize: (root.glyph.length === 1) ? Config.iconSizeLg : Config.iconSizeXl
         font.bold: root.glyph.length === 1
         font.family: (root.glyph.length === 1) ? Session.sansFont : Session.monoFont
@@ -166,7 +169,7 @@ Card {
       Text {
         width: timeLabel.visible ? (parent.width - timeLabel.implicitWidth - Config.spaceSm) : parent.width
         text: root.model.title || ""
-        color: root.isMedia ? Colours.teal : (root.urgency === 2 ? Colours.red : Colours.accent)
+        color: root.titleColour
         font.bold: true
         font.pixelSize: Config.fontSizeMd
         font.family: Session.sansFont
@@ -176,7 +179,7 @@ Card {
       Text {
         id: timeLabel
         text: root.model.timeStr || ""
-        color: Colours.fgDim
+        color: root.detailColour
         font.pixelSize: Config.fontSizeXs
         font.family: Session.sansFont
         visible: text !== ""
@@ -189,8 +192,8 @@ Card {
       width: parent.width
       text: root.model.body || ""
       textFormat: Text.StyledText
-      linkColor: Colours.accent
-      color: Colours.fg
+      linkColor: root.urgency === 2 ? Colours.contentErrorContainer : Colours.primary
+      color: root.bodyColour
       font.pixelSize: Config.fontSizeMd
       font.family: Session.sansFont
       maximumLineCount: root.isMedia ? 1 : Config.notifMaxLines
@@ -204,7 +207,7 @@ Card {
     Text {
       width: parent.width
       text: root.model.subtext || ""
-      color: Colours.fgMid
+      color: root.detailColour
       font.pixelSize: Config.fontSizeSm
       font.family: Session.sansFont
       elide: Text.ElideRight
@@ -224,10 +227,10 @@ Card {
           pillHeight: Config.pillHeightHorizontal
           radius: Config.itemRadiusSm
           padding: Config.pillPaddingHorizontal
-          baseColour: Colours.bgSubtle
-          hoverColour: Colours.bgRaised
+          baseColour: Colours.surfaceContainerHigh
+          hoverColour: Colours.surfaceContainerHighest
           hoverHighlight: true
-          border.color: actionBtn.hovered ? Colours.accent : Colours.border
+          border.color: actionBtn.hovered ? Colours.primary : Colours.outlineVariant
           clickable: true
           onClicked: NotificationService.invokeAction(root.uid, actionBtn.modelData, root.isHistory)
 
@@ -237,7 +240,7 @@ Card {
             font.pixelSize: Config.fontSizeXs
             font.bold: true
             font.family: Session.sansFont
-            color: actionBtn.hovered ? Colours.accent : Colours.fgMid
+            color: actionBtn.hovered ? Colours.primary : Colours.contentSurfaceVariant
           }
         }
       }
