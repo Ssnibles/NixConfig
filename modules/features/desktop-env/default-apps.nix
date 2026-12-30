@@ -8,107 +8,15 @@ _: {
     }:
     let
       cfg = config.features.defaultApps;
-
-      # Standard web and protocol types.
-      webMimeTypes = [
-        "text/html"
-        "text/xml"
-        "application/xhtml+xml"
-        "application/xml"
-        "application/rss+xml"
-        "application/rdf+xml"
-        "x-scheme-handler/http"
-        "x-scheme-handler/https"
-        "x-scheme-handler/chrome"
-        "x-scheme-handler/about"
-        "x-scheme-handler/unknown"
-        "application/x-extension-htm"
-        "application/x-extension-html"
-        "application/x-extension-shtml"
-        "application/x-extension-xhtml"
-        "application/x-extension-xht"
-      ];
-
-      # Desktop entries for each browser.
-      browserDesktopEntries = {
-        firefox = [
-          "firefox-devedition.desktop"
-          "firefox.desktop"
-        ];
-        helium = [ "helium.desktop" ];
+      defaults = import ./_default-apps.nix { inherit lib; };
+      allDefaultApplications = defaults.defaultApplications {
+        inherit (cfg)
+          browser
+          editor
+          fileManager
+          extraAssociations
+          ;
       };
-
-      activeBrowserEntries = browserDesktopEntries.${cfg.browser} or [ ];
-
-      browserMimeAssociations = lib.optionalAttrs (activeBrowserEntries != [ ]) (
-        lib.genAttrs webMimeTypes (_: activeBrowserEntries)
-      );
-
-      fileManagerAssociation = lib.optionalAttrs (cfg.fileManager != "none") {
-        "inode/directory" = [ cfg.fileManager ];
-      };
-
-      # Media viewers.
-      mediaAssociations = {
-        "application/pdf" = [ "org.pwmt.zathura.desktop" ];
-        "application/x-pdf" = [ "org.pwmt.zathura.desktop" ];
-        "image/png" = [ "imv.desktop" ];
-        "image/jpeg" = [ "imv.desktop" ];
-        "image/jpg" = [ "imv.desktop" ];
-        "image/webp" = [ "imv.desktop" ];
-        "image/gif" = [ "imv.desktop" ];
-        "video/mp4" = [ "mpv.desktop" ];
-        "video/webm" = [ "mpv.desktop" ];
-        "video/x-matroska" = [ "mpv.desktop" ];
-        "video/avi" = [ "mpv.desktop" ];
-        "video/x-msvideo" = [ "mpv.desktop" ];
-        "video/mpeg" = [ "mpv.desktop" ];
-        "video/mp2t" = [ "mpv.desktop" ];
-        "video/quicktime" = [ "mpv.desktop" ];
-        "video/x-flv" = [ "mpv.desktop" ];
-        "video/x-ms-wmv" = [ "mpv.desktop" ];
-        "video/x-m4v" = [ "mpv.desktop" ];
-        "video/3gpp" = [ "mpv.desktop" ];
-        "video/3gpp2" = [ "mpv.desktop" ];
-        "video/x-ogm+ogg" = [ "mpv.desktop" ];
-        "video/x-theora+ogg" = [ "mpv.desktop" ];
-        "video/x-mng" = [ "mpv.desktop" ];
-        "application/vnd.apple.mpegurl" = [ "mpv.desktop" ];
-        "application/x-mpegURL" = [ "mpv.desktop" ];
-        "application/mp4" = [ "mpv.desktop" ];
-        "application/ogg" = [ "mpv.desktop" ];
-      };
-
-      # Open all text files in the configured editor. Expand text/* here because
-      # Hjem writes the user mimeapps.list verbatim and GIO does not expand
-      # globs. Browser types stay out of this set.
-      editorDesktopEntry = "${cfg.editor}.desktop";
-
-      textMimeTypes = import ./_text-mime-types.nix;
-
-      editorAssociations = lib.genAttrs (
-        textMimeTypes
-        ++ [
-          # JSON and config types that are not text/*.
-          "application/json"
-          "application/json5"
-          "application/json-patch+json"
-          "application/ld+json"
-          "application/schema+json"
-          "application/toml"
-          "application/yaml"
-          "application/x-desktop"
-          "application/sql"
-          "application/x-ipynb+json"
-        ]
-      ) (_: [ editorDesktopEntry ]);
-
-      allDefaultApplications =
-        mediaAssociations
-        // editorAssociations
-        // browserMimeAssociations
-        // fileManagerAssociation
-        // cfg.extraAssociations;
     in
     {
       options.features.defaultApps = {
@@ -156,17 +64,7 @@ _: {
       };
 
       config = lib.mkIf cfg.enable {
-        features.defaultApps.browser = lib.mkDefault (
-          let
-            browsers = [
-              "helium"
-              "firefox"
-            ];
-            enabled = name: config.features.${name}.enable;
-            preferred = name: enabled name && config.features.${name}.defaultBrowser;
-          in
-          lib.findFirst preferred (lib.findFirst enabled "none" browsers) browsers
-        );
+        features.defaultApps.browser = lib.mkDefault (defaults.chooseBrowser config.features);
         # Session variables.
         environment.sessionVariables = lib.mkMerge [
           {
