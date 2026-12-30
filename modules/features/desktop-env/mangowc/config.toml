@@ -74,9 +74,8 @@ allow_tearing = 1
 
 # Autostart
 exec_once = [
-  "systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP QS_BAR && systemctl --user start wayland-session.target",
+  "systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP QS_BAR MANGO_INSTANCE_SIGNATURE && systemctl --user start wayland-session.target",
   "QS_BAR=$qs_bar quickshell",
-  "swaybg -i $wallpaper -m fill",
   "sh -c \"sleep 1; exec $notifier\"",
 ]
 

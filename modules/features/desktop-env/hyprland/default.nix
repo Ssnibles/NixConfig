@@ -7,22 +7,11 @@ _: {
     }:
     let
       cfg = config.features.hyprland;
-      inherit (config.theme.colours)
-        bg
-        bgRaised
-        bgSubtle
-        border
-        fg
-        fgMid
-        fgDim
-        accent
-        teal
-        purple
-        green
-        yellow
-        red
-        orange
-        ;
+      render = import ./_render.nix;
+      generatedLua = render {
+        colours = config.theme.colours;
+        inherit (config.nixos) hostRole;
+      };
     in
     {
       options.features.hyprland.enable = lib.mkEnableOption "the Hyprland Wayland compositor";
@@ -54,32 +43,7 @@ _: {
         hjem.users."${config.username}" = {
           files = {
             ".config/hypr/generated.lua" = {
-              text = ''
-                local M = {}
-
-                M.bg = "${bg}"
-                M.bgRaised = "${bgRaised}"
-                M.bgSubtle = "${bgSubtle}"
-                M.border = "${border}"
-                M.fg = "${fg}"
-                M.fgMid = "${fgMid}"
-                M.fgDim = "${fgDim}"
-                M.accent = "${accent}"
-                M.teal = "${teal}"
-                M.purple = "${purple}"
-                M.green = "${green}"
-                M.yellow = "${yellow}"
-                M.red = "${red}"
-                M.orange = "${orange}"
-                M.accent_hash = "#${accent}"
-                M.border_hash = "#${border}"
-                M.isDesktop = ${if config.nixos.hostRole == "desktop" then "true" else "false"}
-                M.isLaptop = ${if config.nixos.hostRole == "laptop" then "true" else "false"}
-                M.wallpaper = "~/Pictures/wallpaper"
-                M.special_workspace = "special"
-
-                return M
-              '';
+              text = generatedLua;
             };
           };
         };

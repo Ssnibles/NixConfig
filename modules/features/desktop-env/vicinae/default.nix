@@ -11,19 +11,11 @@ _: {
     let
       cfg = config.features.vicinae;
 
-      inherit (config.theme.colours)
-        bg
-        bgRaised
-        border
-        fg
-        accent
-        teal
-        purple
-        green
-        yellow
-        red
-        orange
-        ;
+      render = import ./_render.nix;
+      rendered = render {
+        colours = config.theme.colours;
+        inherit (config.theme) isDark;
+      };
     in
     {
       options.features.vicinae.enable = lib.mkEnableOption "the Vicinae application launcher daemon with themed styling and clipboard history";
@@ -37,78 +29,10 @@ _: {
               text = "";
             };
             ".local/share/vicinae/themes/nixconfig.toml" = {
-              text = ''
-                [meta]
-                version = 1
-                name = "nixconfig"
-                description = "Generated from theme colours"
-                variant = "dark"
-
-                [colors.core]
-                background = "#${bg}"
-                foreground = "#${fg}"
-                secondary_background = "#${bgRaised}"
-                border = "#${border}"
-                accent = "#${accent}"
-
-                [colors.accents]
-                blue = "#${accent}"
-                green = "#${green}"
-                magenta = "#${purple}"
-                orange = "#${orange}"
-                purple = "#${purple}"
-                red = "#${red}"
-                yellow = "#${yellow}"
-                cyan = "#${teal}"
-              '';
+              text = rendered.themeToml;
             };
             ".config/vicinae/settings.json" = {
-              text = ''
-                {
-                  "theme": {
-                    "dark": {
-                      "name": "nixconfig"
-                    }
-                  },
-                  "keybinds": {
-                    "toggle-action-panel": "control+return"
-                  },
-                  "launcher_window": {
-                    "layer_shell": {
-                      "enabled": true,
-                      "layer": "overlay"
-                    }
-                  },
-                  "snippets": {
-                    "enabled": false
-                  },
-                  "favorites": [
-                    "clipboard:history"
-                  ],
-                  "fallbacks": [],
-                  "providers": {
-                    "clipboard": {
-                      "entrypoints": {
-                        "history": {
-                          "preferences": {
-                            "defaultAction": "paste"
-                          }
-                        }
-                      }
-                    },
-                    "files": {
-                      "preferences": {
-                        "autoIndexing": false
-                      },
-                      "entrypoints": {
-                        "search": {
-                          "enabled": false
-                        }
-                      }
-                    }
-                  }
-                }
-              '';
+              text = rendered.settingsJson;
             };
           };
         };

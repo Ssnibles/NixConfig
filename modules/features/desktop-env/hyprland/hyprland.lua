@@ -39,7 +39,6 @@ hl.on("hyprland.start", function()
 		"bash -lc 'systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE PATH XDG_DATA_DIRS ELECTRON_OZONE_PLATFORM_HINT && dbus-update-activation-environment --systemd --all && systemctl --user start wayland-session.target graphical-session.target && systemctl --user restart vicinae-server.service xdg-desktop-portal-hyprland xdg-desktop-portal'"
 	)
 	hl.exec_cmd("QS_BAR=hyprland quickshell &")
-	hl.exec_cmd("swaybg -i " .. G.wallpaper .. " -m fill &")
 	hl.exec_cmd("nm-applet --indicator &")
 end)
 

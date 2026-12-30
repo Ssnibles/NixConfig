@@ -1,10 +1,10 @@
 // Core Integrations & Tweaks
+include "theme.kdl"
 prefer-no-csd
 
 // Startup Applications
 spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP && systemctl --user start wayland-session.target"
 spawn-sh-at-startup "quickshell"
-spawn-sh-at-startup "swaybg -i ~/Pictures/wallpaper -m fill"
 
 // Environment Variables
 environment {
@@ -22,7 +22,6 @@ cursor {
 
 overview {
   zoom 0.5
-  backdrop-color "#100F16"
 }
 
 // Input Peripheral Options
@@ -58,8 +57,6 @@ layout {
 
     focus-ring {
         width 2
-        active-color "#7aa2f7"
-        inactive-color "#414868"
     }
 
     border {

@@ -19,7 +19,6 @@ screenshot = "quickshell ipc call screenshot output"
 screenshot_area = "quickshell ipc call screenshot region"
 screenshot_text = "quickshell ipc call screenshot text"
 notifier = "nm-applet --indicator"
-wallpaper = "~/Pictures/wallpaper"
 
 # Session settings.
 qs_bar = "mangowc"
