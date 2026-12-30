@@ -362,7 +362,9 @@ if [[ $DRY_RUN == false ]]; then
   # the user expects existing data to be preserved.
   [[ $SKIP_FORMAT == false ]] && rm -rf "${MOUNT:?}"/* 2>/dev/null || true
 
-  settle_disk "${DISK:-}"
+  if [[ -n $DISK ]]; then
+    settle_disk "$DISK"
+  fi
   info "Mounting root partition (label: nixos)..."
   mount /dev/disk/by-label/nixos "$MOUNT"
   mkdir -p "$MOUNT/boot"
@@ -454,7 +456,7 @@ else
   mkdir -p "$(dirname "$HW_FILE")"
 
   info "Generating hardware config for host '$HOST'..."
-  nixos-generate-config --root /mnt --show-hardware-config >"$HW_FILE" ||
+  nixos-generate-config --root "$MOUNT" --show-hardware-config >"$HW_FILE" ||
     die "nixos-generate-config failed."
   success "Wrote $HW_FILE"
 
