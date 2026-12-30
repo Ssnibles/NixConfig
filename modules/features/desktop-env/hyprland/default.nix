@@ -9,6 +9,7 @@ _: {
       cfg = config.features.hyprland;
       render = import ./_render.nix;
       generatedLua = render {
+        inherit lib;
         colours = config.theme.colours;
         inherit (config.nixos) hostRole;
       };

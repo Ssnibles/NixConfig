@@ -7,6 +7,11 @@ in
 {
   flake.nixosModules.shared =
     { config, ... }:
+    let
+      activeScheme =
+        config.theme.schemes.${config.theme.active}
+          or (throw "theme.active \"${config.theme.active}\" is not defined in theme.schemes");
+    in
     {
       options.theme.active = lib.mkOption {
         type = lib.types.str;
@@ -29,34 +34,22 @@ in
           "dark"
           "light"
         ];
-        default =
-          if builtins.hasAttr config.theme.active config.theme.schemes then
-            config.theme.schemes.${config.theme.active}.variant
-          else
-            throw "theme.active \"${config.theme.active}\" is not defined in theme.schemes";
+        default = activeScheme.variant;
         description = "Whether the active palette is dark or light.";
       };
 
       options.theme.wallpaper = lib.mkOption {
         type = lib.types.enum palette.wallpaperNames;
-        default =
-          if builtins.hasAttr config.theme.active config.theme.schemes then
-            config.theme.schemes.${config.theme.active}.wallpaper
-          else
-            throw "theme.active \"${config.theme.active}\" is not defined in theme.schemes";
+        default = activeScheme.wallpaper;
         description = "Wallpaper filename for the active palette. Set the top-level `wallpaper` option to override it.";
       };
 
       options.theme.colours = lib.mkOption {
         type = palette.coloursType;
-        default =
-          if builtins.hasAttr config.theme.active config.theme.schemes then
-            lib.removeAttrs config.theme.schemes.${config.theme.active} [
-              "variant"
-              "wallpaper"
-            ]
-          else
-            throw "theme.active \"${config.theme.active}\" is not defined in theme.schemes";
+        default = lib.removeAttrs activeScheme [
+          "variant"
+          "wallpaper"
+        ];
         description = "Active palette tokens as six hex digits without a leading #.";
       };
     };
