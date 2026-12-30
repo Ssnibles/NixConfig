@@ -68,8 +68,12 @@ _: {
 ```
 
 - Name options under `features.<name>` in camelCase.
-- Default to off. `hosts/baseline.nix` turns the common set on with
-  `lib.mkDefault`; a host overrides it with a plain assignment.
+- Optional application and service features default to off.
+  `hosts/baseline.nix` turns the common set on with `lib.mkDefault`; a host
+  overrides it with a plain assignment.
+- Core platform modules (system base, user account, secrets, audio, session
+  services, fonts, cursors and shell setup) are always enabled and have no
+  enable option.
 - Put hardware and host-specific settings in the host, not in a shared module.
 - Add an option to `modules/core/options.nix` only when it is genuinely global.
 - Keep the module in one file until it grows enough to need its own directory.

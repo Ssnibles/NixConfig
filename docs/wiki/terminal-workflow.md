@@ -334,7 +334,7 @@ Finding uses `fd` in both places, so `.gitignore` is respected and ignored build
 ### Custom Functions & Aliases
 
 - **`nixconf`**: Changes directory to `~/NixConfig` and prints recent Jujutsu commits (`jj log --limit 5`).
-- **`nixup`**: Pulls upstream Git commits and runs `nh os switch`.
+- **`nixup`**: Pulls upstream Git commits and runs `build.sh --no-commit --yes`.
 - **`mkcd <dir>`**: Creates directory and enters it in one command.
 - **`man <tool>`**: Shows the tldr page, falling back to the real man page when tldr has nothing for it.
 - **`ping <host>`**: Graphs latency with gping. Invocations using ping's own flags (`-c`, `-W`, `-i`, `-n`, and similar) are handed to the real ping instead.

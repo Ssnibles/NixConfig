@@ -133,7 +133,7 @@ The server is a laptop in the living room, wired rather than on wifi. A USB 3 gi
 The internal Realtek 8852BE is a combo radio, so Bluetooth used to share its antenna path with wifi. Both are now off:
 
 - The wired link is preferred (route metric 100). The 5 GHz profile is kept as a fallback (metric 600) and the 2.4 GHz profile does not autoconnect.
-- `hardware.bluetooth.enable = false` in `modules/spotify-matrix.nix`, plus `boot.blacklistedKernelModules = [ "btusb" "bluetooth" ]`, so the radio cannot bind even without a manager.
+- The server config sets `hardware.bluetooth.enable = false` and `boot.blacklistedKernelModules = [ "btusb" "bluetooth" ]`, so the radio cannot bind even without a manager.
 
 The iDotMatrix display moved to another room. The controller still runs here and does all the rendering; only the Bluetooth link changed, and it now goes through an ESP32 running ESPHome as a Bluetooth proxy. `matrix.ssnibles.xyz` and the Home Assistant light work as before.
 
@@ -146,9 +146,9 @@ Before the wire the link was 2.4 GHz at about -70 dBm, and Bluetooth coexistence
 The ESP32 only replaces the radio. The controller still renders every frame and opens the GATT connection through the proxy, so nothing above the transport changed.
 
 - ESP32 firmware: ESPHome with `esp32_ble_tracker` and `bluetooth_proxy: active: true`.
-- Server side: `pkgs/spotify-matrix/proxy_ble.py` starts `habluetooth`, connects to the ESP32's native API with `aioesphomeapi`, registers the ESPHome scanner, and hands the resulting `BLEDevice` to `idotmatrix` through `bleak_esphome`'s `ESPHomeClient`.
+- Server side: `proxy_ble.py` starts `habluetooth`, connects to the ESP32's native API with `aioesphomeapi`, registers the ESPHome scanner, and hands the resulting `BLEDevice` to `idotmatrix` through `bleak_esphome`'s `ESPHomeClient`.
 - The ESPHome API key lives in `ESPHOME_PROXY_PSK` in `/var/lib/secrets/spotify.env`, never in the Nix store.
-- The proxy address is `ESPHOME_PROXY_HOST` in `modules/spotify-matrix.nix` (`192.168.0.220`); pin it with a DHCP reservation so it never moves.
+- The proxy address is `ESPHOME_PROXY_HOST` (`192.168.0.220`); pin it with a DHCP reservation so it never moves.
 
 Flashing is a one-off over USB from a machine with the board attached:
 

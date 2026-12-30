@@ -17,11 +17,10 @@ The media stack is optimised for hardware acceleration, low latency, and aesthet
 | **Equaliser** | **PipeWire `param_eq`** | AutoEq curves per device, parsed natively with no extra packages | `modules/features/system/pipewire.nix` |
 | **Streaming CLI** | **ytplay** | Terminal command for direct YouTube playback in MPV | `modules/features/system/base.nix` |
 | **Nuvio Desktop** | **Flatpak bundle** | Stremio-addon media player (`com.nuvio.media.desktop`) installed from a GitHub-release `.flatpak` bundle tracked at the latest release | `modules/features/system/flatpak/` |
-| **Antra** | **Flatpak bundle** | Music library builder (`io.github.anandprtp.Antra`) that tags and files tracks into artist and album folders, installed from a GitHub-release `.flatpak` bundle tracked at the latest release | `modules/features/system/flatpak/` |
 | **Music Library** | **Beets** | Tags imports from MusicBrainz, files them into `Artist/Album/Track Title`, and fills in cover art, lyrics, genres, and ReplayGain | `modules/features/apps/beets.nix` |
 | **Music Player** | **Sonora** | Native Rust client for streaming services and local files, built from the upstream flake and substituted from its own binary cache | `modules/features/apps/sonora.nix` |
 
-> **Nuvio Desktop** and **Antra** are delivered as sandboxed Flatpaks rather than Nix packages because they are not published on Flathub. Installation, GitHub-release tracking, and updates are covered in the [Flatpak & Sandboxed Applications Guide](flatpak.md).
+> **Nuvio Desktop** is delivered as a sandboxed Flatpak rather than a Nix package because it is not published on Flathub. Installation, GitHub-release tracking, and updates are covered in the [Flatpak & Sandboxed Applications Guide](flatpak.md).
 
 ---
 

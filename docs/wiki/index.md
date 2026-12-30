@@ -64,7 +64,7 @@ Welcome to the **NixConfig Feature Wiki**. This collection of guides provides in
 
 ### Application Packaging & Sandboxing
 - **[Flatpak & Sandboxed Applications](flatpak.md)**  
-  Declarative Flatpak management via `nix-flatpak`: the Flathub remote, remote-backed apps such as Sober (Roblox), GitHub-release bundle tracking for Nuvio Desktop and Antra without Nix pins, activation-time installation, update behaviour, overrides, and troubleshooting.
+  Declarative Flatpak management via `nix-flatpak`: the Flathub remote, remote-backed apps such as Sober (Roblox), GitHub-release bundle tracking for Nuvio Desktop without Nix pins, activation-time installation, update behaviour, overrides, and troubleshooting.
 
 ### System & Secrets
 - **[Declarative Secrets: sops-nix](secrets.md)**  

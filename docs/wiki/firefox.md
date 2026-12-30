@@ -14,7 +14,7 @@ This guide explains how Firefox Developer Edition UI customisation works in NixC
 | **`startpage/`** | **Offline New Tab Extension** | The shared new-tab page (`apps/startpage/`), built into a WebExtension for Firefox. |
 
 > [!NOTE]
-> `userChrome.css`, `userContent.css`, `tridactylrc`, and `startpage/` are linked into your Firefox profile directory (`~/.mozilla/firefox/dev-edition-default/`) via `nixos.liveLinks`. The startpage uses `contents = true` to symlink individual files into place while letting Hjem declaratively manage generated `colours.css` files, ensuring that live editing is supported without mutating tracked files in your Git workspace. Changes take effect immediately upon restarting Firefox or refreshing the startpage.
+> `userChrome.css`, `userContent.css`, `tridactylrc`, and `startpage/` are linked into your Firefox profile directory (`~/.mozilla/firefox/default/`) via `nixos.liveLinks`. The startpage uses `contents = true` to symlink individual files into place while letting Hjem declaratively manage generated `colours.css` files, ensuring that live editing is supported without mutating tracked files in your Git workspace. Changes take effect immediately upon restarting Firefox or refreshing the startpage.
 >
 > The page itself lives in `modules/features/apps/startpage/` and is shared with Helium, which serves the same files from `~/.config/helium/startpage`. Firefox wraps it in an XPI with its own `manifest.json` and `colours.css` at build time.
 
