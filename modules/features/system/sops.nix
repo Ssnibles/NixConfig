@@ -4,7 +4,12 @@
 { inputs, ... }:
 {
   flake.nixosModules.shared =
-    { pkgs, config, ... }:
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
@@ -20,26 +25,22 @@
         # when the host's public key is a recipient in .sops.yaml.
         age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
-        secrets = {
-          ntfy_done_topic = {
-            # The YAML key keeps the environment variable's spelling.
-            key = "NTFY_DONE_TOPIC";
-            owner = config.username;
-            mode = "0400";
-          };
-
-          ntfy_done_token = {
-            key = "NTFY_DONE_TOKEN";
-            owner = config.username;
-            mode = "0400";
-          };
-
-          ntfy_pi_token = {
-            key = "NTFY_PI_TOKEN";
-            owner = config.username;
-            mode = "0400";
-          };
-        };
+        # The YAML keys keep the environment variable spelling.
+        secrets =
+          lib.mapAttrs'
+            (
+              name: key:
+              lib.nameValuePair name {
+                inherit key;
+                owner = config.username;
+                mode = "0400";
+              }
+            )
+            {
+              ntfy_done_topic = "NTFY_DONE_TOPIC";
+              ntfy_done_token = "NTFY_DONE_TOKEN";
+              ntfy_pi_token = "NTFY_PI_TOKEN";
+            };
       };
 
       environment.systemPackages = [
