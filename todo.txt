@@ -8,3 +8,4 @@ x 2026-09-16 2026-09-14 Append mimeapps.list with types
 x 2026-10-17 2026-09-30 If a code block or table does not fully fit on a page break it down into new page in +typst
 x 2026-12-16 2026-11-18 rework +devenv config from scratch to be more usuable and streamlined
 x 2026-12-16 2026-12-12 fix screenshot overlay opening slowly
+2027-01-02 Remove WCN6855 amss pin once linux-firmware reverts 3.6510.45: in hosts/laptop/configuration.nix delete the let wcn6855Amss fetchurl block and the hardware.firmware = lib.mkBefore block, then update README hardware quirks +laptop +firmware

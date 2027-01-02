@@ -19,7 +19,7 @@ _: {
           efi.canTouchEfiVariables = true;
           timeout = 5;
         };
-        kernelPackages = pkgs.linuxPackages_latest;
+        kernelPackages = pkgs.linuxPackages;
 
         initrd = {
           compressor = "zstd";

@@ -6,6 +6,13 @@
   lib,
   ...
 }:
+let
+  # Working WCN6855 amss.bin from linux-firmware 20261124 (3.6510.41).
+  wcn6855Amss = pkgs.fetchurl {
+    url = "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/20261124/ath11k/WCN6855/hw2.0/amss.bin";
+    hash = "sha256-4Ssj3cS40tKhCmUaXW/c0A9g/K6ITSz12tF2JyEfzf0=";
+  };
+in
 {
   nixos.hostRole = "laptop";
 
@@ -65,6 +72,15 @@
 
   # Keep the Bluetooth radio off at boot to save battery.
   hardware.bluetooth.powerOnBoot = false;
+
+  # linux-firmware 20261224's WCN6855 amss.bin 3.6510.45 fails MHI startup
+  # with -110. Override hw2.1 directly because it links to hw2.0 in the
+  # package; power off fully after switching or the card stays wedged.
+  hardware.firmware = lib.mkBefore [
+    (pkgs.runCommand "wcn6855-hw2.1-amss-3.6510.41" { } ''
+      install -Dm444 ${wcn6855Amss} $out/lib/firmware/ath11k/WCN6855/hw2.1/amss.bin
+    '')
+  ];
 
   services = {
     tlp = {
